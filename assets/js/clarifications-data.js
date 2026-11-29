@@ -30,6 +30,9 @@ const NBAQ_CONTACT = { label: "NBAQ complaints and suggestions", url: "https://n
 
 const CLARIFICATIONS = {
   lastVerified: "2026-11-17",
+  // sourceQuote: words copied exactly from the source web page (the "check the source" link highlights them).
+  // sourcePage / sourcePageLabel / sourceLook: the PDF page to open, the number printed on it, and what to look for.
+  // Pinned 2026-11-29: web quotes were checked against the live page; Decree 197 pages were read from its scanned pages.
 
   topics: [
     { id: "scholarships", labelEn: "Applying", labelAr: "التقديم" },
@@ -58,7 +61,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، مع إفادة معادلة من إدارة التعليم الخاص بوزارة التربية.",
       detailsEn: "You count as science stream if you passed Biology, Chemistry, Physics, Algebra 2 and Calculus or Pre-calculus over two regular semesters (not an intensive course). To study in the UAE, US and Canadian school graduates also need a UAE equivalency and the SAT.",
       detailsAr: "تُصنَّف من القسم العلمي إذا اجتزت الأحياء والكيمياء والفيزياء والجبر 2 والتفاضل والتكامل أو التمهيدي له خلال فصلين دراسيين اعتياديين (وليس فصلاً مكثفاً). وللدراسة في الإمارات يحتاج خريجو الثانوية الأمريكية والكندية أيضاً إلى معادلة إماراتية واختبار SAT.",
-      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url
+      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url,
+      sourceLook: "يصنف الطالب كخريج للقسم العلمي من المرحلة الثانوية عند اجتيازه بنجاح"
     },
     {
       id: "british-ib-certificate", topic: "equivalency",
@@ -68,7 +72,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، مع إفادة معادلة من إدارة التعليم الخاص بوزارة التربية، إذا استوفيت شروط المواد.",
       detailsEn: "British: at least 8 subjects, two or more at AS or A-Level, passed within 36 months; the science stream needs Math, Physics, Chemistry and Biology. IB: the full diploma with at least 6 subjects, 3 at Higher Level, including Math and English, plus TOK and the Extended Essay.",
       detailsAr: "البريطانية: 8 مواد على الأقل، منها مادتان أو أكثر بمستوى AS أو A-Level، خلال 36 شهراً، ويُشترط للقسم العلمي الرياضيات والفيزياء والكيمياء والأحياء. البكالوريا الدولية: الشهادة النهائية بست مواد على الأقل، منها ثلاث بالمستوى العالي، وتشمل الرياضيات والإنجليزي، مع نظرية المعرفة والمقالة الموسعة.",
-      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url
+      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url,
+      sourceLook: "يشترط لاعتبار شهادة البكالوريا الدولية علمي اجتياز مادتين في مجال العلوم من"
     },
     {
       id: "gpa-convert", topic: "scholarships",
@@ -99,7 +104,8 @@ const CLARIFICATIONS = {
       answerAr: "سجّل الطلبة في خطة 2026/2027 من 14 يونيو إلى 7 يوليو 2026 وقد أُغلق التسجيل. والتقديم على برنامج التميز مفتوح حتى 24 فبراير 2027.",
       detailsEn: "Registration opens after the school year ends, for graduates of public and private schools. Holders of British (IGCSE/A-Level) and IB certificates had a separate window, 11 to 18 August 2026. The Ministry has not announced the 2027/2028 plan or dates yet.",
       detailsAr: "يبدأ التسجيل بعد انتهاء العام الدراسي لخريجي التعليم العام والخاص، وكان لحملة الشهادة البريطانية والبكالوريا الدولية تسجيل منفصل من 11 إلى 18 أغسطس 2026. ولم تعلن الوزارة خطة 2027/2028 ولا مواعيدها بعد.",
-      status: "confirmed", sourceLabel: "Ministry: Plan 2026/2027 conditions; Al-Rai, 11 August 2026 (British/IB registration)", sourceUrl: PLAN_PAGE.url
+      status: "confirmed", sourceLabel: "Ministry: Plan 2026/2027 conditions; Al-Rai, 11 August 2026 (British/IB registration)", sourceUrl: PLAN_PAGE.url,
+      sourceLook: "يبدأ التسجيل عبر موقع وزارة التعليم العالي https://www.mohe.edu.kw بالدخول لنظام التسجيل"
     },
     {
       id: "apply-how", topic: "scholarships",
@@ -109,7 +115,8 @@ const CLARIFICATIONS = {
       answerAr: "إلكترونياً عبر نظام التسجيل في موقع الوزارة: ادخل بالرقم المدني وصادق عبر تطبيق هويتي.",
       detailsEn: "Enter your details, your choices and your documents, then send the application after confirming in Hawiyati. Applications with missing information or documents are excluded.",
       detailsAr: "أدخل بياناتك ورغباتك ومستنداتك، ثم أرسل الطلب بعد المصادقة عبر هويتي. وتُستبعد الطلبات الناقصة البيانات أو المستندات.",
-      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url
+      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url,
+      sourceQuote: "الدخول لنظام التسجيل الإلكتروني وادخال الرقم المدني والمصادقة عبر تطبيق هويتي"
     },
     {
       id: "apply-documents", topic: "scholarships",
@@ -119,7 +126,8 @@ const CLARIFICATIONS = {
       answerAr: "كشف درجات الثانوية النهائي المعتمد، ونتيجة الآيلتس أو التوفل، ونسخة من بطاقتك المدنية والبطاقة المدنية لولي الأمر وجواز سفرك.",
       detailsEn: "Graduates of foreign (international) schools also need an equivalency letter from the Ministry of Education's Private Education Department. Saudi high school graduates add their Qudrat and Tahsili certificates.",
       detailsAr: "ويحتاج خريجو المدارس الأجنبية إلى إفادة معادلة من إدارة التعليم الخاص بوزارة التربية، ويضيف حملة الثانوية السعودية شهادتي القدرات والتحصيلي.",
-      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url
+      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url,
+      sourceQuote: "إفادة لمن يهمه الأمر من إدارة التعليم الخاص بوزارة التربية بمعادلة شهادة"
     },
     {
       id: "apply-who", topic: "scholarships",
@@ -199,7 +207,8 @@ const CLARIFICATIONS = {
       answerAr: "اختبارات القدرات الأكاديمية في جامعة الكويت في الرياضيات والإنجليزي والعربي، وتُسمى أيضاً الاختبار الوطني الموحد.",
       detailsEn: "You need them for most Kuwait University colleges, for Abdullah Al-Salem University, and for medicine, dentistry, veterinary medicine, pharmacy and engineering scholarships.",
       detailsAr: "وتحتاجها لمعظم كليات جامعة الكويت، ولجامعة عبدالله السالم، وللبعثات في الطب وطب الأسنان والطب البيطري والصيدلة والهندسة.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "All grade 12 students or their equivalent, as well as high school"
     },
     {
       id: "qudrat-good-score", topic: "scholarships",
@@ -228,7 +237,8 @@ const CLARIFICATIONS = {
       answerEn: "No. Places do not depend on who registers first. They depend on meeting the conditions, entering correct information and uploading all documents. For medicine and engineering, students are ranked by their equivalent average (school grade plus Qudrat). For other majors, they are ranked by their school percentage.",
       answerAr: "لا. المقاعد لا تعتمد على أسبقية التسجيل، بل على استيفاء الشروط وصحة البيانات واكتمال المستندات. ويُرتب المتقدمون للطب والهندسة حسب المعدل المكافئ (نسبة الثانوية مع القدرات)، وبقية التخصصات حسب نسبة الثانوية.",
       status: "confirmed",
-      sourceLabel: "Ministry official quoted in Al-Jarida, 14 June 2026", sourceUrl: "https://www.aljarida.com/article/134518"
+      sourceLabel: "Ministry official quoted in Al-Jarida, 14 June 2026", sourceUrl: "https://www.aljarida.com/article/134518",
+      sourceQuote: "وشدد العدواني على أن فرص التنافس على مقاعد الابتعاث الخارجي لا تعتمد"
     },
     {
       id: "old-certificate-age", topic: "scholarships",
@@ -252,7 +262,8 @@ const CLARIFICATIONS = {
       questionAr: "إذا انسحبت من البعثة، هل يمكنني التقديم في السنة القادمة؟",
       answerEn: "It depends on when. Before you travel: yes, if you still meet the age and certificate rules, but you cannot undo the withdrawal. After you have started studying abroad: no. A scholarship that ended by withdrawal or dismissal stops you from getting a new one.",
       answerAr: "يعتمد على التوقيت. قبل السفر: نعم، إذا كنت ما زلت تستوفي شروط العمر والشهادة، لكن لا يمكنك التراجع عن الانسحاب. بعد بدء الدراسة في الخارج: لا، فالبعثة المنتهية بالانسحاب أو الفصل تمنع الحصول على بعثة جديدة.",
-      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url
+      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url,
+      sourcePage: 21, sourcePageLabel: 19, sourceLook: "المادة (14)"
     },
 
     {
@@ -261,7 +272,8 @@ const CLARIFICATIONS = {
       questionAr: "كيف أسجل في خطة بعثات الوزارة؟ وأين أجد التخصصات والنسب؟",
       answerEn: "When the plan is announced: go to mohe.edu.kw, choose E-services, then scholarship registration, then the plan you want. The majors, minimum percentages and conditions are in the same E-services section. You can also check them on this site's search.",
       answerAr: "عند إعلان الخطة: ادخل إلى mohe.edu.kw واختر الخدمات الإلكترونية ثم التسجيل في البعثات ثم الخطة المطلوبة. وتجد التخصصات ونسب القبول والشروط في خانة الخدمات الإلكترونية نفسها، ويمكنك أيضاً البحث عنها في هذا الموقع.",
-      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url
+      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url,
+      sourceQuote: "التخصصات ونسب القبول وشروط خطة بعثات الوزارة من خلال خانة (الخدمات الالكترونية)"
     },
     {
       id: "certify-university-admission", topic: "scholarships",
@@ -269,7 +281,8 @@ const CLARIFICATIONS = {
       questionAr: "كيف أصدّق قبولي الجامعي؟",
       answerEn: "Open an account on the website of the Kuwait cultural office for the country you will study in, and upload all the required documents there.",
       answerAr: "افتح حساباً في الموقع الإلكتروني للمكتب الثقافي التابع لبلد الدراسة، وأرفق جميع المستندات المطلوبة.",
-      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url
+      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url,
+      sourceQuote: "تتبع مقر الدراسة وارفاق جميع المستندات المطلوبة."
     },
     {
       id: "self-funded-join", topic: "scholarships",
@@ -277,7 +290,8 @@ const CLARIFICATIONS = {
       questionAr: "أدرس على نفقتي الخاصة، هل يمكنني الضم لبعثة الوزارة؟",
       answerEn: "Possibly. The Ministry's FAQ says the conditions for joining (for self-funded students and applied-college diploma holders) are in Article 10 of the scholarship regulation, under Ministerial decisions on mohe.edu.kw.",
       answerAr: "ربما. تذكر الأسئلة الشائعة للوزارة أن شروط الضم للطلبة الدارسين على نفقتهم الخاصة وحملة دبلوم الكليات التطبيقية موجودة في المادة (10) من لائحة البعثات، في خانة القرارات الوزارية بموقع الوزارة.",
-      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url
+      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url,
+      sourceQuote: "الضم للبعثات من خلال الاطلاع على المادة (10) من لائحة البعثات والموجودة"
     },
 
     // ---------------- English tests ----------------
@@ -295,7 +309,8 @@ const CLARIFICATIONS = {
       questionAr: "أديت اختبار IELTS خارج الكويت، هل تقبله الوزارة؟",
       answerEn: "Usually no. The test must be taken at an approved centre inside Kuwait. The only exception: a student who finished high school in that same country, and took the test at a centre approved by the Kuwaiti cultural office or embassy there.",
       answerAr: "غالباً لا. يجب أداء الاختبار في مركز معتمد داخل الكويت. والاستثناء الوحيد: الطالب الذي أنهى الثانوية في الدولة نفسها وأدى الاختبار في مركز معتمد لدى المكتب الثقافي أو السفارة الكويتية هناك.",
-      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url
+      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url,
+      sourceLook: "يجوز اعتماد نتيجة اختبار الآيلتز / التوفل من خارج دولة الكويت"
     },
     {
       // Added 2026-11-29 from Kuwait University's official table (english-ielts.pdf); full table on apply-june.html
@@ -324,7 +339,8 @@ const CLARIFICATIONS = {
       questionAr: "هل اختبارات القدرات مطلوبة لكل البعثات الخارجية؟",
       answerEn: "No. You only need it for medicine, dentistry, veterinary medicine, pharmacy or engineering. For these majors, your IELTS or TOEFL score is converted and counts as the English part of your equivalent average.",
       answerAr: "لا. تحتاجها فقط للطب البشري وطب الأسنان والطب البيطري والصيدلة والهندسة. ولهذه التخصصات تُحوَّل درجة IELTS أو TOEFL لتُحتسب بدلاً من اختبار اللغة الإنجليزية في المعدل المكافئ.",
-      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url
+      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url,
+      sourceLook: "أداء الاختبارات الوطنية الموحدة لقياس القدرات للطلبة الراغبين بالتقديم للتخصصات الطبية"
     },
     {
       id: "ku-without-qudrat", topic: "qudrat",
@@ -332,7 +348,8 @@ const CLARIFICATIONS = {
       questionAr: "هل يمكنني دخول جامعة الكويت دون اختبارات القدرات؟",
       answerEn: "Only the College of Science or the College of Law, if your school grade is high enough. Every other college, including arts majors, needs Qudrat.",
       answerAr: "فقط في كلية العلوم أو كلية الحقوق إذا كانت نسبتك كافية. وجميع الكليات الأخرى، حتى التخصصات الأدبية، تشترط القدرات.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "Yes, the Academic Aptitude Test is compulsory for all Art majors in"
     },
     {
       id: "qudrat-retake-validity", topic: "qudrat",
@@ -340,7 +357,8 @@ const CLARIFICATIONS = {
       questionAr: "إذا لم أوفق في اختبار القدرات، هل ضاعت فرصتي؟",
       answerEn: "No. You can take each test up to 3 times in one academic year. Your highest score counts, and a score stays valid for 2 years from the test date.",
       answerAr: "لا. يمكنك أداء كل اختبار حتى 3 مرات في السنة الدراسية، وتُحتسب أعلى درجة، وتبقى الدرجة صالحة سنتين من تاريخ الاختبار.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "The Academic Aptitude Test scores are valid for two years from the"
     },
 
     {
@@ -349,7 +367,8 @@ const CLARIFICATIONS = {
       questionAr: "هل الاختبار الوطني الموحد هو نفسه اختبار القدرات؟",
       answerEn: "Yes. The Unified National Test is the Academic Aptitude Test (Qudrat).",
       answerAr: "نعم. الاختبار الوطني الموحد هو اختبار القدرات الأكاديمية.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "The Unified National Test is the Academic Aptitude Test"
     },
     {
       id: "qudrat-who-can-take", topic: "qudrat",
@@ -357,7 +376,8 @@ const CLARIFICATIONS = {
       questionAr: "من يحق له دخول اختبار القدرات؟ وهل يحق لطلبة المدارس الأجنبية؟",
       answerEn: "Grade 12 students (or the equivalent) and high school graduates who want Kuwait University, Abdullah Al Salem University, or a medicine or engineering scholarship (inside or outside Kuwait). International-school students can take it too. Students already enrolled at Kuwait University cannot, except the French test for those who want to major in French.",
       answerAr: "طلبة الصف الثاني عشر أو ما يعادله وخريجو الثانوية الراغبون في جامعة الكويت أو جامعة عبدالله السالم أو التخصصات الطبية والهندسية في البعثات الداخلية والخارجية. ويحق لطلبة المدارس الأجنبية التقديم. ولا يحق للطالب المقيد في جامعة الكويت التسجيل، إلا في اختبار اللغة الفرنسية لمن يرغب في التخصص فيها.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "All grade 12 students or their equivalent, as well as high school"
     },
     {
       id: "qudrat-pass-mark", topic: "qudrat",
@@ -365,7 +385,8 @@ const CLARIFICATIONS = {
       questionAr: "ما هي نسبة النجاح في اختبارات القدرات؟",
       answerEn: "60% in the English test. 50% in the Math, Arabic, French and Chemistry tests.",
       answerAr: "60% في اختبار اللغة الإنجليزية، و50% في اختبارات الرياضيات واللغة العربية واللغة الفرنسية والكيمياء.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "Whereas the passing grade for Mathematics, Arabic, chemistry and French tests is"
     },
     {
       id: "qudrat-subjects", topic: "qudrat",
@@ -373,7 +394,8 @@ const CLARIFICATIONS = {
       questionAr: "ما هي اختبارات القدرات المتاحة للتسجيل؟",
       answerEn: "Math, English and Arabic. French is offered twice a year. Chemistry is only a placement test for students already admitted to Kuwait University programmes that need it.",
       answerAr: "الرياضيات واللغة الإنجليزية واللغة العربية، واللغة الفرنسية مرتين في السنة. أما الكيمياء فهي اختبار تحديد مستوى فقط للطلبة المقبولين في جامعة الكويت في تخصصات تتطلبه.",
-      status: "confirmed", sourceLabel: KU_GUIDE.label, sourceUrl: KU_GUIDE.url
+      status: "confirmed", sourceLabel: KU_GUIDE.label, sourceUrl: KU_GUIDE.url,
+      sourcePage: 3, sourceLook: "The Academic Aptitude Tests available for registration are"
     },
     {
       id: "qudrat-equivalent-average", topic: "qudrat",
@@ -389,7 +411,8 @@ const CLARIFICATIONS = {
       questionAr: "هل توجد نماذج لاختبارات القدرات السابقة؟",
       answerEn: "Yes. Kuwait University posts the topics and sample tests for Math, English and Arabic in the \"Test Samples\" section of its Evaluation and Measurement website (cem.ku.edu.kw).",
       answerAr: "نعم. تنشر جامعة الكويت موضوعات الاختبارات ونماذج سابقة للرياضيات والإنجليزي والعربي في قسم \"نماذج اختبارات\" بموقع مكتب التقييم والقياس (cem.ku.edu.kw).",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "Yes, students can view samples of previous tests and test topics through"
     },
     {
       id: "qudrat-courses", topic: "qudrat",
@@ -405,7 +428,8 @@ const CLARIFICATIONS = {
       questionAr: "كيف أسجل في اختبار القدرات؟",
       answerEn: "On Kuwait University's Qudrat portal: log in with your full Civil ID number as the username and its last 5 digits as the password. Check your details (phone, email, school), choose your tests, the Math test language and a date with free seats, accept the rules, then pay by K-Net. After \"Payment Successful\", print your admission ticket. If you see \"No Compatible Tests\", try another date.",
       answerAr: "عبر بوابة القدرات في جامعة الكويت: ادخل بالرقم المدني كاملاً كاسم مستخدم وآخر 5 أرقام منه ككلمة سر، وتأكد من بياناتك (الهاتف والبريد والمدرسة)، ثم اختر الاختبارات ولغة اختبار الرياضيات وتاريخاً فيه مقاعد، ووافق على الضوابط وادفع عبر كي-نت. بعد ظهور \"تمت عملية الدفع\" اطبع بطاقة الدخول. وإذا ظهرت \"لا توجد اختبارات متوافقة\" جرّب تاريخاً آخر.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "Log in through the registration system page by entering the full civil"
     },
     {
       id: "qudrat-fee-refund", topic: "qudrat-register",
@@ -413,7 +437,8 @@ const CLARIFICATIONS = {
       questionAr: "كم رسوم القدرات؟ وهل يمكنني الإلغاء واسترجاع المبلغ؟",
       answerEn: "10 KWD per test, paid by K-Net only. Once you have paid, you cannot cancel and the fee is not refunded.",
       answerAr: "10 د.ك لكل اختبار، تُدفع عبر كي-نت فقط. وبعد الدفع لا يمكن إلغاء التسجيل ولا تُسترجع الرسوم.",
-      status: "confirmed", sourceLabel: KU_GUIDE.label, sourceUrl: KU_GUIDE.url
+      status: "confirmed", sourceLabel: KU_GUIDE.label, sourceUrl: KU_GUIDE.url,
+      sourcePage: 12, sourceLook: "The registration fee is KD 10 per test."
     },
     {
       id: "qudrat-registration-complete", topic: "qudrat-register",
@@ -421,7 +446,8 @@ const CLARIFICATIONS = {
       questionAr: "كيف أعرف أن تسجيلي في القدرات اكتمل؟",
       answerEn: "When the \"Payment Successful\" page appears. Click \"Continue Registration\" to see your admission ticket, or log in again later to print it.",
       answerAr: "عند ظهور صفحة \"تمت عملية الدفع\". اضغط \"استكمال عملية التسجيل\" لتظهر بطاقة الدخول، أو ادخل لاحقاً لطباعتها.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "When the \"Payment Successful\" page appears, the registration is completed, and by"
     },
     {
       id: "qudrat-change-language", topic: "qudrat-register",
@@ -429,7 +455,8 @@ const CLARIFICATIONS = {
       questionAr: "كيف أغيّر لغة اختبار الرياضيات؟",
       answerEn: "During the registration period: log in to your account, click \"Edit\", then \"Change Test Language\". Registration for each test closes 10 days before it, so that is your last day to change it.",
       answerAr: "خلال فترة التسجيل: ادخل إلى حسابك واضغط \"تعديل\" ثم \"تغيير لغة الاختبار\". ويُغلق التسجيل لكل اختبار قبل موعده بعشرة أيام، وهذا آخر يوم للتغيير.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "During the registration period, the student can modify the test language by"
     },
     {
       id: "qudrat-change-details", topic: "qudrat-register",
@@ -453,7 +480,8 @@ const CLARIFICATIONS = {
       questionAr: "نسيت كلمة السر لبوابة القدرات، كيف أدخل؟",
       answerEn: "Click \"Forgot Password\", enter your Civil ID number and email, then click Reset to get a new password. To update your account details, click \"Create New User\" on the registration page and edit your information.",
       answerAr: "اضغط \"نسيان كلمة السر\" وأدخل الرقم المدني والبريد الإلكتروني ثم اضغط استرجاع كلمة السر. ولتحديث بياناتك اضغط أيقونة \"إنشاء مستخدم جديد\" في صفحة التسجيل وعدّل بياناتك.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "Click the \"Forgot Password\" button, then enter your Civil ID and Email"
     },
     {
       id: "qudrat-dates-where", topic: "qudrat-register",
@@ -469,7 +497,8 @@ const CLARIFICATIONS = {
       questionAr: "أين مقر اختبار القدرات؟ وهل يمكنني اختياره؟",
       answerEn: "Your admission ticket shows the date, time, building and room, with a map link to the building. You cannot choose or change the test location.",
       answerAr: "تظهر في بطاقة الدخول تفاصيل الاختبار (التاريخ والوقت والمقر ورقم القاعة) مع رابط لموقع المبنى. ولا يمكن اختيار مقر الاختبار أو تغييره.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "After the completion of registration, the student can view all information related"
     },
     {
       id: "qudrat-arrive", topic: "qudrat-day",
@@ -477,7 +506,8 @@ const CLARIFICATIONS = {
       questionAr: "متى يجب أن أصل إلى مقر اختبار القدرات؟",
       answerEn: "One hour before the test starts. Do not leave the room without the proctor's permission.",
       answerAr: "قبل بدء الاختبار بساعة. ولا تغادر القاعة دون إذن المسؤول عنها.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "Students must arrive before the start of the exam to ensure early"
     },
     {
       id: "qudrat-what-to-bring", topic: "qudrat-day",
@@ -485,7 +515,8 @@ const CLARIFICATIONS = {
       questionAr: "ماذا أحضر لاختبار القدرات؟ وما الممنوع؟",
       answerEn: "Bring an official ID with a recent photo (Civil ID, passport, driving licence or the Kuwait Mobile ID app) and your admission ticket. Only a pencil and an eraser are allowed in the room. All smart devices are banned (phone, watch, earphones, Wi-Fi devices), and it is best not to bring personal items.",
       answerAr: "أحضر هوية رسمية أصلية بصورة حديثة (البطاقة المدنية أو جواز السفر أو رخصة القيادة أو تطبيق هويتي) وبطاقة دخول الاختبار. المسموح في القاعة قلم رصاص وممحاة فقط، وجميع الأجهزة الذكية ممنوعة (الهاتف والساعة والسماعة وجهاز الواي فاي)، ويفضّل عدم إحضار أغراض شخصية.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "All smart devices are not permitted (mobile phones, watch, earphones, Wi-Fi) and"
     },
     {
       id: "qudrat-late", topic: "qudrat-day",
@@ -493,7 +524,8 @@ const CLARIFICATIONS = {
       questionAr: "ماذا يحدث إذا تأخرت أو غبت عن اختبار القدرات؟",
       answerEn: "You will not be let in after the time on your admission ticket, and the test cannot be moved or retaken. The fee is not refunded.",
       answerAr: "يُمنع دخول المتأخر بعد الموعد المحدد في بطاقة الدخول، ولا يمكن إعادة الاختبار أو تأجيله، ولا تُسترجع الرسوم.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "No student will be allowed to enter after the time specified on"
     },
     {
       id: "qudrat-cheating", topic: "qudrat-day",
@@ -517,7 +549,8 @@ const CLARIFICATIONS = {
       questionAr: "كيف أعرف نتيجتي في القدرات؟",
       answerEn: "In the \"Test results\" section of Kuwait University's Evaluation and Measurement website, or in the Sahel app.",
       answerAr: "عبر قسم \"نتائج الاختبارات\" في موقع مكتب التقييم والقياس بجامعة الكويت، أو عبر تطبيق سهل.",
-      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url
+      status: "confirmed", sourceLabel: KU_FAQ.label, sourceUrl: KU_FAQ.url,
+      sourceLook: "Students can view tests results through Kuwait University’s official website, on the"
     },
     {
       id: "qudrat-appeal", topic: "qudrat-results",
@@ -535,7 +568,8 @@ const CLARIFICATIONS = {
       questionAr: "أُغلق التسجيل في يوليو، هل فاتني برنامج التميز؟",
       answerEn: "No. Merit registration for 2026/2027 stays open until 24 February 2027. You need an offer from a university or programme on the merit list, and 95% for medicine, dentistry and pharmacy. For other majors the Ministry's merit registration guide says 90%, but the Ministry's merit page only says \"the plan minimum\" {{unconfirmed}}.",
       answerAr: "لا. التسجيل في برنامج التميز للعام 2026/2027 مفتوح حتى 24 فبراير 2027. تحتاج إلى قبول في جامعة أو برنامج من قائمة التميز، و95% للطب وطب الأسنان والصيدلة. ولبقية التخصصات يذكر دليل التسجيل في برنامج التميز 90%، بينما تذكر صفحة التميز \"الحد الأدنى للخطة\" فقط {{unconfirmed}}.",
-      status: "confirmed", sourceLabel: "Ministry announcement reported by Al-Rai", sourceUrl: "https://www.alraimedia.com/article/1769447"
+      status: "confirmed", sourceLabel: "Ministry announcement reported by Al-Rai", sourceUrl: "https://www.alraimedia.com/article/1769447",
+      sourceQuote: "وقال العدواني لوكالة الأنباء الكويتية إن الوزارة فتحت كذلك باب التسجيل في"
     },
     {
       id: "merit-bonus-start", topic: "merit",
@@ -543,7 +577,8 @@ const CLARIFICATIONS = {
       questionAr: "هل تبدأ زيادة الـ50% للتميز من أول يوم؟",
       answerEn: "No. It starts only after you pass the foundation (preparatory) stage and actually begin the first year of your degree.",
       answerAr: "لا. تبدأ فقط بعد اجتياز المرحلة التمهيدية (التأسيسية) والبدء فعلياً في السنة الأولى من الدراسة الجامعية.",
-      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url
+      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url,
+      sourcePage: 36, sourcePageLabel: 34, sourceLook: "(50%)"
     },
     {
       id: "merit-gpa-drop", topic: "merit",
@@ -551,7 +586,8 @@ const CLARIFICATIONS = {
       questionAr: "إذا نزل معدلي عن 2.67، هل تُلغى بعثتي؟",
       answerEn: "No. You move to a regular scholarship and lose the extra 50%. If you bring your GPA back to 2.67 or more, you can return to merit. In the UK grading system, the line is 60%.",
       answerAr: "لا. تتحول بعثتك إلى بعثة عادية وتفقد زيادة الـ50%. وإذا رفعت معدلك إلى 2.67 فأكثر تعود إلى التميز. وفي النظام البريطاني يكون الحد 60%.",
-      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url
+      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url,
+      sourcePage: 27, sourcePageLabel: 25, sourceLook: "(2.67)"
     },
     {
       id: "regular-to-merit", topic: "merit",
@@ -559,7 +595,8 @@ const CLARIFICATIONS = {
       questionAr: "بعثتي عادية، هل يمكنني التحول إلى التميز لاحقاً؟",
       answerEn: "Yes. If you get an offer from a university or programme on the merit list, your scholarship becomes a merit scholarship from the next semester.",
       answerAr: "نعم. إذا حصلت على قبول في جامعة أو برنامج من قائمة التميز، تتحول بعثتك إلى بعثة تميز في الفصل التالي.",
-      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url
+      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url,
+      sourcePage: 26, sourcePageLabel: 24, sourceLook: "تحول بعثة الطالب الاعتيادية"
     },
 
     // ---------------- Money ----------------
@@ -569,7 +606,8 @@ const CLARIFICATIONS = {
       questionAr: "هل يبدأ المخصص الشهري من يوم القبول؟",
       answerEn: "No. It starts from the day you arrive in your country of study, and at most two weeks before classes begin. Before you travel, you get one-off travel payments instead.",
       answerAr: "لا. يبدأ من تاريخ وصولك إلى بلد الدراسة، وبحد أقصى أسبوعين قبل بدء الدراسة. وقبل السفر تُصرف لك مبالغ السفر لمرة واحدة.",
-      status: "confirmed", sourceLabel: "Kuwait Cultural Office London, FAQ", sourceUrl: "https://www.kcouk.org/faqs/"
+      status: "confirmed", sourceLabel: "Kuwait Cultural Office London, FAQ", sourceUrl: "https://www.kcouk.org/faqs/",
+      sourceLook: "يستحق الطالب او الطالبة مخصص بحد أقصى قبل أسبوعين من بدء الدراسة"
     },
     {
       id: "allowance-cuts", topic: "allowance",
@@ -577,7 +615,8 @@ const CLARIFICATIONS = {
       questionAr: "هل يؤثر الرسوب أو الغياب على المخصص؟",
       answerEn: "Yes. If you fail a year, the Ministry takes back your summer allowance at 25% a month. Missing more than 20% of classes, or more than 14 days in a row, means the missed days are taken off. Each academic warning also takes 15% to 25% off one month's allowance.",
       answerAr: "نعم. إذا رسبت في سنة تسترد الوزارة مخصصات الصيف بخصم 25% شهرياً. والغياب أكثر من 20% من المحاضرات، أو أكثر من 14 يوماً متصلة، يُخصم من المخصص. وكل إنذار أكاديمي يخصم من 15% إلى 25% من مخصص شهر.",
-      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url
+      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url,
+      sourcePage: 38, sourcePageLabel: 36, sourceLook: "(25 %)"
     },
 
     // ---------------- After you are accepted ----------------
@@ -595,7 +634,8 @@ const CLARIFICATIONS = {
       questionAr: "هل يمكنني تغيير تخصصي قبل السفر؟",
       answerEn: "No. You can only ask after you start studying: after the foundation year, or after 12 credits with a GPA of 2.00 or more. You can change only once, to a major in your year's plan in the same country, and not after the halfway point of your degree.",
       answerAr: "لا. يكون تغيير التخصص بعد بدء الدراسة فقط: بعد السنة التمهيدية، أو بعد اجتياز 12 وحدة بمعدل 2.00 فأكثر. ويُسمح بالتغيير مرة واحدة، إلى تخصص في خطة سنتك وفي الدولة نفسها، وليس بعد منتصف مدة الدراسة.",
-      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url
+      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url,
+      sourcePage: 18, sourcePageLabel: 16, sourceLook: "المادة (9)"
     },
     {
       id: "change-country", topic: "after-acceptance",
@@ -603,7 +643,8 @@ const CLARIFICATIONS = {
       questionAr: "هل يمكنني نقل بعثتي إلى دولة أخرى؟",
       answerEn: "Only once, after you start studying, and only for set reasons: your visa was refused or delayed 3 months or more, a brother or sister studies there, you got a medical offer there, or you got an offer on the merit list. Your major must be offered in that country, and your grade must meet its minimum.",
       answerAr: "مرة واحدة فقط بعد بدء الدراسة، ولأسباب محددة: رفض التأشيرة أو تأخرها 3 أشهر فأكثر، أو وجود أحد إخوتك هناك، أو قبول في الطب، أو قبول في قائمة التميز. ويجب أن يكون تخصصك مطروحاً هناك وأن تحقق نسبتك الحد الأدنى.",
-      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url
+      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url,
+      sourcePage: 16, sourcePageLabel: 14, sourceLook: "المادة (7)"
     },
     {
       id: "defer-a-year", topic: "after-acceptance",
@@ -611,7 +652,8 @@ const CLARIFICATIONS = {
       questionAr: "هل يمكنني قبول البعثة الآن والبدء بعد سنة؟",
       answerEn: "Only for set reasons: no visa, a health reason with a Ministry of Health report, or another exceptional reason the Ministry accepts. Even then, it is one academic year at most. You cannot freeze the scholarship before you actually start studying.",
       answerAr: "فقط لأسباب محددة: عدم صدور التأشيرة، أو سبب صحي بتقرير من وزارة الصحة، أو سبب استثنائي تقبله الوزارة، وبحد أقصى سنة دراسية. ولا يجوز تجميد البعثة قبل بدء الدراسة فعلياً.",
-      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url
+      status: "confirmed", sourceLabel: DECREE_197.label, sourceUrl: DECREE_197.url,
+      sourcePage: 19, sourcePageLabel: 17, sourceLook: "المادة (10)"
     },
 
     // ---------------- For parents (researched 2026-11-15) ----------------
@@ -623,7 +665,8 @@ const CLARIFICATIONS = {
       answerAr: "المصادقة على التعهد المالي والأكاديمي للطالب ونموذج الفحص الطبي إلكترونياً عبر تطبيق سهل.",
       detailsEn: "The regulation requires the student and guardian to sign the pledge within 60 days of the acceptance results. No visit to the Ministry is needed; documents are uploaded online. The Ministry page also mentions approving through the Hawiyati (My Identity) app, so check which app the Ministry's message asks you to use.",
       detailsAr: "تشترط اللائحة أن يوقع الطالب وولي أمره على التعهد خلال ستين يوماً من إعلان نتائج القبول. لا حاجة لمراجعة الوزارة، إذ تُرفق المستندات إلكترونياً. وتذكر صفحة الوزارة أيضاً المصادقة عبر تطبيق هويتي، لذا تأكد من التطبيق المذكور في رسالة الوزارة.",
-      status: "confirmed", sourceLabel: "MOHE 2026/2027 plan conditions page; Decree 197/2025, Article 2(13) (official copy on kcouk.org)", sourceUrl: "https://www.mohe.edu.kw/site/AR/eServices/ServiceDetails/1?PageID=3"
+      status: "confirmed", sourceLabel: "MOHE 2026/2027 plan conditions page; Decree 197/2025, Article 2(13) (official copy on kcouk.org)", sourceUrl: "https://www.mohe.edu.kw/site/AR/eServices/ServiceDetails/1?PageID=3",
+      sourceLook: "يتم ارسال نموذج الفحص الطبي الخاص بالطالب والتعهد المالي والأكاديمي لولي الأمر"
     },
     {
       id: "custody-mother-court-ruling", topic: "guardians",
@@ -643,7 +686,8 @@ const CLARIFICATIONS = {
       answerAr: "غير محدد بوضوح: يوقع ولي الأمر تعهداً مالياً، لكن اللائحة تنص على الاسترداد من الطالب.",
       detailsEn: "Article 2 requires the student and guardian to sign a pledge covering the academic and financial rules, and Article 30 lets the student and guardian together ask to suspend a debt. The regulation does not spell out the guardian's own share of the debt. Ask the Ministry before signing if this matters to you.",
       detailsAr: "تُلزم المادة (2) الطالب وولي أمره بالتوقيع على تعهد بالالتزام بأحكام البعثة أكاديمياً ومالياً، وتجيز المادة (30) للطالب وولي أمره طلب تعليق المديونية. لكن اللائحة لا تحدد صراحةً مسؤولية ولي الأمر عن المديونية. استفسر من الوزارة قبل التوقيع إن كان ذلك يهمك.",
-      status: "unconfirmed", sourceLabel: "Decree 197/2025, Articles 2(13) and 30 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "unconfirmed", sourceLabel: "Decree 197/2025, Articles 2(13) and 30 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 9, sourcePageLabel: 7, sourceLook: "المادة (2)"
     },
     {
       id: "repay-if-dismissed-or-withdraws", topic: "guardians",
@@ -653,7 +697,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، يُسترد 50% من جميع المبالغ التي صُرفت للطالب عند فصله أو انسحابه أثناء الدراسة.",
       detailsEn: "This applies to dismissal under Article 12 and withdrawal under Article 14 (also at master's level). Within one year of the decision, the student and guardian may ask to suspend the debt by proving the student is still studying.",
       detailsAr: "ينطبق ذلك على الفصل وفق المادة (12) والانسحاب وفق المادة (14)، وكذلك في مرحلة الماجستير. ويجوز للطالب وولي أمره طلب تعليق المديونية خلال سنة من صدور القرار بعد تقديم ما يثبت استمرار الطالب في الدراسة.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 14 and 30 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 14 and 30 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 21, sourcePageLabel: 19, sourceLook: "المادة (14)"
     },
     {
       id: "debt-reduced-or-cancelled", topic: "guardians",
@@ -663,7 +708,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، تُخفض إلى النصف أو تُلغى إذا واصل الطالب دراسته وحصل على مؤهل خلال مدد محددة.",
       detailsEn: "Halved: a diploma within 3 years, or a master's in the same field within 1 year, of the decision. Cancelled: the student is re-admitted to the scholarship, or earns a bachelor's within 4 years. Nothing is recovered if the student dies or has a health or mental disability, certified in Kuwait, that stops study.",
       detailsAr: "تُخفض بنسبة 50%: عند الحصول على الدبلوم خلال 3 سنوات، أو الماجستير بذات التخصص خلال سنة من القرار. وتُلغى: عند إعادة ضم الطالب، أو حصوله على البكالوريوس خلال 4 سنوات. ولا يُسترد شيء في حال وفاة الطالب أو عجزه الصحي أو العقلي المعتمد من جهات الكويت المختصة.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Article 30 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Article 30 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 42, sourcePageLabel: 40, sourceLook: "المادة (30)"
     },
     {
       id: "dismissal-reasons", topic: "guardians",
@@ -673,7 +719,8 @@ const CLARIFICATIONS = {
       answerAr: "الرسوب أو الإنذارات المتكررة، أو مخالفة أحكام البعثة، أو الإدانة بجريمة، أو الانقطاع دون عذر مقبول.",
       detailsEn: "The full list: breaking the conditions or duties in Articles 2 and 4; stopping or withdrawing without a reason the Ministry accepts; no admission during a freeze; not graduating within a one-year freeze; any criminal conviction in Kuwait or abroad; failing years; 3 consecutive or 4 total academic warnings; two disciplinary warnings.",
       detailsAr: "القائمة الكاملة: الإخلال بشروط وواجبات المادتين (2) و(4)؛ الانقطاع أو الانسحاب دون أسباب تقبلها الوزارة؛ عدم الحصول على قبول خلال التجميد؛ عدم التخرج خلال عام التجميد؛ الإدانة بأي جريمة داخل الكويت أو خارجها؛ الرسوب؛ ثلاثة إنذارات أكاديمية متتالية أو أربعة متفرقة؛ إنذاران تأديبيان.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Article 12 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Article 12 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 20, sourcePageLabel: 18, sourceLook: "المادة (12)"
     },
     {
       id: "withdraw-during-studies", topic: "guardians",
@@ -683,7 +730,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، مع دفع المطالبة المالية المترتبة على قرار الانسحاب.",
       detailsEn: "That claim is 50% of all amounts paid (Article 30). A withdrawal decision (including one made before travel) cannot be reversed once issued. A student who withdrew after enrolling abroad cannot apply to a new scholarship plan later, but may ask once for re-admission.",
       detailsAr: "تبلغ المطالبة 50% من جميع المبالغ المصروفة (المادة 30). ولا يجوز العدول عن قرار الانسحاب بعد صدوره، ولو كان قبل السفر. ولا يحق لمن انسحب بعد الالتحاق ببلد الإيفاد التسجيل في خطة بعثات جديدة، لكن يجوز له طلب إعادة الضم مرة واحدة.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 2(7), 14, 16 and 30 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 2(7), 14, 16 and 30 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 9, sourcePageLabel: 7, sourceLook: "المادة (2)"
     },
     {
       id: "readmission-after-dismissal", topic: "guardians",
@@ -693,7 +741,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، لمرة واحدة فقط، بتقديم طلب إعادة الضم خلال عامين من القرار واستيفاء الشروط الأكاديمية.",
       detailsEn: "Not if the dismissal was disciplinary (unless cancelled). Meanwhile the student must pass at least 27 credits (42 quarter), including two major courses, with a GPA of at least 2.5 at a recommended institution, not stop studying more than a year, and not be a government employee. Re-admission cancels the debt.",
       detailsAr: "لا يجوز إذا كان الفصل تأديبياً ما لم يُلغَ القرار. ويشترط أن يجتاز خلال فترة الفصل 27 وحدة (42 بنظام الفصول الثلاثة) منها مادتان في التخصص، بمعدل لا يقل عن 2.5 من مؤسسة موصى بها، وألا ينقطع أكثر من عام، وألا يكون موظفاً حكومياً. وإعادة الضم تُعفي من المديونية.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 16 and 30 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 16 and 30 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 24, sourcePageLabel: 22, sourceLook: "المادة (16)"
     },
     {
       id: "family-flight-tickets", topic: "guardians",
@@ -703,7 +752,8 @@ const CLARIFICATIONS = {
       answerAr: "تُصرف تذاكر سنوية للزوج أو الزوجة وثلاثة أبناء كحد أقصى من المرافقين للطالب.",
       detailsEn: "The spouse also gets a one-way joining ticket, but no annual ticket until six months after it. Companions get tickets if a first-degree relative dies or if the student dies. The regulation does not mention annual tickets for parents. Claims lapse after one year.",
       detailsAr: "ويستحق الزوج أو الزوجة تذكرة ذهاب عند الالتحاق، ولا تُصرف التذكرة السنوية قبل مضي ستة أشهر عليها. وتُصرف تذاكر للمرافقين عند وفاة أحد الأقارب من الدرجة الأولى أو وفاة الطالب. ولا تذكر اللائحة تذاكر سنوية للوالدين. ويسقط حق المطالبة بعد سنة.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Article 27 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Article 27 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 40, sourcePageLabel: 38, sourceLook: "المادة (27)"
     },
     {
       id: "under-18-companion", topic: "guardians",
@@ -713,7 +763,8 @@ const CLARIFICATIONS = {
       answerAr: "يختلف حسب الدولة: إيرلندا تشترط مرافقة أحد الوالدين، وأستراليا مرافقاً أو سكناً عائلياً، ومكتب بريطانيا لا يشترط مرافقاً.",
       detailsEn: "Ireland: a parent must accompany a student under 18 at the start of studies. Australia: travel with a father, mother, brother or sister aged 21+, or live in an arranged homestay (host family), usually from two weeks before classes. For other countries, ask the cultural office.",
       detailsAr: "إيرلندا: يجب أن يرافق أحد الوالدين الطالب الذي لم يبلغ 18 عاماً قبل بدء الدراسة. أستراليا: الحضور مع مرافق (الأب أو الأم أو الأخ أو الأخت) لا يقل عمره عن 21 سنة، أو السكن العائلي الذي يبدأ عادة قبل الدراسة بأسبوعين. وللدول الأخرى استفسر من المكتب الثقافي.",
-      status: "confirmed", sourceLabel: "MOHE 2026/2027 plan conditions page (country requirements); Kuwait Cultural Office London FAQ", sourceUrl: "https://www.mohe.edu.kw/site/AR/eServices/ServiceDetails/1?PageID=3"
+      status: "confirmed", sourceLabel: "MOHE 2026/2027 plan conditions page (country requirements); Kuwait Cultural Office London FAQ", sourceUrl: "https://www.mohe.edu.kw/site/AR/eServices/ServiceDetails/1?PageID=3",
+      sourceLook: "يتوجب على الطالب الذي لم يبلغ (18 عاماً) قبل تاريخ بدء"
     },
     {
       id: "parent-companion-allowance", topic: "guardians",
@@ -723,7 +774,8 @@ const CLARIFICATIONS = {
       answerAr: "لم نجد ذلك: مخصصات المرافقين في اللائحة تذكر الزوج أو الزوجة والأبناء فقط.",
       detailsEn: "Article 26 gives a social allowance for a spouse who has no scholarship and no job, and an allowance per child for up to three children. Nothing in the regulation covers a parent or sibling companion. Ask the Ministry or cultural office before travel.",
       detailsAr: "تمنح المادة (26) علاوة اجتماعية عن الزوج أو الزوجة غير المبتعث وغير الموظف، وعلاوة عن كل ابن بحد أقصى ثلاثة أبناء. ولا يرد في اللائحة ما يخص مرافقة أحد الوالدين أو الإخوة. استفسر من الوزارة أو المكتب الثقافي قبل السفر.",
-      status: "unconfirmed", sourceLabel: "Decree 197/2025, Article 26 (official copy on kcouk.org); no explicit rule found", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "unconfirmed", sourceLabel: "Decree 197/2025, Article 26 (official copy on kcouk.org); no explicit rule found", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 39, sourcePageLabel: 37, sourceLook: "المادة (26)"
     },
     {
       id: "students-with-disabilities", topic: "guardians",
@@ -743,7 +795,8 @@ const CLARIFICATIONS = {
       answerAr: "توفر الوزارة التأمين الصحي للطالب ومرافقيه وفقاً للائحة التأمين الصحي للطلبة في الخارج.",
       detailsEn: "Sick leave of up to one semester, once, keeps the allowance; a second time only for critical cases needing hospital, with Ministry approval and a medical report. In the UK, insurance is run by Healix (students register directly), and emergencies go to NHS hospital A&E.",
       detailsAr: "تجوز إجازة مرضية لفصل واحد ولمرة واحدة مع استمرار المخصصات، ولمرة ثانية فقط في الحالات الحرجة التي تتطلب دخول المستشفى، بموافقة الوزارة وتقرير طبي. وفي بريطانيا تدير شركة Healix التأمين ويسجل الطالب بنفسه، وتُعالج الطوارئ في أقسام الطوارئ بالمستشفيات الحكومية (NHS).",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 23, 25 and 29 (official copy on kcouk.org); Kuwait Cultural Office London FAQ", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 23, 25 and 29 (official copy on kcouk.org); Kuwait Cultural Office London FAQ", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 34, sourcePageLabel: 32, sourceLook: "المادة (23)"
     },
     {
       id: "holidays-leaving-country", topic: "guardians",
@@ -753,7 +806,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم في العطل الرسمية، بشرط إخطار المكتب الثقافي قبل المغادرة وتقديم موافقة الجامعة.",
       detailsEn: "Unexcused absence over 20% of classes, or over 14 days in a row, is deducted from the allowance (up to 25% a month); official holidays don't count. The regulation does not say the allowance stops during holidays. The UK office warns that leaving without approval may cancel the scholarship.",
       detailsAr: "يُخصم من المخصص عند الغياب دون عذر بما يزيد عن 20% أو أكثر من 14 يوماً متصلة (بنسبة لا تزيد عن 25% شهرياً)، وتُستثنى العطل الرسمية. ولا تنص اللائحة على وقف المخصص في العطل. ويحذر مكتب لندن من أن المغادرة دون موافقة قد تؤدي إلى إلغاء البعثة.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 4(11) and 25 (section 11) (official copy on kcouk.org); Kuwait Cultural Office London FAQ", sourceUrl: "https://www.kcouk.org/faqs/"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 4(11) and 25 (section 11) (official copy on kcouk.org); Kuwait Cultural Office London FAQ", sourceUrl: "https://www.kcouk.org/faqs/",
+      sourceLook: "أو تغيب بمدة تتجاوز (14) يوماً متصلة في الفصل الدراسي بمختلف الأنظمة"
     },
     {
       id: "discipline-and-appeals", topic: "guardians",
@@ -763,7 +817,8 @@ const CLARIFICATIONS = {
       answerAr: "تتدرج العقوبات من الإنذار التأديبي إلى وقف المخصصات أو تجميد البعثة أو الفصل، والإدانة بأي جريمة تؤدي إلى الفصل.",
       detailsEn: "Two disciplinary warnings also mean dismissal. The student is questioned in writing; not attending counts as admitting the violation. The student may appeal to the Ministry's Undersecretary within one month of being told of the decision.",
       detailsAr: "ويُفصل الطالب أيضاً عند حصوله على إنذارين تأديبيين. ويُحقق معه كتابياً، وإذا لم يحضر في الموعد يُعتبر مقراً بالمخالفة. ويحق له التظلم إلى وكيل الوزارة خلال شهر من إبلاغه بالقرار.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 12 and 24 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 12 and 24 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 35, sourcePageLabel: 33, sourceLook: "المادة (24)"
     },
     {
       id: "work-obligation-after-graduation", topic: "guardians",
@@ -773,7 +828,8 @@ const CLARIFICATIONS = {
       answerAr: "لم نجد هذا الشرط في لائحة 2025 ولا في صفحة خطة الوزارة.",
       detailsEn: "The regulation only says scholarships are planned around the needs of state bodies and the job market. It does not set a duty to work after graduation. Ask the Ministry to confirm, as other rules may apply.",
       detailsAr: "تذكر اللائحة فقط أن خطة البعثات توضع وفق حاجة مؤسسات الدولة وسوق العمل، ولا تنص على التزام بالعمل بعد التخرج. يُنصح بالتأكد من الوزارة، فقد توجد أحكام أخرى.",
-      status: "unconfirmed", sourceLabel: "Decree 197/2025, Article 1 (definition of the scholarship plan) (official copy on kcouk.org); no explicit rule found", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "unconfirmed", sourceLabel: "Decree 197/2025, Article 1 (definition of the scholarship plan) (official copy on kcouk.org); no explicit rule found", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 3, sourcePageLabel: 1, sourceLook: "المادة (1)"
     },
     {
       id: "emergency-contact-cultural-office", topic: "guardians",
@@ -794,7 +850,8 @@ const CLARIFICATIONS = {
       answerAr: "إذا انخفض المعدل الفصلي عن 2.00 (أو 50% في النظام البريطاني) يُوجَّه للطالب إنذار أكاديمي.",
       detailsEn: "Three warnings in a row, or four in total, mean dismissal. Each warning also brings a one-time allowance cut. The Ministry may lift up to two warnings for circumstances beyond the student's control, and a third so the student can finish graduation. The student must explain the reasons to the cultural office within one month.",
       detailsAr: "يُفصل الطالب عند حصوله على ثلاثة إنذارات متتالية أو أربعة متفرقة، ويصاحب كل إنذار خصم لمرة واحدة من المخصص. ويجوز رفع إنذارين كحد أقصى للظروف القاهرة بموافقة الوزارة، وإنذار ثالث لإنهاء متطلبات التخرج. وعلى الطالب تزويد المكتب الثقافي بأسباب ضعف أدائه خلال شهر.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 4(16), 5(3), 12(8) and 25 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 4(16), 5(3), 12(8) and 25 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 13, sourcePageLabel: 11, sourceLook: "16-"
     },
     {
       id: "credits-per-year-summer", topic: "after-acceptance",
@@ -804,7 +861,8 @@ const CLARIFICATIONS = {
       answerAr: "27 وحدة سنوياً بنظام الفصلين، أو 42 وحدة بنظام الفصول الثلاثة، من ضمن الخطة الدراسية.",
       detailsEn: "Missing credits must be made up in summer. If the student neither finishes them nor registers in summer, the whole summer allowance is taken back, at 25% of the monthly allowance from the next year. The same applies to annual-system students who fail the year.",
       detailsAr: "على الطالب استكمال الوحدات الناقصة في فصل الصيف. وإذا لم يكملها ولم يسجل في الصيف، تُسترد منه مخصصات أشهر الصيف كاملة بخصم 25% شهرياً من العام التالي. ويطبق ذلك أيضاً على طالب النظام السنوي الذي لم ينجح في سنته.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 5(2) and 25 (sections 8 and 9) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 5(2) and 25 (sections 8 and 9) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 13, sourcePageLabel: 11, sourceLook: "المادة (5)"
     },
     {
       id: "repeat-failed-year", topic: "after-acceptance",
@@ -814,7 +872,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، تجوز إعادة السنة الأكاديمية مرتين كحد أقصى، وتُحتسب ضمن مدة البرنامج.",
       detailsEn: "The foundation (preparatory) year can be repeated once, in the same major, if attendance was at least 65%. Using up the repeats freezes the scholarship. Failing two years ends the scholarship in programs of up to four years; in longer programs, two years in a row or three in total.",
       detailsAr: "تجوز إعادة السنة التمهيدية مرة واحدة فقط بذات التخصص إذا لم تقل نسبة الحضور عن 65%. وعند استنفاد حد الإعادة تُجمَّد البعثة. ويُفصل الطالب إذا رسب سنتين في التخصصات التي مدتها أربع سنوات كحد أقصى، وفي الأطول إذا رسب سنتين متتاليتين أو ثلاثاً متفرقة.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 6 and 12(6-7) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 6 and 12(6-7) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 16, sourcePageLabel: 14, sourceLook: "المادة (6)"
     },
     {
       id: "max-study-period-extension", topic: "after-acceptance",
@@ -824,7 +883,8 @@ const CLARIFICATIONS = {
       answerAr: "يلتزم الطالب بمدة البرنامج المعتمدة، ويجوز التمديد بحد أقصى عامين دراسيين طوال الخطة.",
       detailsEn: "Extensions need Ministry approval and are refused if the student has not passed half of the study plan. After that, the scholarship can be frozen until graduation for one more academic year at most; not graduating then means dismissal. Freeze periods do not count toward the original length.",
       detailsAr: "يحتاج التمديد إلى موافقة الوزارة، ولا يُمنح إذا لم يجتز الطالب منتصف الخطة الدراسية. وبعد استنفاد التمديد تُجمَّد البعثة حتى التخرج بحد أقصى عام دراسي، ويُفصل الطالب إن لم يتخرج خلاله. ولا تُحتسب فترة التجميد من المدة الأصلية.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 5(1), 10, 11 and 12(4) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 5(1), 10, 11 and 12(4) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 20, sourcePageLabel: 18, sourceLook: "المادة (11)"
     },
     {
       id: "freeze-during-studies", topic: "after-acceptance",
@@ -834,7 +894,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، بموافقة الوزارة، لمدة لا تتجاوز عامين دراسيين طوال الخطة، في حالات محددة مثل الظروف القاهرة.",
       detailsEn: "Other cases: no admission for reasons beyond the student's control, university refuses a repeat year, suspension for low grades, changing major or university without approval, or no proof of enrolment. If the freeze is due to a visa delay or other reasons beyond the student's control, the allowance is paid for at most 3 months. Frozen students get no ticket home.",
       detailsAr: "من الحالات الأخرى: عدم الحصول على قبول لأسباب خارجة عن الإرادة، رفض الجامعة إعادة السنة، الإيقاف لانخفاض المعدل، تغيير التخصص أو الجامعة دون موافقة، عدم إثبات التسجيل. وإذا كان التجميد بسبب تأخر التأشيرة أو أسباب خارجة عن إرادته يُصرف المخصص ثلاثة أشهر كحد أقصى، ولا تُصرف تذكرة عودة.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 10, 25(1)(3) and 27(1)(7) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 10, 25(1)(3) and 27(1)(7) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 19, sourcePageLabel: 17, sourceLook: "المادة (10)"
     },
     {
       id: "change-university", topic: "after-acceptance",
@@ -844,7 +905,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، مرتين كحد أقصى بعد السنة التمهيدية، بشرط موافقة الوزارة قبل الالتحاق بالجامعة الجديدة.",
       detailsEn: "The new university must be recommended by Kuwait's accreditation bureau and in the Ministry's plan; at least two semesters (or one year) must remain. A third change is allowed for an excellence program, leaving a banned university, or a top-up year. Grant (منحة) students cannot change university.",
       detailsAr: "يشترط أن تكون الجامعة موصى بها من الجهاز الوطني للاعتماد الأكاديمي ومدرجة بخطة البعثات، وألا تقل المدة المتبقية عن فصلين أو عام. ويُسمح بتغيير ثالث للالتحاق ببرنامج متميز، أو الانتقال من جامعة محظورة، أو سنة (Top-up). ولا يحق لطالب المنحة تغيير الجامعة.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Article 8 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Article 8 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 17, sourcePageLabel: 15, sourceLook: "المادة (8)"
     },
     {
       id: "change-major-during-studies", topic: "after-acceptance",
@@ -854,7 +916,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، مرة واحدة بعد السنة التمهيدية، إلى تخصص مدرج بالخطة في نفس الدولة، بموافقة الوزارة.",
       detailsEn: "The student needs at least 12 passed credits with a GPA of 2.00 (or a passed first year in annual systems). No change is allowed after passing the middle of the study plan. Up to two changes are allowed when moving into an excellence program or university.",
       detailsAr: "يشترط اجتياز 12 وحدة على الأقل بمعدل لا يقل عن 2.00 (أو اجتياز السنة الأولى في النظام السنوي). ولا يُسمح بالتغيير بعد اجتياز منتصف الخطة الدراسية. ويُسمح بتغييرين كحد أقصى عند الانتقال إلى برنامج أو جامعة متميزة.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Article 9 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Article 9 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 18, sourcePageLabel: 16, sourceLook: "المادة (9)"
     },
     {
       id: "annual-flight-ticket", topic: "after-acceptance",
@@ -864,7 +927,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، يستحق الطالب المستمر بدل تذكرة سفر سنوية عند اجتياز شروط النجاح في نظامه الدراسي.",
       detailsEn: "Claim it within one year or the right is lost. New students get an economy ticket allowance before studies start, and graduates get a final return ticket. Dismissed or frozen students get no ticket home. A ticket is also paid if a parent or child dies.",
       detailsAr: "يسقط الحق في المطالبة بعد سنة من الاستحقاق. ويستحق الطالب المستجد بدل تذكرة بالدرجة السياحية قبل بدء الدراسة، والخريج بدل تذكرة عودة نهائية. ولا يستحق المفصول أو من جُمّدت بعثته تذكرة عودة. وتُصرف تذكرة أيضاً عند وفاة أحد الأقارب من الدرجة الأولى.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Article 27 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Article 27 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 40, sourcePageLabel: 38, sourceLook: "المادة (27)"
     },
     {
       id: "married-student-family-allowances", topic: "after-acceptance",
@@ -874,7 +938,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم: علاوة اجتماعية عن الزوج أو الزوجة المرافق في بلد الإيفاد، وعلاوة عن كل ابن بحد أقصى ثلاثة أبناء.",
       detailsEn: "The spouse must not have a scholarship or a job; the allowance stops if the spouse leaves the country for over two months in a year. The Ministry also pays tuition for the spouse (up to a first bachelor's) and children from age 4, plus health insurance. The regulation does not say whether permission is needed to marry.",
       detailsAr: "يشترط ألا يكون الزوج أو الزوجة مبتعثاً أو موظفاً، وتسقط العلاوة إذا غادر بلد الإيفاد أكثر من شهرين خلال العام. وتتحمل الوزارة رسوم تعليم الزوج أو الزوجة حتى البكالوريوس، والأبناء من عمر أربع سنوات، والتأمين الصحي. ولا تذكر اللائحة اشتراط موافقة على الزواج.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 26, 28 and 29 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 26, 28 and 29 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 39, sourcePageLabel: 37, sourceLook: "المادة (26)"
     },
     {
       id: "maternity-leave", topic: "after-acceptance",
@@ -884,7 +949,8 @@ const CLARIFICATIONS = {
       answerAr: "يحق لها إجازة وضع لفصل دراسي واحد ولمرة واحدة، ويستمر صرف مخصصاتها لمدة ثلاثة أشهر.",
       detailsEn: "This leave can be used only once during the whole academic stage. If a male student's wife takes maternity leave during his studies, her family allowance also continues for up to three months, once.",
       detailsAr: "تُمنح هذه الإجازة مرة واحدة فقط خلال المرحلة الأكاديمية كاملة. وإذا طلبت زوجة الطالب إجازة وضع خلال دراسته، يستمر صرف المخصصات المقررة عنها لمدة لا تزيد عن ثلاثة أشهر ولمرة واحدة.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 23, 25 and 26(3) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 23, 25 and 26(3) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 34, sourcePageLabel: 32, sourceLook: "المادة (23)"
     },
     {
       id: "working-and-training", topic: "after-acceptance",
@@ -894,7 +960,8 @@ const CLARIFICATIONS = {
       answerAr: "لا، يجب التفرغ التام للدراسة، ويجوز للوزارة السماح بتدريب مرتبط بالتخصص إذا لم يؤثر على الدراسة.",
       detailsEn: "For compulsory training outside the study country, the Ministry pays an economy ticket, 50 KD a day for two weeks and the training fees. Training inside Kuwait earns only the monthly allowance (plus family allowance). Optional training or a semester elsewhere needs approval, with no extra costs paid.",
       detailsAr: "للتدريب الإجباري خارج بلد الإيفاد يُصرف بدل تذكرة بالدرجة السياحية، و50 ديناراً يومياً لمدة أسبوعين، ورسوم البرنامج. أما التدريب داخل الكويت فيُصرف عنه المخصص الشهري فقط مع العلاوة الاجتماعية إن وجدت. والتدريب أو الفصل الاختياري يحتاج موافقة دون تكاليف إضافية.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 4(17), 5(7-8) and 25(1)(8-9) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 4(17), 5(7-8) and 25(1)(8-9) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 13, sourcePageLabel: 11, sourceLook: "17-"
     },
     {
       id: "summer-courses-credit-transfer", topic: "after-acceptance",
@@ -904,7 +971,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، مقرران صيفيان كحد أقصى طوال الدراسة، بموافقة الجامعة وبتقدير لا يقل عن (C).",
       detailsEn: "Summer courses can be at accredited institutions in Kuwait or recommended ones elsewhere. Also allowed: two community-college courses (max 8 credits) and up to 6 non-traditional (e.g. online) courses with prior Ministry approval. No correspondence study, and no retaking courses already passed with C or better.",
       detailsAr: "تكون الدراسة الصيفية في مؤسسة معتمدة داخل الكويت أو مؤسسة موصى بها خارج بلد الإيفاد. ويُسمح أيضاً بمقررين في كلية مجتمع (8 وحدات كحد أقصى)، و6 مقررات بنظام التعليم غير التقليدي بموافقة مسبقة. ولا يُسمح بالمراسلة أو الانتساب، ولا بإعادة مقرر اجتازه بتقدير جيد فما فوق.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Article 5(5), (9), (11), (13), (14) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Article 5(5), (9), (11), (13), (14) (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 14, sourcePageLabel: 12, sourceLook: "5-"
     },
     {
       id: "graduation-benefits", topic: "after-acceptance",
@@ -914,7 +982,8 @@ const CLARIFICATIONS = {
       answerAr: "مخصص شهرين دون أي علاوات أو بدلات، وبدل تذكرة عودة نهائية.",
       detailsEn: "Graduating at least one semester early, with no rule violations, earns a bonus of one month's allowance. Before leaving, the graduate must settle all housing, financial and legal matters in the study country. Top graduates may also qualify for a year of practical training (OPT) or a master's scholarship.",
       detailsAr: "ويُصرف مخصص شهر واحد مكافأةً لمن يتخرج قبل موعده بفصل دراسي على الأقل دون مخالفات. وعلى الخريج إنهاء جميع التزاماته الشخصية والمالية والقانونية والسكنية في بلد الإيفاد. وقد يحق للمتفوقين التدريب الميداني الاختياري لمدة عام أو بعثة الماجستير.",
-      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 4(19), 20, 21, 25 and 27 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf"
+      status: "confirmed", sourceLabel: "Decree 197/2025, Articles 4(19), 20, 21, 25 and 27 (official copy on kcouk.org)", sourceUrl: "https://www.kcouk.org/wp-content/uploads/2025/07/MOHE-Rules-Regulations-17-7-2025.pdf",
+      sourcePage: 37, sourcePageLabel: 35, sourceLook: "مخصص شهرين"
     },
     // ---------------- Living abroad (researched 2026-11-15) ----------------
     {
@@ -945,7 +1014,8 @@ const CLARIFICATIONS = {
       answerAr: "بلغ عدد سكان أستراليا 27,921,150 نسمة في 31 مارس 2026.",
       detailsEn: "This is the estimated resident population from the Australian Bureau of Statistics (ABS), released 17 September 2026.",
       detailsAr: "هذا هو التقدير الرسمي لعدد السكان المقيمين الصادر عن مكتب الإحصاء الأسترالي (ABS) بتاريخ 17 سبتمبر 2026.",
-      status: "confirmed", sourceLabel: "Australian Bureau of Statistics (ABS)", sourceUrl: "https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/latest-release"
+      status: "confirmed", sourceLabel: "Australian Bureau of Statistics (ABS)", sourceUrl: "https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/latest-release",
+      sourceQuote: "Australia’s population was 27,921,150 people at 31 March 2026."
     },
     {
       id: "au-muslim-community", topic: "living", country: "Australia",
@@ -955,7 +1025,8 @@ const CLARIFICATIONS = {
       answerAr: "في تعداد 2021، أفاد 813,392 شخصًا (3.2% من السكان) بأن ديانتهم الإسلام.",
       detailsEn: "The 2021 Census is the latest national census; the ABS reported that Islam had grown since the previous census.",
       detailsAr: "تعداد 2021 هو أحدث تعداد وطني، وقد أفاد مكتب الإحصاء الأسترالي بأن عدد المسلمين ازداد مقارنة بالتعداد السابق.",
-      status: "confirmed", sourceLabel: "ABS - 2021 Census media release", sourceUrl: "https://www.abs.gov.au/media-centre/media-releases/2021-census-shows-changes-australias-religious-diversity"
+      status: "confirmed", sourceLabel: "ABS - 2021 Census media release", sourceUrl: "https://www.abs.gov.au/media-centre/media-releases/2021-census-shows-changes-australias-religious-diversity",
+      sourceQuote: "Islam has grown to 813,392 people, which is 3.2 per cent of"
     },
     {
       id: "au-mosques", topic: "living", country: "Australia",
@@ -975,7 +1046,8 @@ const CLARIFICATIONS = {
       answerAr: "مناخ أستراليا استوائي في الشمال، وشبه استوائي في معظم الوسط، ومعتدل في الجنوب.",
       detailsEn: "Seasons are the opposite of Kuwait: the Bureau of Meteorology defines summer as December to February and winter as June to August. Cities like Melbourne and Hobart have clear seasons; Brisbane has hot summers and mild winters.",
       detailsAr: "الفصول عكس الكويت: يحدد مكتب الأرصاد الجوية الصيف من ديسمبر إلى فبراير والشتاء من يونيو إلى أغسطس. مدن مثل ملبورن وهوبارت فصولها واضحة، أما بريزبن فصيفها حار وشتاؤها معتدل.",
-      status: "confirmed", sourceLabel: "Bureau of Meteorology (BOM)", sourceUrl: "https://www.bom.gov.au/resources/learn-and-explore/climate-knowledge-centre/australian-climate-zones"
+      status: "confirmed", sourceLabel: "Bureau of Meteorology (BOM)", sourceUrl: "https://www.bom.gov.au/resources/learn-and-explore/climate-knowledge-centre/australian-climate-zones",
+      sourceLook: "In Australia we're lucky enough to experience the tropical zone in the"
     },
     {
       id: "au-work", topic: "living", country: "Australia",
@@ -1005,7 +1077,8 @@ const CLARIFICATIONS = {
       answerAr: "اتصل بالرقم 000 للشرطة أو الإطفاء أو الإسعاف، والاتصال مجاني من أي هاتف.",
       detailsEn: "Do not dial 911; that is a US number. For non-urgent police help, the South Australian Government lists 131 444.",
       detailsAr: "لا تتصل بالرقم 911 فهو رقم أمريكي. ولطلب مساعدة الشرطة في الحالات غير العاجلة، تذكر حكومة جنوب أستراليا الرقم 131 444.",
-      status: "confirmed", sourceLabel: "South Australian Government (sa.gov.au)", sourceUrl: "https://www.sa.gov.au/topics/emergencies-and-safety/emergency-phone-numbers"
+      status: "confirmed", sourceLabel: "South Australian Government (sa.gov.au)", sourceUrl: "https://www.sa.gov.au/topics/emergencies-and-safety/emergency-phone-numbers",
+      sourceLook: "call police on Triple Zero (000) in an emergency or 131 444"
     },
     {
       id: "au-kuwait-embassy-emergency", topic: "living", country: "Australia",
@@ -1025,7 +1098,8 @@ const CLARIFICATIONS = {
       answerAr: "يجب أن يكون لدى الطلاب دون 18 سنة ترتيبات رعاية معتمدة، إما بالسفر مع مرافق من العائلة أو بالسكن لدى عائلة (Homestay).",
       detailsEn: "The Kuwait Cultural Office says a companion can be a father, mother, brother or sister aged at least 21. Family-housing start dates are usually two weeks before classes, and the student cannot arrive before that date.",
       detailsAr: "يوضح المكتب الثقافي الكويتي أن المرافق يمكن أن يكون الأب أو الأم أو الأخ أو الأخت بعمر لا يقل عن 21 سنة. ويبدأ السكن العائلي عادة قبل أسبوعين من بدء الدراسة، ولا يمكن للطالب الوصول قبل ذلك التاريخ.",
-      status: "confirmed", sourceLabel: "Kuwait Cultural Office in Australia; Home Affairs", sourceUrl: "https://www.kuwaitculture.org.au/"
+      status: "confirmed", sourceLabel: "Kuwait Cultural Office in Australia; Home Affairs", sourceUrl: "https://www.kuwaitculture.org.au/",
+      sourceQuote: "على الطلبة المستجدين الأقل من 18 سنة إما إختيار الحضور إلى مقر"
     },
     {
       id: "nz-housing", topic: "living", country: "New Zealand",
@@ -1095,7 +1169,8 @@ const CLARIFICATIONS = {
       answerAr: "يتراوح المناخ بين شبه استوائي دافئ في أقصى الشمال ومعتدل بارد في أقصى الجنوب.",
       detailsEn: "Mean annual temperatures range from 10°C in the south to 16°C in the north. The coldest month is usually July and the warmest is January or February. Summer UV levels are often very high.",
       detailsAr: "يتراوح متوسط درجات الحرارة السنوية بين 10 درجات مئوية في الجنوب و16 درجة في الشمال. أبرد شهر عادة يوليو وأدفأ شهر يناير أو فبراير. ومستويات الأشعة فوق البنفسجية في الصيف مرتفعة جدًا غالبًا.",
-      status: "confirmed", sourceLabel: "NIWA / Earth Sciences New Zealand", sourceUrl: "https://niwa.co.nz/climate-and-weather/overview-new-zealands-climate"
+      status: "confirmed", sourceLabel: "NIWA / Earth Sciences New Zealand", sourceUrl: "https://niwa.co.nz/climate-and-weather/overview-new-zealands-climate",
+      sourceQuote: "Mean annual temperatures range from 10°C in the south to 16°C in"
     },
     {
       id: "nz-cold-houses", topic: "living", country: "New Zealand",
@@ -1165,7 +1240,8 @@ const CLARIFICATIONS = {
       answerAr: "تشجع جامعة مالطا الطلاب على الحجز في Campus Hub، وهو سكن بجوار الحرم الرئيسي في منطقة مسيدا.",
       detailsEn: "Campus Hub is run by a third party and is booked online through the university's accommodation page. Demand is high, so book as soon as you get your acceptance letter. Private flats need extra paperwork (registered lease, Housing Authority forms) that can delay the residence permit.",
       detailsAr: "يُدار Campus Hub من جهة خارجية ويُحجز إلكترونيًا عبر صفحة السكن في موقع الجامعة. الطلب مرتفع، لذا احجز فور حصولك على خطاب القبول. أما الشقق الخاصة فتحتاج إلى أوراق إضافية (عقد إيجار مسجل ونماذج هيئة الإسكان) قد تؤخر تصريح الإقامة.",
-      status: "confirmed", sourceLabel: "University of Malta - Accommodation", sourceUrl: "https://www.um.edu.mt/international/students/accommodation/"
+      status: "confirmed", sourceLabel: "University of Malta - Accommodation", sourceUrl: "https://www.um.edu.mt/international/students/accommodation/",
+      sourceQuote: "We recommend that you take up residence at Campus Hub since taking"
     },
     {
       id: "mt-living-funds", topic: "living", country: "Malta",
@@ -1175,7 +1251,8 @@ const CLARIFICATIONS = {
       answerAr: "لتأشيرة الطالب، يجب ألا تقل الأموال عن 75% من الحد الأدنى الوطني للأجور في مالطا عن كل شهر دراسة.",
       detailsEn: "You show this with 3 months of bank statements and a recent bank certificate; sponsored students add sponsor documents. For 2026 the national minimum wage is EUR 229.44 per week (DIER). The later residence permit stage uses its own threshold, so check Identità.",
       detailsAr: "يُثبت ذلك بكشوف حساب بنكية لآخر 3 أشهر وشهادة بنكية حديثة، ويضيف الطلاب المكفولون مستندات الكفيل. والحد الأدنى للأجور لعام 2026 هو 229.44 يورو أسبوعيًا (إدارة علاقات العمل DIER). ولمرحلة تصريح الإقامة لاحقًا حد مالي خاص، لذا راجع موقع Identità.",
-      status: "confirmed", sourceLabel: "Identità - Student National Visa checklist", sourceUrl: "https://identita.gov.mt/wp-content/uploads/2025/08/03a.-List-of-Required-Documents-Student_National_Visa.pdf"
+      status: "confirmed", sourceLabel: "Identità - Student National Visa checklist", sourceUrl: "https://identita.gov.mt/wp-content/uploads/2025/08/03a.-List-of-Required-Documents-Student_National_Visa.pdf",
+      sourcePage: 1, sourceLook: "The funds must amount to at least 75%"
     },
     {
       id: "mt-population", topic: "living", country: "Malta",
@@ -1205,7 +1282,8 @@ const CLARIFICATIONS = {
       answerAr: "مناخ مالطا متوسطي شبه جاف، صيفه طويل حار وجاف، وشتاؤه معتدل وممطر.",
       detailsEn: "Rain usually falls between September and April, and the months in between are dry. Annual rainfall averages about 500 mm.",
       detailsAr: "تهطل الأمطار عادة بين سبتمبر وأبريل، وتكون بقية الأشهر جافة. ويبلغ متوسط الأمطار السنوية نحو 500 ملم.",
-      status: "confirmed", sourceLabel: "Energy and Water Agency - 3rd River Basin Management Plan", sourceUrl: "https://energywateragency.gov.mt/wp-content/uploads/2023/09/Chapter-1-Introduction-Final.pdf"
+      status: "confirmed", sourceLabel: "Energy and Water Agency - 3rd River Basin Management Plan", sourceUrl: "https://energywateragency.gov.mt/wp-content/uploads/2023/09/Chapter-1-Introduction-Final.pdf",
+      sourcePage: 2, sourceLook: "The Maltese islands experience a typical semi-arid Mediterranean"
     },
     {
       id: "mt-work", topic: "living", country: "Malta",
@@ -1215,7 +1293,8 @@ const CLARIFICATIONS = {
       answerAr: "بعد أول 90 يومًا يمكنك العمل حتى 20 ساعة أسبوعيًا إذا كان برنامجك بالمستوى 5 أو أعلى في إطار المؤهلات المالطي (MQF).",
       detailsEn: "Your employer must first get an employment licence for you from Jobsplus, the national employment agency. Full-time work is not allowed during term, and the 20 hours count across all jobs. Your scholarship rules may also apply.",
       detailsAr: "يجب أن يحصل صاحب العمل أولًا على ترخيص عمل لك من Jobsplus (هيئة التوظيف الوطنية). ولا يُسمح بالعمل بدوام كامل أثناء الفصل الدراسي، وتُحسب الـ20 ساعة على جميع الوظائف معًا. وقد تنطبق عليك أيضًا شروط البعثة.",
-      status: "confirmed", sourceLabel: "Identità - Study FAQs", sourceUrl: "https://identita.gov.mt/frequently-asked-questions/expatriates/non-eu-non-employment/study/"
+      status: "confirmed", sourceLabel: "Identità - Study FAQs", sourceUrl: "https://identita.gov.mt/frequently-asked-questions/expatriates/non-eu-non-employment/study/",
+      sourceLook: "Full-time employment (40 hours per week) is not permitted during term time"
     },
     {
       id: "mt-health-insurance", topic: "living", country: "Malta",
@@ -1235,7 +1314,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم. يجب على الطلاب في البرامج التي تزيد مدتها عن 3 أشهر إجراء فحص صحي بعد الوصول.",
       detailsEn: "The screening, run under the Infectious Disease Prevention and Control Unit, may include a chest X-ray and blood tests. You then include the health screening approval in your residence permit application.",
       detailsAr: "قد يشمل الفحص، الذي يتم تحت إشراف وحدة الوقاية من الأمراض المعدية ومكافحتها، صورة أشعة للصدر وتحاليل دم. ثم تُرفق موافقة الفحص الصحي مع طلب تصريح الإقامة.",
-      status: "confirmed", sourceLabel: "Identità - Study FAQs", sourceUrl: "https://identita.gov.mt/frequently-asked-questions/expatriates/non-eu-non-employment/study/"
+      status: "confirmed", sourceLabel: "Identità - Study FAQs", sourceUrl: "https://identita.gov.mt/frequently-asked-questions/expatriates/non-eu-non-employment/study/",
+      sourceLook: "Typically, you must follow instructions from the Infectious Disease Prevention & Control"
     },
     {
       id: "mt-emergency", topic: "living", country: "Malta",
@@ -1275,7 +1355,8 @@ const CLARIFICATIONS = {
       answerAr: "يجب إثبات سكن باسمك لأول 14 ليلة على الأقل في مالطا.",
       detailsEn: "Accepted proof includes a signed letter from your school if it provides housing, a registered lease, a notarised host declaration, or a hotel booking of at least 14 nights in a row.",
       detailsAr: "من الإثباتات المقبولة: خطاب موقّع من المؤسسة التعليمية إذا كانت توفر السكن، أو عقد إيجار مسجل، أو إقرار من المضيف مصدّق من محامٍ أو كاتب عدل، أو حجز فندقي لا يقل عن 14 ليلة متتالية.",
-      status: "confirmed", sourceLabel: "Identità - Student National Visa checklist", sourceUrl: "https://identita.gov.mt/wp-content/uploads/2025/08/03a.-List-of-Required-Documents-Student_National_Visa.pdf"
+      status: "confirmed", sourceLabel: "Identità - Student National Visa checklist", sourceUrl: "https://identita.gov.mt/wp-content/uploads/2025/08/03a.-List-of-Required-Documents-Student_National_Visa.pdf",
+      sourcePage: 2, sourceLook: "Proof of prospective accommodation (first 14 nights from"
     },
     {
       id: "uk-housing", topic: "living", country: "United Kingdom",
@@ -1285,7 +1366,8 @@ const CLARIFICATIONS = {
       answerAr: "تقدّم معظم الجامعات البريطانية لطلاب السنة الأولى غرفة في السكن الجامعي (مساكن طلابية تديرها الجامعة).",
       detailsEn: "Other options are a private rented flat or a homestay (renting a room from a local family), which is easier to find outside London. The Kuwait Cultural Office does not arrange housing, so contact your university's accommodation office directly.",
       detailsAr: "من الخيارات الأخرى استئجار شقة خاصة أو السكن مع عائلة محلية (استئجار غرفة لدى عائلة)، ويسهل إيجاد ذلك خارج لندن. المكتب الثقافي الكويتي لا يرتّب السكن، لذا تواصل مباشرة مع مكتب السكن في جامعتك.",
-      status: "confirmed", sourceLabel: "Kuwait Cultural Office London – Where to live", sourceUrl: "https://www.kcouk.org/Kco-uk/accommodation/"
+      status: "confirmed", sourceLabel: "Kuwait Cultural Office London – Where to live", sourceUrl: "https://www.kcouk.org/Kco-uk/accommodation/",
+      sourceLook: "The Office is not responsible for arranging accommodation so it is highly"
     },
     {
       id: "uk-housing-apply", topic: "living", country: "United Kingdom",
@@ -1295,7 +1377,8 @@ const CLARIFICATIONS = {
       answerAr: "تقدّم الطلب مباشرة إلى جامعتك، وعادةً بعد قبولك لعرض القبول الدراسي.",
       detailsEn: "Each university has its own process and deadline, often in the summer for courses starting in September. Many universities say a room is guaranteed only if you apply by their deadline, so check your university's rules and apply early.",
       detailsAr: "لكل جامعة طريقتها وموعدها النهائي الخاص، وغالبًا ما يكون في الصيف للدراسة التي تبدأ في سبتمبر. كثير من الجامعات تضمن الغرفة فقط لمن يقدّم قبل الموعد النهائي، لذا راجع شروط جامعتك وقدّم مبكرًا.",
-      status: "confirmed", sourceLabel: "UCAS – How to apply for student accommodation", sourceUrl: "https://www.ucas.com/money-and-student-life/student-life/accommodation-advice/how-to-apply-for-student-accommodation"
+      status: "confirmed", sourceLabel: "UCAS – How to apply for student accommodation", sourceUrl: "https://www.ucas.com/money-and-student-life/student-life/accommodation-advice/how-to-apply-for-student-accommodation",
+      sourceLook: "They’ll often say on their websites that you’ll be guaranteed a place"
     },
     {
       id: "uk-private-rent-guarantor", topic: "living", country: "United Kingdom",
@@ -1305,7 +1388,8 @@ const CLARIFICATIONS = {
       answerAr: "يطلب معظم المؤجّرين في السكن الخاص كفيلًا مقيمًا في المملكة المتحدة، وهو شخص يتعهد بدفع الإيجار إن لم تستطع أنت.",
       detailsEn: "Some companies offer a guarantor service. Without a guarantor, you may be asked to pay rent for a longer period in advance.",
       detailsAr: "بعض الشركات تقدّم خدمة الكفالة. وإن لم يكن لديك كفيل فقد يُطلب منك دفع إيجار فترة أطول مقدّمًا.",
-      status: "confirmed", sourceLabel: "UCAS – Accommodation for international students", sourceUrl: "https://www.ucas.com/international/international-students/studying-uk/accommodation-international-students"
+      status: "confirmed", sourceLabel: "UCAS – Accommodation for international students", sourceUrl: "https://www.ucas.com/international/international-students/studying-uk/accommodation-international-students",
+      sourceQuote: "Alternatively, you may be asked to pay for a longer period of"
     },
     {
       id: "uk-living-costs", topic: "living", country: "United Kingdom",
@@ -1315,7 +1399,8 @@ const CLARIFICATIONS = {
       answerAr: "1,529 جنيهًا إسترلينيًا شهريًا للدراسة في لندن، أو 1,171 جنيهًا شهريًا خارجها، لمدة أقصاها 9 أشهر.",
       detailsEn: "This is the 'maintenance funds' amount: money you must show you have, held for at least 28 days in a row. If a sponsor (such as a government scholarship) pays your costs, you give evidence from the sponsor instead.",
       detailsAr: "هذا هو مبلغ \"نفقات المعيشة\" الذي يجب أن تثبت امتلاكه، على أن يبقى في حسابك 28 يومًا متتالية على الأقل. وإذا كانت جهة راعية (مثل بعثة حكومية) تتحمّل تكاليفك، فتقدّم إثباتًا من تلك الجهة.",
-      status: "confirmed", sourceLabel: "GOV.UK – Student visa: Money", sourceUrl: "https://www.gov.uk/student-visa/money"
+      status: "confirmed", sourceLabel: "GOV.UK – Student visa: Money", sourceUrl: "https://www.gov.uk/student-visa/money",
+      sourceQuote: "£1,529 per month (for up to 9 months) for courses in London"
     },
     {
       id: "uk-health-surcharge", topic: "living", country: "United Kingdom",
@@ -1325,7 +1410,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم. يدفع المتقدّمون لتأشيرة الطالب رسوم الصحة للهجرة بقيمة 776 جنيهًا إسترلينيًا عن كل سنة من مدة التأشيرة.",
       detailsEn: "It is paid as part of the visa application, and the total depends on how long your visa lasts. It gives you access to the NHS (the UK's public health service).",
       detailsAr: "تُدفع هذه الرسوم ضمن طلب التأشيرة، ويعتمد المبلغ الإجمالي على مدة التأشيرة. وهي تتيح لك استخدام هيئة الخدمات الصحية الوطنية (NHS)، وهي نظام الصحة العام في بريطانيا.",
-      status: "confirmed", sourceLabel: "GOV.UK – Healthcare surcharge: how much you pay", sourceUrl: "https://www.gov.uk/healthcare-immigration-application/how-much-pay"
+      status: "confirmed", sourceLabel: "GOV.UK – Healthcare surcharge: how much you pay", sourceUrl: "https://www.gov.uk/healthcare-immigration-application/how-much-pay",
+      sourceQuote: "£776 per year for visa and immigration applicants who are under the"
     },
     {
       id: "uk-kco-health-insurance", topic: "living", country: "United Kingdom",
@@ -1345,7 +1431,8 @@ const CLARIFICATIONS = {
       answerAr: "يمكن لطلاب المرحلة الجامعية بتأشيرة الطالب العمل حتى 20 ساعة أسبوعيًا خلال الفصل الدراسي، وبدوام كامل في العطلات.",
       detailsEn: "Your university may set a lower limit, so check its rules. Student visa holders cannot be self-employed or work in some jobs, such as professional sportsperson or sports coach.",
       detailsAr: "قد تضع جامعتك حدًا أقل، لذا راجع أنظمتها. ولا يجوز لحامل تأشيرة الطالب العمل لحسابه الخاص أو في بعض الوظائف مثل الرياضي المحترف أو المدرب الرياضي.",
-      status: "confirmed", sourceLabel: "UKCISA – Working during your studies", sourceUrl: "https://www.ukcisa.org.uk/student-advice/working/student-work/"
+      status: "confirmed", sourceLabel: "UKCISA – Working during your studies", sourceUrl: "https://www.ukcisa.org.uk/student-advice/working/student-work/",
+      sourceLook: "Up to 20 hours a week in term time if you are"
     },
     {
       id: "uk-population", topic: "living", country: "United Kingdom",
@@ -1365,7 +1452,8 @@ const CLARIFICATIONS = {
       answerAr: "في تعداد 2021، ذكر نحو 3.9 مليون شخص (6.5%) في إنجلترا وويلز أن دينهم الإسلام.",
       detailsEn: "In London the share was 15.0%, and in some areas it was much higher, such as Tower Hamlets in London (39.9%). These figures cover England and Wales only.",
       detailsAr: "بلغت النسبة في لندن 15.0%، وكانت أعلى بكثير في بعض المناطق مثل حي تاور هاملتس في لندن (39.9%). هذه الأرقام تخص إنجلترا وويلز فقط.",
-      status: "confirmed", sourceLabel: "ONS – Religion, England and Wales: Census 2021", sourceUrl: "https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/religion/bulletins/religionenglandandwales/census2021"
+      status: "confirmed", sourceLabel: "ONS – Religion, England and Wales: Census 2021", sourceUrl: "https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/religion/bulletins/religionenglandandwales/census2021",
+      sourceQuote: "There were increases in the number of people who described themselves as"
     },
     {
       id: "uk-climate", topic: "living", country: "United Kingdom",
@@ -1375,7 +1463,8 @@ const CLARIFICATIONS = {
       answerAr: "مناخ المملكة المتحدة معتدل، بلا موسم جاف، وصيفه دافئ وليس حارًا.",
       detailsEn: "The Met Office (the UK weather service) classes much of the UK as 'Cfb', meaning rain can fall in any season. Students from Kuwait should expect much cooler and wetter weather than at home.",
       detailsAr: "يصنّف مكتب الأرصاد الجوية البريطاني معظم المملكة المتحدة ضمن فئة \"Cfb\"، أي أن الأمطار قد تهطل في أي فصل. وعلى الطلاب القادمين من الكويت توقّع طقس أبرد وأكثر مطرًا بكثير.",
-      status: "confirmed", sourceLabel: "Met Office – Climate zones", sourceUrl: "https://weather.metoffice.gov.uk/climate/climate-explained/climate-zones"
+      status: "confirmed", sourceLabel: "Met Office – Climate zones", sourceUrl: "https://weather.metoffice.gov.uk/climate/climate-explained/climate-zones",
+      sourceQuote: "This means we have a temperate climate (C), with no dry season"
     },
     {
       id: "uk-emergency", topic: "living", country: "United Kingdom",
@@ -1395,7 +1484,8 @@ const CLARIFICATIONS = {
       answerAr: "إذا كنت مقيمًا في المملكة المتحدة، يمكنك القيادة برخصة صادرة من خارج الاتحاد الأوروبي لمدة أقصاها 12 شهرًا من تاريخ إقامتك.",
       detailsEn: "After that you need a UK licence. Use the GOV.UK 'driving in Great Britain with a non-GB licence' checker to see what applies to your licence.",
       detailsAr: "بعد ذلك تحتاج إلى رخصة بريطانية. استخدم أداة الفحص على موقع GOV.UK الخاصة بالقيادة برخصة غير بريطانية لمعرفة ما ينطبق على رخصتك.",
-      status: "confirmed", sourceLabel: "GOV.UK – The Highway Code, Annex 3", sourceUrl: "https://www.gov.uk/guidance/the-highway-code/annex-3-motor-vehicle-documentation-and-learner-driver-requirements"
+      status: "confirmed", sourceLabel: "GOV.UK – The Highway Code, Annex 3", sourceUrl: "https://www.gov.uk/guidance/the-highway-code/annex-3-motor-vehicle-documentation-and-learner-driver-requirements",
+      sourceLook: "Holders of non-European Community licences who are now resident in the UK"
     },
     {
       id: "uk-time-difference", topic: "living", country: "United Kingdom",
@@ -1405,7 +1495,8 @@ const CLARIFICATIONS = {
       answerAr: "تتأخر المملكة المتحدة عن الكويت 3 ساعات في الشتاء وساعتين في الصيف.",
       detailsEn: "UK clocks go forward one hour (British Summer Time) on 29 March 2026 and back on 25 October 2026; in 2027 the dates are 28 March and 31 October. Kuwait does not change its clocks (it stays at GMT+3).",
       detailsAr: "تُقدَّم الساعة في بريطانيا ساعة واحدة (التوقيت الصيفي) في 29 مارس 2026 وتُؤخَّر في 25 أكتوبر 2026، وفي 2027 يكون ذلك في 28 مارس و31 أكتوبر. أما الكويت فلا تغيّر توقيتها (تبقى على غرينتش +3).",
-      status: "confirmed", sourceLabel: "GOV.UK – When do the clocks change?", sourceUrl: "https://www.gov.uk/when-do-the-clocks-change"
+      status: "confirmed", sourceLabel: "GOV.UK – When do the clocks change?", sourceUrl: "https://www.gov.uk/when-do-the-clocks-change",
+      sourceQuote: "In the UK the clocks go forward 1 hour at 1am on"
     },
     {
       id: "uk-kco-contact", topic: "living", country: "United Kingdom",
@@ -1415,7 +1506,8 @@ const CLARIFICATIONS = {
       answerAr: "اتصل بالمقسم على الرقم ‎+44 (0)20 7761 8500 أو 8550، وعنوان المكتب: 60A Knightsbridge, London SW1X 7JX.",
       detailsEn: "The office handles scholarship matters such as monthly allowances and the student health insurance. For housing, contact your university directly.",
       detailsAr: "يتولى المكتب شؤون البعثة مثل المخصصات الشهرية والتأمين الصحي للطلاب. أما السكن فتواصل بشأنه مع جامعتك مباشرة.",
-      status: "confirmed", sourceLabel: "Kuwait Cultural Office London", sourceUrl: "https://www.kcouk.org/"
+      status: "confirmed", sourceLabel: "Kuwait Cultural Office London", sourceUrl: "https://www.kcouk.org/",
+      sourceQuote: "+44(0) 20 7761 8500/8550"
     },
     {
       id: "ie-housing", topic: "living", country: "Ireland",
@@ -1435,7 +1527,8 @@ const CLARIFICATIONS = {
       answerAr: "يُدفع الإيجار شهريًا مقدّمًا، وتستمر عقود الإيجار عادةً من 9 إلى 12 شهرًا.",
       detailsEn: "A deposit of one month's rent is required, and you generally must give at least one month's notice before moving out. On-campus housing is usually paid in two instalments, in September and February.",
       detailsAr: "يُطلب تأمين يعادل إيجار شهر واحد، وعادةً يجب الإبلاغ قبل شهر على الأقل من الإخلاء. أما السكن الجامعي فيُدفع غالبًا على قسطين في سبتمبر وفبراير.",
-      status: "confirmed", sourceLabel: "Education in Ireland – Student accommodation", sourceUrl: "https://www.educationinireland.com/en/plan-your-study-abroad/student-accommodation"
+      status: "confirmed", sourceLabel: "Education in Ireland – Student accommodation", sourceUrl: "https://www.educationinireland.com/en/plan-your-study-abroad/student-accommodation",
+      sourceQuote: "Lease agreements typically span 9 to 12 months, and failure to adhere"
     },
     {
       id: "ie-living-costs", topic: "living", country: "Ireland",
@@ -1475,7 +1568,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم. يجب أن يكون لدى جميع الطلاب القادمين إلى أيرلندا من خارج المنطقة الاقتصادية الأوروبية تأمين طبي خاص.",
       detailsEn: "For Kuwaiti scholarship students, the Kuwait Cultural Office says to download the Vhi app and get your membership certificate from its Documents section. Keep it, because you need it for your residence permit application.",
       detailsAr: "بالنسبة لطلاب البعثات الكويتية، يطلب المكتب الثقافي الكويتي تنزيل تطبيق Vhi واستخراج شهادة العضوية من قسم المستندات فيه. احتفظ بها لأنك ستحتاجها عند طلب تصريح الإقامة.",
-      status: "confirmed", sourceLabel: "Kuwait Cultural Office Ireland – New student", sourceUrl: "https://office.kuwaitcultural.ie/FreshmanStudent_en.aspx"
+      status: "confirmed", sourceLabel: "Kuwait Cultural Office Ireland – New student", sourceUrl: "https://office.kuwaitcultural.ie/FreshmanStudent_en.aspx",
+      sourceQuote: "In order to obtain proof of health insurance, you will need to"
     },
     {
       id: "ie-bank-account", topic: "living", country: "Ireland",
@@ -1485,7 +1579,8 @@ const CLARIFICATIONS = {
       answerAr: "ينصح المكتب الثقافي الكويتي بفتح حساب لدى بنك AIB أو Bank of Ireland.",
       detailsEn: "You will need a letter from your university and your sponsorship letter from the Cultural Office. Send the office your bank details once the account is active; it must be active before any payment is made.",
       detailsAr: "ستحتاج إلى خطاب من جامعتك وخطاب الكفالة من المكتب الثقافي. أرسل بيانات حسابك إلى المكتب بعد تفعيله، إذ يجب أن يكون الحساب مفعّلًا قبل تحويل أي مبلغ.",
-      status: "confirmed", sourceLabel: "Kuwait Cultural Office Ireland – New student", sourceUrl: "https://office.kuwaitcultural.ie/FreshmanStudent_en.aspx"
+      status: "confirmed", sourceLabel: "Kuwait Cultural Office Ireland – New student", sourceUrl: "https://office.kuwaitcultural.ie/FreshmanStudent_en.aspx",
+      sourceQuote: "Once you have set up your bank account (activated) please send us"
     },
     {
       id: "ie-attendance", topic: "living", country: "Ireland",
@@ -1495,7 +1590,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم. الحضور إلزامي ويجب ألا يقل عن 85%.",
       detailsEn: "If your attendance falls below 85%, the Kuwait Cultural Office deducts the days you missed from your monthly allowance.",
       detailsAr: "إذا انخفضت نسبة حضورك عن 85%، يخصم المكتب الثقافي الكويتي أيام الغياب من مخصصاتك الشهرية.",
-      status: "confirmed", sourceLabel: "Kuwait Cultural Office Ireland – New student", sourceUrl: "https://office.kuwaitcultural.ie/FreshmanStudent_en.aspx"
+      status: "confirmed", sourceLabel: "Kuwait Cultural Office Ireland – New student", sourceUrl: "https://office.kuwaitcultural.ie/FreshmanStudent_en.aspx",
+      sourceQuote: "The Cultural Office will be deducting the days absent from the monthly"
     },
     {
       id: "ie-population", topic: "living", country: "Ireland",
@@ -1505,7 +1601,8 @@ const CLARIFICATIONS = {
       answerAr: "نحو 5.53 مليون نسمة (5,525,600) في أبريل 2026، بحسب المكتب المركزي للإحصاء.",
       detailsEn: "The population grew by 66,900 people in the 12 months to April 2026.",
       detailsAr: "زاد عدد السكان بمقدار 66,900 نسمة خلال الاثني عشر شهرًا المنتهية في أبريل 2026.",
-      status: "confirmed", sourceLabel: "CSO – Population and Migration Estimates, April 2026", sourceUrl: "https://www.cso.ie/en/releasesandpublications/ep/p-pme/populationandmigrationestimatesapril2026/keyfindings/"
+      status: "confirmed", sourceLabel: "CSO – Population and Migration Estimates, April 2026", sourceUrl: "https://www.cso.ie/en/releasesandpublications/ep/p-pme/populationandmigrationestimatesapril2026/keyfindings/",
+      sourceQuote: "The population of Ireland rose by 66,900 people and stood at 5,525,600"
     },
     {
       id: "ie-muslim-community", topic: "living", country: "Ireland",
@@ -1515,7 +1612,8 @@ const CLARIFICATIONS = {
       answerAr: "في تعداد 2022، ذكر 81,930 شخصًا أن دينهم الإسلام، أي نحو 1.6% من السكان.",
       detailsEn: "This was 32% more than in the 2016 Census, although the CSO notes the religion question changed between the two censuses.",
       detailsAr: "يمثل ذلك زيادة بنسبة 32% عن تعداد 2016، مع أن المكتب المركزي للإحصاء يشير إلى أن سؤال الدين تغيّر بين التعدادين.",
-      status: "confirmed", sourceLabel: "CSO – Census 2022 Profile 5 press statement", sourceUrl: "https://www.cso.ie/en/csolatestnews/pressreleases/2023pressreleases/pressstatementcensus2022resultsprofile5-diversitymigrationethnicityirishtravellersreligion/"
+      status: "confirmed", sourceLabel: "CSO – Census 2022 Profile 5 press statement", sourceUrl: "https://www.cso.ie/en/csolatestnews/pressreleases/2023pressreleases/pressstatementcensus2022resultsprofile5-diversitymigrationethnicityirishtravellersreligion/",
+      sourceQuote: "There were also large increases in the number of people whose religion"
     },
     {
       id: "ie-climate", topic: "living", country: "Ireland",
@@ -1525,7 +1623,8 @@ const CLARIFICATIONS = {
       answerAr: "يتأثر طقس أيرلندا بالمحيط الأطلسي: الشتاء بارد وعاصف، والصيف معتدل في الغالب.",
       detailsEn: "Met Éireann (the Irish weather service) says Ireland does not have the extreme temperatures of many other countries at a similar latitude, and the weather is variable.",
       detailsAr: "تذكر هيئة الأرصاد الجوية الأيرلندية (Met Éireann) أن أيرلندا لا تشهد درجات الحرارة المتطرفة التي تعرفها دول كثيرة على خط العرض نفسه، وأن الطقس فيها متقلّب.",
-      status: "confirmed", sourceLabel: "Met Éireann – Climate of Ireland", sourceUrl: "https://www.met.ie/climate/climate-of-ireland"
+      status: "confirmed", sourceLabel: "Met Éireann – Climate of Ireland", sourceUrl: "https://www.met.ie/climate/climate-of-ireland",
+      sourceQuote: "Winters tend to be cool and windy, while summers, when the depression"
     },
     {
       id: "ie-emergency", topic: "living", country: "Ireland",
@@ -1585,7 +1684,8 @@ const CLARIFICATIONS = {
       answerAr: "يُسمح لطلاب تأشيرة F-1 بالعمل داخل الحرم الجامعي حتى 20 ساعة أسبوعيًا خلال الدراسة، وبدوام كامل في العطلات.",
       detailsEn: "The 20-hour limit covers all on-campus jobs together. Off-campus work needs special permission, which US immigration (USCIS) gives only in limited cases, such as severe economic hardship.",
       detailsAr: "حد العشرين ساعة يشمل جميع الوظائف داخل الحرم مجتمعة. أما العمل خارج الحرم فيحتاج إلى إذن خاص لا تمنحه دائرة الهجرة الأمريكية (USCIS) إلا في حالات محدودة، مثل الضائقة المالية الشديدة.",
-      status: "confirmed", sourceLabel: "ICE SEVP – Employment", sourceUrl: "https://www.ice.gov/sevis/employment"
+      status: "confirmed", sourceLabel: "ICE SEVP – Employment", sourceUrl: "https://www.ice.gov/sevis/employment",
+      sourceLook: "F-1 students authorized for on-campus employment may exceed 20 hours of work"
     },
     {
       id: "us-health-insurance", topic: "living", country: "United States",
@@ -1595,7 +1695,8 @@ const CLARIFICATIONS = {
       answerAr: "طلاب تأشيرة F-1 مسؤولون عن شراء تأمين صحي لأنفسهم طوال فترة دراستهم في الولايات المتحدة.",
       detailsEn: "Health insurance requirements and fees differ from school to school. Ask your university's international student adviser (DSO) what is required and what it costs.",
       detailsAr: "تختلف متطلبات التأمين الصحي ورسومه من جامعة إلى أخرى. اسأل مستشار الطلاب الدوليين في جامعتك (DSO) عن المطلوب وتكلفته.",
-      status: "confirmed", sourceLabel: "Study in the States (DHS) – FAQs", sourceUrl: "https://studyinthestates.dhs.gov/tools-menu/frequently-asked-questions"
+      status: "confirmed", sourceLabel: "Study in the States (DHS) – FAQs", sourceUrl: "https://studyinthestates.dhs.gov/tools-menu/frequently-asked-questions",
+      sourceLook: "F-1 and M-1 students have the responsibility to purchase health insurance for"
     },
     {
       id: "us-population", topic: "living", country: "United States",
@@ -1605,7 +1706,8 @@ const CLARIFICATIONS = {
       answerAr: "نحو 341.8 مليون نسمة في 1 يوليو 2025، بحسب مكتب الإحصاء الأمريكي.",
       detailsEn: "This estimate was released in January 2026. The population grew by 1.8 million (0.5%) between July 2024 and July 2025.",
       detailsAr: "صدر هذا التقدير في يناير 2026. وزاد عدد السكان بمقدار 1.8 مليون (0.5%) بين يوليو 2024 ويوليو 2025.",
-      status: "confirmed", sourceLabel: "US Census Bureau – Vintage 2025 estimates", sourceUrl: "https://www.census.gov/newsroom/press-releases/2026/population-growth-slows.html"
+      status: "confirmed", sourceLabel: "US Census Bureau – Vintage 2025 estimates", sourceUrl: "https://www.census.gov/newsroom/press-releases/2026/population-growth-slows.html",
+      sourceQuote: "27, 2026 — Population growth in the United States has slowed significantly"
     },
     {
       id: "us-muslim-community", topic: "living", country: "United States",
@@ -1625,7 +1727,8 @@ const CLARIFICATIONS = {
       answerAr: "يختلف الطقس كثيرًا لأن الولايات المتحدة شاسعة، ويعتمد على الولاية التي تسكن فيها.",
       detailsEn: "The southern tips of Florida, Texas, California and Arizona average at least 21°C (70°F) a year. Yearly rain ranges from about 250 mm (10 inches) or less in the Southwest to over 1,270 mm (50 inches) in Florida.",
       detailsAr: "يبلغ متوسط الحرارة السنوي في الأطراف الجنوبية لولايات فلوريدا وتكساس وكاليفورنيا وأريزونا 21 درجة مئوية (70 فهرنهايت) على الأقل. ويتراوح المطر السنوي بين نحو 250 ملم (10 بوصات) أو أقل في الجنوب الغربي وأكثر من 1,270 ملم (50 بوصة) في فلوريدا.",
-      status: "confirmed", sourceLabel: "NOAA Climate.gov – US climate normals maps", sourceUrl: "https://www.climate.gov/news-features/featured-images/new-maps-annual-average-temperature-and-precipitation-us-climate"
+      status: "confirmed", sourceLabel: "NOAA Climate.gov – US climate normals maps", sourceUrl: "https://www.climate.gov/news-features/featured-images/new-maps-annual-average-temperature-and-precipitation-us-climate",
+      sourceQuote: "The southernmost parts of Florida, Texas, California, and Arizona all have annual"
     },
     {
       id: "us-emergency", topic: "living", country: "United States",
@@ -1645,7 +1748,8 @@ const CLARIFICATIONS = {
       answerAr: "قد يُسمح لطلاب تأشيرة F-1 بالقيادة، لكن يجب التقدّم للحصول على رخصة من الولاية التي تسكن فيها.",
       detailsEn: "Apply at the local Department of Motor Vehicles (DMV), which may have a different name in some states. Rules differ from state to state, so check your state's DMV website.",
       detailsAr: "تقدّم بالطلب في إدارة المركبات المحلية (DMV)، وقد يختلف اسمها في بعض الولايات. وتختلف الأنظمة من ولاية إلى أخرى، لذا راجع موقع إدارة المركبات في ولايتك.",
-      status: "confirmed", sourceLabel: "Study in the States (DHS) – FAQs", sourceUrl: "https://studyinthestates.dhs.gov/tools-menu/frequently-asked-questions"
+      status: "confirmed", sourceLabel: "Study in the States (DHS) – FAQs", sourceUrl: "https://studyinthestates.dhs.gov/tools-menu/frequently-asked-questions",
+      sourceLook: "To acquire a driver's license, you must apply for one at your"
     },
     {
       id: "us-social-security-number", topic: "living", country: "United States",
@@ -1676,7 +1780,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، يمكن لمواطني دول مجلس التعاون دخول البحرين ببطاقة الهوية الوطنية فقط، دون تأشيرة.",
       detailsEn: "The Bahrain National Portal says GCC nationals benefit from streamlined entry using their national ID cards. The page does not describe a separate residence permit for GCC citizens.",
       detailsAr: "تذكر البوابة الوطنية لمملكة البحرين أن مواطني دول مجلس التعاون يستفيدون من دخول مُيسّر باستخدام بطاقات الهوية الوطنية. ولا تذكر الصفحة تصريح إقامة خاصاً بمواطني دول المجلس.",
-      status: "confirmed", sourceLabel: "Bahrain National Portal (bahrain.bh)", sourceUrl: "https://bahrain.bh/wps/portal/en/BNP/HereInBahrain/NationalIdentificationAndVisas"
+      status: "confirmed", sourceLabel: "Bahrain National Portal (bahrain.bh)", sourceUrl: "https://bahrain.bh/wps/portal/en/BNP/HereInBahrain/NationalIdentificationAndVisas",
+      sourceQuote: "Citizens of GCC countries may enter Bahrain using only their national ID"
     },
     {
       id: "bh-housing", topic: "living", country: "Bahrain",
@@ -1686,7 +1791,8 @@ const CLARIFICATIONS = {
       answerAr: "بعضها يوفّر ذلك؛ إذ يمكن لطلبة جامعة الخليج العربي السكن في السكن الجامعي بالصخير التابع لجامعة البحرين.",
       detailsEn: "The Kuwait Cultural Office says this housing costs a nominal fee, and students may also rent privately (with a rental contract in their name on official Bahraini paper). RCSI Bahrain offers university housing for one year only.",
       detailsAr: "يذكر المكتب الثقافي الكويتي أن هذا السكن برسوم رمزية، ويمكن للطالب السكن الخاص على أن يقدّم عقد إيجار باسمه على الورق الرسمي لمملكة البحرين. وتوفّر الكلية الملكية للجراحين في إيرلندا (البحرين) سكناً جامعياً لمدة عام واحد فقط.",
-      status: "confirmed", sourceLabel: "Kuwait Cultural Office in Bahrain – FAQ", sourceUrl: "https://kcobh.org/%d8%a7%d9%84%d8%a3%d8%b3%d8%a6%d9%84%d8%a9_%d8%a7%d9%84%d8%b4%d8%a7%d8%a6%d8%b9%d8%a9/"
+      status: "confirmed", sourceLabel: "Kuwait Cultural Office in Bahrain – FAQ", sourceUrl: "https://kcobh.org/%d8%a7%d9%84%d8%a3%d8%b3%d8%a6%d9%84%d8%a9_%d8%a7%d9%84%d8%b4%d8%a7%d8%a6%d8%b9%d8%a9/",
+      sourceLook: "نعم، يوجد سكن جامعي مخصص لطلبة جامعة الخليج العربي في جامعة البحرين"
     },
     {
       id: "bh-population", topic: "living", country: "Bahrain",
@@ -1706,7 +1812,8 @@ const CLARIFICATIONS = {
       answerAr: "البحرين دافئة معظم أيام السنة، ويبلغ متوسط درجة الحرارة فيها 28.5 درجة مئوية.",
       detailsEn: "Citing the Meteorological Directorate, the national portal also lists average relative humidity of 55%, about 10.4 hours of sunshine a day and precipitation of 13.4 mm.",
       detailsAr: "ونقلاً عن إدارة الأرصاد الجوية، تذكر البوابة الوطنية أيضاً أن متوسط الرطوبة النسبية 55%، ومتوسط سطوع الشمس نحو 10.4 ساعات يومياً، وكمية الأمطار 13.4 ملم.",
-      status: "confirmed", sourceLabel: "Bahrain National Portal – About Bahrain", sourceUrl: "https://www.bahrain.bh/wps/portal/en/BNP/BahrainAtAGlance/AboutBahrain"
+      status: "confirmed", sourceLabel: "Bahrain National Portal – About Bahrain", sourceUrl: "https://www.bahrain.bh/wps/portal/en/BNP/BahrainAtAGlance/AboutBahrain",
+      sourceQuote: "Average sunshine: 10.4 hours/day"
     },
     {
       id: "bh-health-insurance", topic: "living", country: "Bahrain",
@@ -1716,7 +1823,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، يوفّر المكتب الثقافي الكويتي في البحرين تأميناً صحياً للطلبة الكويتيين الدارسين هناك.",
       detailsEn: "The office signed its current health insurance contract with the Bahraini Kuwaiti insurance company on 20 September 2026. The coverage limits are explained in a brochure on the office's health insurance page.",
       detailsAr: "وقّع المكتب عقد التأمين الصحي الحالي مع الشركة البحرينية الكويتية بتاريخ 20 سبتمبر 2026، وتوضّح كراسة منشورة في صفحة التأمين الصحي بموقع المكتب حدود التغطية.",
-      status: "confirmed", sourceLabel: "Kuwait Cultural Office in Bahrain – Health insurance", sourceUrl: "https://kcobh.org/%d8%a7%d9%84%d8%aa%d8%a3%d9%85%d9%8a%d9%86-%d8%a7%d9%84%d8%b5%d8%ad%d9%8a/"
+      status: "confirmed", sourceLabel: "Kuwait Cultural Office in Bahrain – Health insurance", sourceUrl: "https://kcobh.org/%d8%a7%d9%84%d8%aa%d8%a3%d9%85%d9%8a%d9%86-%d8%a7%d9%84%d8%b5%d8%ad%d9%8a/",
+      sourceQuote: "تم توقيع عقد التأمين الصحي بين سفارة دولة الكويت – المكتب الثقافي"
     },
     {
       id: "bh-public-hospitals", topic: "living", country: "Bahrain",
@@ -1726,7 +1834,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، استفاد 1,392 مواطناً كويتياً من الخدمات الصحية في المستشفيات الحكومية بالبحرين في عام 2025.",
       detailsEn: "This Ministry of Health dataset counts GCC citizens who benefited from government hospital services each year; the 2025 total for all GCC nationalities was 10,369. It does not say whether the treatment was free.",
       detailsAr: "تحصي بيانات وزارة الصحة هذه عدد مواطني دول مجلس التعاون المستفيدين من خدمات المستشفيات الحكومية سنوياً، وبلغ مجموعهم 10,369 في عام 2025. ولا توضّح البيانات ما إذا كان العلاج مجانياً.",
-      status: "confirmed", sourceLabel: "Bahrain Open Data Portal (Ministry of Health)", sourceUrl: "https://www.data.gov.bh/explore/dataset/01-number-of-gcc-citizens-health-services-in-government-hospitals/"
+      status: "confirmed", sourceLabel: "Bahrain Open Data Portal (Ministry of Health)", sourceUrl: "https://www.data.gov.bh/explore/dataset/01-number-of-gcc-citizens-health-services-in-government-hospitals/",
+      sourceLook: "The total number of citizens of the Gulf Cooperation Council (GCC) countries"
     },
     {
       id: "bh-emergency", topic: "living", country: "Bahrain",
@@ -1736,7 +1845,8 @@ const CLARIFICATIONS = {
       answerAr: "اتصل بالرقم 999 للشرطة والإطفاء والإسعاف في البحرين.",
       detailsEn: "The national portal says 999 covers all emergency services and that all 999 calls are free.",
       detailsAr: "تذكر البوابة الوطنية أن الرقم 999 يغطي جميع خدمات الطوارئ، وأن جميع المكالمات إليه مجانية.",
-      status: "confirmed", sourceLabel: "Bahrain National Portal – Emergency Call Centre", sourceUrl: "https://bahrain.bh/wps/portal/en/!ut/p/z0/fYy7EoIwEEV_JQ31Rh2B1keBjqOWsA0T4oqrcQMhOvL30tlZ3nPOXEAoAcW8uTWRvRg37QrTerZb6iLfaF0cz1udnoo8m2frhT4sYA_4P5ge-N73uAK0XiJ9IpSNdDVJokf_CsrxlRSLaswtGJ4oPSm0JJZpSHQgZyJdVPQd2-EnR2WNc8qSxEDQPbD6AuuFmrw!"
+      status: "confirmed", sourceLabel: "Bahrain National Portal – Emergency Call Centre", sourceUrl: "https://bahrain.bh/wps/portal/en/!ut/p/z0/fYy7EoIwEEV_JQ31Rh2B1keBjqOWsA0T4oqrcQMhOvL30tlZ3nPOXEAoAcW8uTWRvRg37QrTerZb6iLfaF0cz1udnoo8m2frhT4sYA_4P5ge-N73uAK0XiJ9IpSNdDVJokf_CsrxlRSLaswtGJ4oPSm0JJZpSHQgZyJdVPQd2-EnR2WNc8qSxEDQPbD6AuuFmrw!",
+      sourceQuote: "999 covers all emergency services, i.e."
     },
     {
       id: "bh-currency", topic: "living", country: "Bahrain",
@@ -1746,7 +1856,8 @@ const CLARIFICATIONS = {
       answerAr: "الدينار البحريني، وسعر صرفه مثبّت عند 0.376 دينار للدولار الأمريكي الواحد.",
       detailsEn: "The Central Bank of Bahrain states that the Bahraini dinar is pegged to the US dollar at this fixed rate.",
       detailsAr: "يذكر مصرف البحرين المركزي أن الدينار البحريني مربوط بالدولار الأمريكي عند هذا السعر الثابت.",
-      status: "confirmed", sourceLabel: "Central Bank of Bahrain – Monetary Policy", sourceUrl: "https://www.cbb.gov.bh/monetary-policy/"
+      status: "confirmed", sourceLabel: "Central Bank of Bahrain – Monetary Policy", sourceUrl: "https://www.cbb.gov.bh/monetary-policy/",
+      sourceQuote: "Bahrain maintains an exchange rate peg at 0.376 Bahraini dinars to the"
     },
     {
       id: "bh-time-weekend", topic: "living", country: "Bahrain",
@@ -1766,7 +1877,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، عبر المملكة العربية السعودية؛ إذ يربط جسر الملك فهد بطول 25 كم بين السعودية والبحرين.",
       detailsEn: "The Bahrain portal says the causeway is 25 km long and 23.3 m wide, and that vehicle insurance for crossing it can be bought online. Passport and customs authorities of both countries work on the causeway.",
       detailsAr: "تذكر البوابة البحرينية أن طول الجسر 25 كم وعرضه 23.3 متراً، وأنه يمكن شراء تأمين المركبات العابرة له إلكترونياً. وتعمل على الجسر جهات الجوازات والجمارك في البلدين.",
-      status: "confirmed", sourceLabel: "Bahrain National Portal – King Fahd Causeway", sourceUrl: "https://www.bahrain.bh/wps/portal/en/!ut/p/z0/fcy7DoIwFIDhV-nCfCpGYPUyVGPEEbqQA61QwbaUg5e3F1_A8U--_CChAGnxaVok4ywOS5cyqVbHDRfZnnNxuR54kossjdPdOj_HcAL5HywHcx9HuQXZOEv6TVDU1lcYIo61m4lRp1lvbKvcI-K1C0qHiaFVzLtAU8SDHpC0YuS8aZb-WXbDTrEG50m_8AO-l-UXOpuDjg!!"
+      status: "confirmed", sourceLabel: "Bahrain National Portal – King Fahd Causeway", sourceUrl: "https://www.bahrain.bh/wps/portal/en/!ut/p/z0/fcy7DoIwFIDhV-nCfCpGYPUyVGPEEbqQA61QwbaUg5e3F1_A8U--_CChAGnxaVok4ywOS5cyqVbHDRfZnnNxuR54kossjdPdOj_HcAL5HywHcx9HuQXZOEv6TVDU1lcYIo61m4lRp1lvbKvcI-K1C0qHiaFVzLtAU8SDHpC0YuS8aZb-WXbDTrEG50m_8AO-l-UXOpuDjg!!",
+      sourceQuote: "Linking Saudi Arabia with Bahrain, the King Fahd Causeway is 25km long"
     },
     {
       id: "bh-kuwaiti-students", topic: "living", country: "Bahrain",
@@ -1776,7 +1888,8 @@ const CLARIFICATIONS = {
       answerAr: "في العام الدراسي 2025/2026 كان 1,144 طالباً كويتياً مسجّلين في مؤسسات التعليم العالي بالبحرين.",
       detailsEn: "Higher Education Council data show 902 Kuwaiti students in public institutions and 242 in private institutions that year.",
       detailsAr: "تُظهر بيانات مجلس التعليم العالي وجود 902 طالب كويتي في المؤسسات الحكومية و242 في المؤسسات الخاصة في ذلك العام.",
-      status: "confirmed", sourceLabel: "Bahrain Open Data Portal (Higher Education Council)", sourceUrl: "https://www.data.gov.bh/explore/dataset/01a-students-in-gov-hec-by-nationality-1a-gcc/"
+      status: "confirmed", sourceLabel: "Bahrain Open Data Portal (Higher Education Council)", sourceUrl: "https://www.data.gov.bh/explore/dataset/01a-students-in-gov-hec-by-nationality-1a-gcc/",
+      sourceQuote: "Number of Enrolled Students in Public Higher Education Institutions by Nationality and"
     },
     {
       id: "bh-driving", topic: "living", country: "Bahrain",
@@ -1786,7 +1899,8 @@ const CLARIFICATIONS = {
       answerAr: "حسب ما نُشر، نعم في الزيارات القصيرة؛ إذ تُعدّ رخصة دول المجلس صالحة للزيارات القصيرة في دول المجلس.",
       detailsEn: "A September 2026 news report on remarks by the GCC Secretary-General says citizens who move to live in another GCC state can usually exchange their licence for a local one. We could not confirm this on an official Bahraini page.",
       detailsAr: "ذكر تقرير إخباري في سبتمبر 2026 عن تصريحات الأمين العام لمجلس التعاون أن المواطن الذي ينتقل للإقامة في دولة خليجية أخرى يمكنه غالباً استبدال رخصته برخصة محلية. ولم نتمكن من تأكيد ذلك من صفحة بحرينية رسمية.",
-      status: "unconfirmed", sourceLabel: "Khaleej Times (news report, 9 Sep 2026)", sourceUrl: "https://www.khaleejtimes.com/gcc-travel-citizens-easier-driving-licence-recognition-edicated-lanes-security-linking"
+      status: "unconfirmed", sourceLabel: "Khaleej Times (news report, 9 Sep 2026)", sourceUrl: "https://www.khaleejtimes.com/gcc-travel-citizens-easier-driving-licence-recognition-edicated-lanes-security-linking",
+      sourceQuote: "This applies specifically to citizens establishing residency in a new GCC country"
     },
     {
       id: "sa-entry", topic: "living", country: "Saudi Arabia",
@@ -1796,7 +1910,8 @@ const CLARIFICATIONS = {
       answerAr: "حسب ما نُشر، نعم؛ فقد أعادت الجوازات السعودية في 2022 اعتماد بطاقة الهوية الوطنية وثيقة سفر لمواطني دول المجلس.",
       detailsEn: "On 29 April 2022 the General Directorate of Passports (Jawazat) lifted the COVID-19 suspension on using national ID cards for GCC citizens travelling to and from the Kingdom. We could not open an official Saudi page confirming the current rule.",
       detailsAr: "في 29 أبريل 2022 رفعت المديرية العامة للجوازات تعليق استخدام بطاقة الهوية الوطنية لمواطني دول المجلس في السفر من المملكة وإليها، وهو تعليق فُرض بسبب كوفيد-19. ولم نتمكن من الاطلاع على صفحة سعودية رسمية تؤكد القاعدة الحالية.",
-      status: "unconfirmed", sourceLabel: "Argaam (news report, Apr 2022)", sourceUrl: "https://www.argaam.com/en/article/articledetail/id/1556437"
+      status: "unconfirmed", sourceLabel: "Argaam (news report, Apr 2022)", sourceUrl: "https://www.argaam.com/en/article/articledetail/id/1556437",
+      sourceQuote: "The General Directorate of Passports (Jawazat) announced lifting suspension on the national"
     },
     {
       id: "sa-housing", topic: "living", country: "Saudi Arabia",
@@ -1806,7 +1921,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم لطلبة المنح؛ إذ توفّر جامعة الملك عبدالعزيز السكن لطلبة دول الخليج الحاصلين على منحها الخارجية.",
       detailsEn: "KAU's cultural exchange scholarships are open to GCC states and Yemen. External scholarship holders get housing, a monthly stipend, healthcare and a yearly return air ticket; internal scholarship holders (already in the Kingdom) get a study seat and a monthly stipend.",
       detailsAr: "منح التبادل الثقافي في جامعة الملك عبدالعزيز متاحة لدول الخليج واليمن. يحصل أصحاب المنح الخارجية على السكن ومكافأة شهرية ورعاية صحية وتذكرة سفر سنوية ذهاباً وإياباً، ويحصل أصحاب المنح الداخلية (المقيمون في المملكة) على مقعد دراسي ومكافأة شهرية.",
-      status: "confirmed", sourceLabel: "King Abdulaziz University – Cultural Exchange Scholarships", sourceUrl: "https://kau.edu.sa/en/page-legacy/cultural-exchange-scholarship-programs-arab-countries-gcc"
+      status: "confirmed", sourceLabel: "King Abdulaziz University – Cultural Exchange Scholarships", sourceUrl: "https://kau.edu.sa/en/page-legacy/cultural-exchange-scholarship-programs-arab-countries-gcc",
+      sourceQuote: "Recipients of external fixed scholarships receive housing, a monthly stipend, healthcare services"
     },
     {
       id: "sa-health", topic: "living", country: "Saudi Arabia",
@@ -1816,7 +1932,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، تشمل المنح الخارجية لجامعة الملك عبدالعزيز لطلبة دول الخليج خدمات الرعاية الصحية.",
       detailsEn: "The same scholarship also includes housing, a monthly stipend and a yearly return air ticket during the regular study period.",
       detailsAr: "وتشمل المنحة نفسها أيضاً السكن ومكافأة شهرية وتذكرة سفر سنوية ذهاباً وإياباً خلال مدة الدراسة النظامية.",
-      status: "confirmed", sourceLabel: "King Abdulaziz University – Cultural Exchange Scholarships", sourceUrl: "https://kau.edu.sa/en/page-legacy/cultural-exchange-scholarship-programs-arab-countries-gcc"
+      status: "confirmed", sourceLabel: "King Abdulaziz University – Cultural Exchange Scholarships", sourceUrl: "https://kau.edu.sa/en/page-legacy/cultural-exchange-scholarship-programs-arab-countries-gcc",
+      sourceQuote: "Recipients of external fixed scholarships receive housing, a monthly stipend, healthcare services"
     },
     {
       id: "sa-population", topic: "living", country: "Saudi Arabia",
@@ -1856,7 +1973,8 @@ const CLARIFICATIONS = {
       answerAr: "الريال السعودي، ويُحافَظ على سعر صرفه الرسمي عند 3.75 ريال للدولار الأمريكي الواحد.",
       detailsEn: "The Saudi Central Bank (SAMA) has stated it remains committed to keeping the exchange rate at the official rate of 3.75 riyals per dollar.",
       detailsAr: "أكد البنك المركزي السعودي (ساما) التزامه بالمحافظة على سعر الصرف الرسمي عند 3.75 ريال للدولار.",
-      status: "confirmed", sourceLabel: "Saudi Central Bank (SAMA)", sourceUrl: "https://www.sama.gov.sa/en-US/MediaCenter/News/Pages/news-557.aspx"
+      status: "confirmed", sourceLabel: "Saudi Central Bank (SAMA)", sourceUrl: "https://www.sama.gov.sa/en-US/MediaCenter/News/Pages/news-557.aspx",
+      sourceQuote: "Furthermore, SAMA remains committed to maintaining the exchange rate at the official"
     },
     {
       id: "sa-weekend-time", topic: "living", country: "Saudi Arabia",
@@ -1876,7 +1994,8 @@ const CLARIFICATIONS = {
       answerAr: "حسب ما نُشر، نعم في الزيارات القصيرة؛ إذ تُعدّ رخصة دول المجلس صالحة للزيارات القصيرة في دول المجلس.",
       detailsEn: "A September 2026 news report on remarks by the GCC Secretary-General says citizens who move to live in another GCC state can usually exchange their licence for a local one. We could not confirm this on an official Saudi page.",
       detailsAr: "ذكر تقرير إخباري في سبتمبر 2026 عن تصريحات الأمين العام لمجلس التعاون أن المواطن الذي ينتقل للإقامة في دولة خليجية أخرى يمكنه غالباً استبدال رخصته برخصة محلية. ولم نتمكن من تأكيد ذلك من صفحة سعودية رسمية.",
-      status: "unconfirmed", sourceLabel: "Khaleej Times (news report, 9 Sep 2026)", sourceUrl: "https://www.khaleejtimes.com/gcc-travel-citizens-easier-driving-licence-recognition-edicated-lanes-security-linking"
+      status: "unconfirmed", sourceLabel: "Khaleej Times (news report, 9 Sep 2026)", sourceUrl: "https://www.khaleejtimes.com/gcc-travel-citizens-easier-driving-licence-recognition-edicated-lanes-security-linking",
+      sourceQuote: "This applies specifically to citizens establishing residency in a new GCC country"
     },
     {
       id: "ae-entry", topic: "living", country: "United Arab Emirates",
@@ -1886,7 +2005,8 @@ const CLARIFICATIONS = {
       answerAr: "لا، لا يحتاج مواطنو دول مجلس التعاون إلى تأشيرة لدخول الإمارات.",
       detailsEn: "The official UAE government portal states this on its visa page (updated 13 July 2026). The page does not describe a residence permit for GCC citizens.",
       detailsAr: "تذكر البوابة الرسمية لحكومة الإمارات ذلك في صفحة التأشيرات (المحدّثة في 13 يوليو 2026)، ولا تذكر الصفحة تصريح إقامة لمواطني دول المجلس.",
-      status: "confirmed", sourceLabel: "UAE Government Portal (u.ae)", sourceUrl: "https://u.ae/en/information-and-services/visa-and-emirates-id/Visa-information/do-you-need-an-entry-permit-or-a-visa-to-enter-the-uae"
+      status: "confirmed", sourceLabel: "UAE Government Portal (u.ae)", sourceUrl: "https://u.ae/en/information-and-services/visa-and-emirates-id/Visa-information/do-you-need-an-entry-permit-or-a-visa-to-enter-the-uae",
+      sourceQuote: "GCC citizens do not need a visa to enter the UAE."
     },
     {
       id: "ae-entry-id", topic: "living", country: "United Arab Emirates",
@@ -1916,7 +2036,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، تدير جامعة الشارقة سكناً للطلبة يشمل الطلبة القادمين من خارج الإمارات.",
       detailsEn: "The women's dormitory has 13 residential buildings at two sites (the women's campus and near the medical colleges), with single, double and triple room options.",
       detailsAr: "يضم سكن الطالبات 13 مبنى سكنياً في موقعين (حرم الطالبات وقرب الكليات الطبية)، مع غرف فردية وثنائية وثلاثية.",
-      status: "confirmed", sourceLabel: "University of Sharjah – Female Student Dormitory Section", sourceUrl: "https://www.sharjah.ac.ae/Services/Departments/Deanship-of-Student-Affairs-Women/Female-Student-Dormitory-Section"
+      status: "confirmed", sourceLabel: "University of Sharjah – Female Student Dormitory Section", sourceUrl: "https://www.sharjah.ac.ae/Services/Departments/Deanship-of-Student-Affairs-Women/Female-Student-Dormitory-Section",
+      sourceQuote: "There are two separate dormitory locations within the University of Sharjah: one"
     },
     {
       id: "ae-population", topic: "living", country: "United Arab Emirates",
@@ -1936,7 +2057,8 @@ const CLARIFICATIONS = {
       answerAr: "مناخ الإمارات صحراوي: دافئ ومشمس شتاءً، وحار ورطب صيفاً.",
       detailsEn: "The UAE government portal adds that it is generally cooler in the eastern mountains.",
       detailsAr: "وتضيف البوابة الرسمية لحكومة الإمارات أن الجو يكون عادةً أبرد في الجبال الشرقية.",
-      status: "confirmed", sourceLabel: "UAE Government Portal – Fact sheet", sourceUrl: "https://u.ae/en/about-the-uae/fact-sheet"
+      status: "confirmed", sourceLabel: "UAE Government Portal – Fact sheet", sourceUrl: "https://u.ae/en/about-the-uae/fact-sheet",
+      sourceQuote: "It is warm and sunny in the winter and during the summer"
     },
     {
       id: "ae-health", topic: "living", country: "United Arab Emirates",
@@ -1966,7 +2088,8 @@ const CLARIFICATIONS = {
       answerAr: "الدرهم الإماراتي، وهو مربوط بالدولار الأمريكي بسعر 3.6725 درهم للدولار الواحد.",
       detailsEn: "One dirham is divided into 100 fils. Coins come in AED 1, 50 fils and 25 fils.",
       detailsAr: "ينقسم الدرهم إلى 100 فلس، والعملات المعدنية من فئات درهم واحد و50 فلساً و25 فلساً.",
-      status: "confirmed", sourceLabel: "UAE Government Portal – Fact sheet", sourceUrl: "https://u.ae/en/about-the-uae/fact-sheet"
+      status: "confirmed", sourceLabel: "UAE Government Portal – Fact sheet", sourceUrl: "https://u.ae/en/about-the-uae/fact-sheet",
+      sourceQuote: "Coins are in the following denomination: AED 1, 50 fils and 25"
     },
     {
       id: "ae-time-weekend", topic: "living", country: "United Arab Emirates",
@@ -1976,7 +2099,8 @@ const CLARIFICATIONS = {
       answerAr: "توقيت الإمارات هو غرينتش +4، أي متقدم ساعة واحدة على الكويت، وأسبوع العمل من الاثنين إلى الجمعة.",
       detailsEn: "The UAE government fact sheet says the UAE is 4 hours ahead of GMT, and that embassies open Monday to Friday (the UAE work week) and close on Saturdays and Sundays.",
       detailsAr: "تذكر صفحة الحقائق في البوابة الرسمية للإمارات أن توقيت الإمارات متقدم 4 ساعات على غرينتش، وأن السفارات تعمل من الاثنين إلى الجمعة (أسبوع العمل في الإمارات) وتُغلق يومي السبت والأحد.",
-      status: "confirmed", sourceLabel: "UAE Government Portal – Fact sheet", sourceUrl: "https://u.ae/en/about-the-uae/fact-sheet"
+      status: "confirmed", sourceLabel: "UAE Government Portal – Fact sheet", sourceUrl: "https://u.ae/en/about-the-uae/fact-sheet",
+      sourceQuote: "Embassies and consulates are usually open from Monday to Friday (the UAE"
     },
     {
       id: "ae-driving", topic: "living", country: "United Arab Emirates",
@@ -1986,7 +2110,8 @@ const CLARIFICATIONS = {
       answerAr: "حسب ما نُشر، نعم في الزيارات القصيرة؛ إذ تُعدّ رخصة دول المجلس صالحة للزيارات القصيرة في دول المجلس.",
       detailsEn: "A September 2026 news report on remarks by the GCC Secretary-General says citizens who move to live in another GCC state can usually exchange their licence for a local one. We could not confirm this on an official UAE page.",
       detailsAr: "ذكر تقرير إخباري في سبتمبر 2026 عن تصريحات الأمين العام لمجلس التعاون أن المواطن الذي ينتقل للإقامة في دولة خليجية أخرى يمكنه غالباً استبدال رخصته برخصة محلية. ولم نتمكن من تأكيد ذلك من صفحة إماراتية رسمية.",
-      status: "unconfirmed", sourceLabel: "Khaleej Times (news report, 9 Sep 2026)", sourceUrl: "https://www.khaleejtimes.com/gcc-travel-citizens-easier-driving-licence-recognition-edicated-lanes-security-linking"
+      status: "unconfirmed", sourceLabel: "Khaleej Times (news report, 9 Sep 2026)", sourceUrl: "https://www.khaleejtimes.com/gcc-travel-citizens-easier-driving-licence-recognition-edicated-lanes-security-linking",
+      sourceQuote: "This applies specifically to citizens establishing residency in a new GCC country"
     },
     // ---------------- Aviation (researched and re-checked 2026-11-16) ----------------
     {
@@ -2077,7 +2202,8 @@ const CLARIFICATIONS = {
       answerAr: "الجامعة الأسترالية (AU) في مشرف لديها مدرسة للطيران تقدم ستة برامج دبلوم وبكالوريوس.",
       detailsEn: "Diplomas: Aircraft Maintenance Engineering (Mechanical B1.1 and Avionics B2), Air Traffic Control, and Logistics and Supply Chain Management. Bachelor's: Aircraft Maintenance Engineering (for diploma graduates) and Aviation and Airport Operations. AU does not list a pilot (flying) programme.",
       detailsAr: "الدبلوم: هندسة صيانة الطائرات (ميكانيكا B1.1 وإلكترونيات الطيران B2)، والمراقبة الجوية، والخدمات اللوجستية وسلاسل الإمداد. البكالوريوس: هندسة صيانة الطائرات (لخريجي الدبلوم)، وتشغيل الطيران والمطارات. ولا تذكر الجامعة برنامجًا لتعليم قيادة الطائرات.",
-      status: "confirmed", sourceLabel: "Australian University, Our Programs page, 2026", sourceUrl: "https://www.au.edu.kw/our-programs/"
+      status: "confirmed", sourceLabel: "Australian University, Our Programs page, 2026", sourceUrl: "https://www.au.edu.kw/our-programs/",
+      sourceLook: "The School of Aviation at Australian University (AU) offers six programs, including"
     },
     {
       id: "au-aircraft-maintenance-diploma", topic: "aviation",
@@ -2097,7 +2223,8 @@ const CLARIFICATIONS = {
       answerAr: "نعم، تقدم الجامعة الأسترالية دبلوم المراقبة الجوية لمدة سنتين، بحد أدنى 65% من القسم العلمي أو الأدبي.",
       detailsEn: "Air traffic controllers guide planes safely on the ground and in the air. The diploma has 20 courses (60 credit hours) over four semesters. DGCA lists AU as an approved air-traffic-control training organisation (valid to 2 December 2027). Literary-stream students are also accepted.",
       detailsAr: "المراقب الجوي يوجّه الطائرات بأمان على الأرض وفي الجو. يتكون الدبلوم من 20 مقررًا (60 ساعة معتمدة) على أربعة فصول دراسية. وتدرج الإدارة العامة للطيران المدني الجامعة الأسترالية منظمةَ تدريب معتمدة للمراقبة الجوية (سارية حتى 2 ديسمبر 2027). ويُقبل طلبة القسم الأدبي أيضًا.",
-      status: "confirmed", sourceLabel: "AU Admissions Policy and ATC programme page, 2026; DGCA ATO list, checked 16 Nov 2026", sourceUrl: "https://www.au.edu.kw/academics/school-of-aviation/diploma-of-air-traffic-control/"
+      status: "confirmed", sourceLabel: "AU Admissions Policy and ATC programme page, 2026; DGCA ATO list, checked 16 Nov 2026", sourceUrl: "https://www.au.edu.kw/academics/school-of-aviation/diploma-of-air-traffic-control/",
+      sourceLook: "The Diploma of Air Traffic Control is a two-year programme consisting of"
     },
     {
       id: "au-aviation-airport-operations-bachelor", topic: "aviation",
@@ -2197,7 +2324,8 @@ const CLARIFICATIONS = {
       answerAr: "وفق ما نُشر، نعم: دبلوم «الخدمات الأرضية للنقل الجوي» في المعهد العالي للاتصالات والملاحة، أُنشئ بالتعاون مع الخطوط الكويتية.",
       detailsEn: "In September 2025 Kuwait Airways accepted the second group of students. Training covers airline operations such as traffic, cargo, sales and security, to prepare students to join the airline. Newspaper report only; PAAET's own page did not list this programme, and current admission rules were not found.",
       detailsAr: "في سبتمبر 2025 قبلت الخطوط الكويتية الدفعة الثانية من الطلبة. يشمل التدريب قطاعات تشغيلية مثل الحركة والشحن والمبيعات والأمن، تمهيدًا لانضمامهم إلى الشركة. هذا خبر صحفي فقط، ولم تذكر صفحة الهيئة هذا البرنامج، ولم نجد شروط القبول الحالية.",
-      status: "unconfirmed", sourceLabel: "Al-Rai newspaper, 18 Sep 2025", sourceUrl: "https://www.alraimedia.com/article/1740464"
+      status: "unconfirmed", sourceLabel: "Al-Rai newspaper, 18 Sep 2025", sourceUrl: "https://www.alraimedia.com/article/1740464",
+      sourceQuote: "أعلنت شركة الخطوط الجوية الكويتية، قبول الدفعة الثانية من طلبة المعهد العالي"
     },
     {
       id: "military-ali-al-sabah-college-admission", topic: "aviation",
@@ -2207,7 +2335,8 @@ const CLARIFICATIONS = {
       answerAr: "بالحضور إلى مقر الكلية، للالتحاق كطالب ضابط في برنامج بكالوريوس العلوم العسكرية لمدة ثلاث سنوات.",
       detailsEn: "General conditions: Kuwaiti nationality, good conduct, no relevant criminal record, medical fitness for field service, a recognised school certificate, and passing the interview and admission tests. This official page does not describe a pilot track or give dates; watch Ministry of Defence announcements.",
       detailsAr: "الشروط العامة: الجنسية الكويتية، وحسن السيرة والسلوك، وعدم وجود أحكام مخلة، واللياقة الصحية للخدمة الميدانية، وشهادة معترف بها، واجتياز المقابلة الشخصية واختبارات القبول. لا تذكر هذه الصفحة الرسمية مسارًا للطيارين ولا مواعيد، لذا تابع إعلانات وزارة الدفاع.",
-      status: "confirmed", sourceLabel: "Kuwait Government Portal (e.gov.kw), Ministry of Defence service page (undated, checked 16 Nov 2026)", sourceUrl: "https://e.gov.kw/sites/kgoArabic/Pages/Services/MOD/RequestedAttendCollegeMilitaryCampaignGeneralCertificateSecondaryEducation.aspx"
+      status: "confirmed", sourceLabel: "Kuwait Government Portal (e.gov.kw), Ministry of Defence service page (undated, checked 16 Nov 2026)", sourceUrl: "https://e.gov.kw/sites/kgoArabic/Pages/Services/MOD/RequestedAttendCollegeMilitaryCampaignGeneralCertificateSecondaryEducation.aspx",
+      sourceQuote: "تتيح هذه الخدمة لحملة شهادة الثانوية العامة إمكانية الالتحاق بكلية علي الصباح"
     },
     {
       id: "military-air-force-pilot-graduation-2025", topic: "aviation",
@@ -2281,7 +2410,8 @@ const CLARIFICATIONS = {
       questionAr: "هل وزارة التعليم العالي هي من يعادل شهادة الثانوية الأجنبية؟",
       answerEn: "No. The Private Education Department at the Ministry of Education does it. You upload its letter when you register for the scholarship. The Ministry of Higher Education's equivalency service is for university degrees.",
       answerAr: "لا. تتم المعادلة في إدارة التعليم الخاص بوزارة التربية، وترفع كتابها عند التسجيل في البعثة. أما معادلة وزارة التعليم العالي فهي للشهادات الجامعية.",
-      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url
+      status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url,
+      sourceQuote: "من إدارة التعليم الخاص بوزارة التربية بمعادلة شهادة الثانوية العامة لخريجي"
     },
     {
       id: "equivalency-speed", topic: "equivalency",
@@ -2289,7 +2419,8 @@ const CLARIFICATIONS = {
       questionAr: "هل يمكنني استعجال معادلة شهادتي الجامعية؟",
       answerEn: "No. The Ministry finishes it within 4 to 6 weeks after the official body replies (for example the cultural office or the Ministry of Foreign Affairs). When it is done, the follow-up section of your request shows that it was accepted.",
       answerAr: "لا. تنهي الوزارة المعادلة خلال 4 إلى 6 أسابيع من رد الجهة المختصة (مثل المكتب الثقافي أو وزارة الخارجية)، وتظهر عبارة القبول في خانة متابعة الطلب عند الانتهاء.",
-      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url
+      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url,
+      sourceLook: "الشهادات في الوصل المقدم للطالب والمتضمن انتهاء الاجراء خلال 4 إلى 6"
     },
     {
       id: "equivalency-how-apply", topic: "equivalency",
@@ -2297,7 +2428,8 @@ const CLARIFICATIONS = {
       questionAr: "كيف أقدّم طلب معادلة شهادتي الجامعية؟",
       answerEn: "Create an account on the Dirah platform (certificate equivalency system) and upload the required documents. Then book an appointment on the Mata platform to sign the equivalency form at the Ministry. When it is done, your request's follow-up section shows \"accepted\".",
       answerAr: "أنشئ حساباً في منظومة الديرة (نظام معادلة الشهادات) وأرفق المستندات المطلوبة، ثم احجز موعداً عبر منصة متى للتوقيع على استمارة المعادلة في الوزارة. وعند الانتهاء تظهر عبارة \"مقبولة\" في خانة المتابعات.",
-      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url
+      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url,
+      sourceLook: "الشهادة عن طريق إنشاء حساب عبر موقع منظومة الديرة (نظام معادلة الشهادات)وارفاق"
     },
     {
       id: "equivalency-rejected", topic: "equivalency",
@@ -2305,7 +2437,8 @@ const CLARIFICATIONS = {
       questionAr: "رُفضت معادلتي أو فيها خطأ، ماذا أفعل؟",
       answerEn: "To appeal a rejection, submit a letter at the Ministry of Higher Education, Mezzanine 3, counter 32 (citizen service). To fix a mistake in the equivalency document, go to the reception on Mezzanine 3.",
       answerAr: "للتظلم من الرفض قدّم كتاباً في وزارة التعليم العالي، ميزانين 3، كاونتر 32 (خدمة المواطن). ولتصحيح خطأ في وثيقة المعادلة راجع موظف الاستقبال في ميزانين 3.",
-      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url
+      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url,
+      sourceLook: "التعليم العالي عن طريق تقديم كتاب في ميزانين 3 كاونتر 32 خدمة"
     },
     {
       id: "equivalency-from-abroad", topic: "equivalency",
@@ -2313,7 +2446,8 @@ const CLARIFICATIONS = {
       questionAr: "أنا خارج الكويت، هل يمكن لأحد التوقيع أو استلام المعادلة عني؟",
       answerEn: "Yes, with an official special power of attorney issued by the Ministry of Justice.",
       answerAr: "نعم، بشرط تقديم توكيل رسمي (خاص) صادر من وزارة العدل.",
-      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url
+      status: "confirmed", sourceLabel: MOHE_FAQ.label, sourceUrl: MOHE_FAQ.url,
+      sourceLook: "العلاقة بالتوقيع أو استلام المعادلة بشرط تقديم توكيل رسمي (خاص) صادر من"
     }
   ]
 };
