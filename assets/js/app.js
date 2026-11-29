@@ -153,7 +153,9 @@ const OFFICIAL = {
   ku_prep: { url: "https://www.ku.edu.kw/ar/media-center/announcements/jamt-alkwyt-tln-n-qd-dwrat-altqwyt-lakhtbarat-alqdrat-alfrst-alawly", en: "Kuwait University: prep course announcement", ar: "جامعة الكويت: إعلان دورات التقوية" },
   ku_admission: { url: "https://www.ku.edu.kw/ar/media-center/news/jamt-alkwyt-tln-mwayd-tqdym-tlbat-alalthaq-llfsl-aldrasy-althany-2026-2027", en: "Kuwait University: admission announcement", ar: "جامعة الكويت: إعلان القبول" },
   aasu: { url: "https://aasu.edu.kw/pages/undergraduate-admissions", en: "AASU: undergraduate admissions", ar: "جامعة عبد الله السالم: القبول للبكالوريوس" },
-  puc: { url: "https://www.puc.edu.kw", en: "Private Universities Council", ar: "مجلس الجامعات الخاصة" }
+  puc: { url: "https://www.puc.edu.kw", en: "Private Universities Council", ar: "مجلس الجامعات الخاصة" },
+  mohe_conditions: { url: "https://www.mohe.edu.kw/site/ar/eServices/ServiceDetails/1?PageID=3", en: "Ministry: Plan 2026/2027 conditions", ar: "الوزارة: شروط خطة 2026/2027" },
+  seyassah: { url: "https://alseyassah.com/article/454152/", en: "Al-Seyassah (news report), 4 December 2025", ar: "جريدة السياسة (خبر صحفي)، 4 ديسمبر 2025", kind: "news" }
 };
 
 // "Official source: <document> ↗" under a card's main fact
@@ -4437,7 +4439,15 @@ function answerText(str) {
   return ` ${normalizeSearch(str).split(" ").map(w => w.replace(/^(وال|بال|فال|لل|ال)(?=..)/, "")).join(" ")} `;
 }
 
+// The quick answer, with what the "Why?" panel needs: the kind of answer (set where it is made)
+// and the search's key words
 function searchAnswer(query, results) {
+  const answer = searchAnswerCore(query, results);
+  if (answer) answer.words = searchTerms(query, searchIndexCache || []).map(tm => tm.word);
+  return answer;
+}
+
+function searchAnswerCore(query, results) {
   const ar = isArabic();
   const words = normalizeSearch(query).split(" ").filter(Boolean);
   // The question plus the site's synonyms ("uk" -> "united kingdom", "doctor" -> "medicine")
@@ -4460,7 +4470,7 @@ function searchAnswer(query, results) {
     const item = (window.CLARIFICATIONS?.items || []).find(i => i.id === id);
     if (!entry || !item) return null;
     const lang = /\p{Script=Arabic}/u.test(query) ? "Ar" : /[a-z]/i.test(query) ? "En" : (ar ? "Ar" : "En");
-    return { entry, title: item[`question${lang}`], url: entry.url, label: t('ans_read_answer'),
+    return { kind: "faq", item, entry, title: item[`question${lang}`], url: entry.url, label: t('ans_read_answer'),
       lines: [withFlags(item[`answer${lang}`]), item[`details${lang}`] ? withFlags(item[`details${lang}`]) : ""].filter(Boolean) };
   };
   const majorName = m => ar ? m.ar : m.en;
@@ -4475,7 +4485,7 @@ function searchAnswer(query, results) {
   if (pageNamed) {
     const pageAr = /\p{Script=Arabic}/u.test(query) || (!/[a-z]/i.test(query) && ar);
     const desc = pageAr ? pageNamed.textAr : pageNamed.textEn;
-    return { entry: pageNamed, title: pageAr ? pageNamed.titleAr : pageNamed.titleEn, lines: desc ? [escapeHtml(desc)] : [],
+    return { kind: "page", entry: pageNamed, title: pageAr ? pageNamed.titleAr : pageNamed.titleEn, lines: desc ? [escapeHtml(desc)] : [],
       url: pageNamed.url, label: t('ans_open_result') };
   }
 
@@ -4485,7 +4495,7 @@ function searchAnswer(query, results) {
   // 0a. "How competitive is IELTS 6.5 / UCAT 2100 / SAT 1350 / Qudrat 75 / an equivalent average of 88?"
   //     Each exam is compared with the thresholds already on the site (each with its source page).
   const scoreAnswer = examScoreAnswer(query, q, hasAny, ar);
-  if (scoreAnswer) return scoreAnswer;
+  if (scoreAnswer) return Object.assign(scoreAnswer, { kind: "exam" });
   const aboutExam = !hasAny(NOT_QUDRAT) && (has("qudrat") || hasAny(EXAM_WORDS));
   const intent = FAQ_INTENTS.find(i => (!i.exam || aboutExam) && (!i.noMajor || !major) && (!i.need || hasAny(i.need)) && (!i.not || !hasAny(i.not)) && hasAny(i.any) && (!i.also || hasAny(i.also)));
   const intentAnswer = intent && faqAnswer(intent.id);
@@ -4493,6 +4503,7 @@ function searchAnswer(query, results) {
     // "Last day to change": add the next real deadline from qudrat-data.js
     const next = intent.extra === "nextClose" && (qd?.currentCycle.sessions || []).find(s => daysBetween(new Date(), s.regClose) >= 0);
     if (next) intentAnswer.lines.push(t('ans_qudrat_next').replace("{date}", `<strong>${formatDate(next.regClose)}</strong>`).replace("{test}", formatDate(next.test)));
+    intentAnswer.kind = "faqRule";
     return intentAnswer;
   }
 
@@ -4501,7 +4512,7 @@ function searchAnswer(query, results) {
     const groups = window.RESOURCES.groups;
     const g = groups.find(x => x.id !== "abroad" && hasAny(x.keywords.split(" "))) || groups.find(x => hasAny(x.keywords.split(" ")));
     const shown = g ? g.items.slice(0, 4) : groups.map(x => x.items[0]);
-    return { title: g ? L(g, 'title') : t('ans_resources_title'),
+    return { kind: "resources", src: shown[0] ? { url: ar ? (shown[0].urlAr || shown[0].url) : shown[0].url, en: shown[0].labelEn, ar: shown[0].labelAr, kind: "official" } : null, title: g ? L(g, 'title') : t('ans_resources_title'),
       lines: [g ? t('ans_resources_group') : t('ans_resources_line'),
         shown.map(i => `<a class="underline font-semibold" href="${ar ? (i.urlAr || i.url) : i.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(L(i, 'label'))}</a>`).join(" · ")],
       url: `resources.html${g ? `#${g.id}` : ""}`, label: t('ans_resources_open') };
@@ -4526,10 +4537,10 @@ function searchAnswer(query, results) {
     // A question card answers with its own short answer (details behind "Details")
     if (best.entry.group === "questions") {
       const card = faqAnswer(best.entry.url.split("#")[1]);
-      if (card) { if (note || guessed()) card.lines.unshift(note || t('ans_closest')); return card; }
+      if (card) { if (note || guessed()) card.lines.unshift(note || t('ans_closest')); return Object.assign(card, { kind: note ? "closest" : "best", guessed: guessed() }); }
     }
     const ext = textAr ? best.entry.extAr : best.entry.ext; // an official link: link to it directly
-    return { entry: best.entry, title: textAr ? best.entry.titleAr : best.entry.titleEn,
+    return { kind: note ? "closest" : "best", guessed: guessed(), line: best.line, entry: best.entry, title: textAr ? best.entry.titleAr : best.entry.titleEn,
       lines: [note || (guessed() ? t('ans_closest') : ""), withFlags(escapeHtml(best.line)),
         ext ? `<a class="underline font-semibold break-all" href="${ext}" target="_blank" rel="noopener noreferrer" dir="ltr">${escapeHtml(ext.replace(/^https?:\/\//, ""))}</a>` : ""].filter(Boolean),
       url: best.entry.url, label: t('ans_open_result') };
@@ -4562,14 +4573,14 @@ function searchAnswer(query, results) {
     const url = `local-universities.html#${localUni.id}`;
     if (college) {
       const graded = (college.majors || []).filter(m => m.grade);
-      return { title: `${cName(college)} - ${ar ? localUni.nameAr : localUni.name}`,
+      return { kind: "local", uni: localUni.id, title: `${cName(college)} - ${ar ? localUni.nameAr : localUni.name}`,
         lines: [`${escapeHtml(L(localUni, 'floorLabel'))}: <strong>${escapeHtml(floor(college))}</strong>`,
           graded.length ? graded.map(m => `${escapeHtml(ar ? (m.ar || m.en) : m.en)} <strong>${m.grade}</strong>`).join(" · ") : "",
           escapeHtml(L(college, 'condition'))].filter(Boolean),
         url, label: t('ans_open_local') };
     }
     if (hasAny(LOWEST_WORDS)) {
-      return { title: ar ? localUni.nameAr : localUni.name,
+      return { kind: "local", uni: localUni.id, title: ar ? localUni.nameAr : localUni.name,
         lines: [`${escapeHtml(L(localUni, 'floorLabel'))}:`, localUni.colleges.map(c => `${escapeHtml(cName(c))} <strong>${escapeHtml(floor(c))}</strong>`).join(" · ")],
         url, label: t('ans_open_local') };
     }
@@ -4580,7 +4591,7 @@ function searchAnswer(query, results) {
   const otherCountry = WHY_OTHER_COUNTRIES.find(c => hasAny(c.names));
   const otherField = !major && WHY_OTHER_FIELDS.find(f => hasAny(f.names));
   if ((otherCountry || otherField) && !localUni && !hasAny(["office", "contact", "phone", "email", "cultural", "مكتب", "تواصل", "هاتف", "ثقافي"])) {
-    return { title: t('ans_not_in_plan'),
+    return { kind: "notInPlan", title: t('ans_not_in_plan'),
       lines: [otherCountry ? t('why_q_country').replace("{country}", ar ? otherCountry.ar : otherCountry.en)
           .replace("{list}", Object.keys(window.PLAN_COUNTRIES || {}).map(c => ar ? window.PLAN_COUNTRIES[c] : c).join(ar ? "، " : ", "))
         : t('why_q_field').replace("{field}", ar ? otherField.ar : otherField.en),
@@ -4606,7 +4617,7 @@ function searchAnswer(query, results) {
     const sameField = plan.filter(m => m.discipline === fieldId && !sharing.includes(m));
     const closest = [...sharing, ...sameField].filter(m => !country || country.value in m.minPct).slice(0, 6);
     const where = country ? t('ans_req_in').replace("{country}", countryName(country)) : "";
-    return { title: t('nomajor_title').replace("{major}", escapeHtml(name)),
+    return { kind: "noMajor", title: t('nomajor_title').replace("{major}", escapeHtml(name)),
       lines: [t('nomajor_base').replace("{major}", escapeHtml(name)),
         closest.length ? `${t('nomajor_closest').replace("{where}", where)} ${closest.map(m => `${escapeHtml(majorName(m))}${country ? ` <strong>${m.minPct[country.value]}%</strong>` : ""}`).join(" · ")}` : "",
         FIELD_IN_KUWAIT[fieldId] ? t(FIELD_IN_KUWAIT[fieldId]) : ""].filter(Boolean),
@@ -4623,7 +4634,7 @@ function searchAnswer(query, results) {
       cost ? t('ans_qudrat_fee').replace("{fee}", `<strong>${L(cost, 'answer')}</strong> ${L(cost, 'sub')}`) : ""
     ].filter(Boolean);
     if (has("cost") && !has("when")) lines.reverse();
-    return { title: t('ans_qudrat_title'), lines, url: "qudrat.html", label: t('ans_open_qudrat') };
+    return { kind: "qudrat", title: t('ans_qudrat_title'), lines, url: "qudrat.html", label: t('ans_open_qudrat') };
   }
   // 2. The merit programme: its deadline, or when the extra money starts
   if (has("merit") && !major && !country) {
@@ -4647,7 +4658,7 @@ function searchAnswer(query, results) {
     const cname = c => ar ? (window.PLAN_COUNTRIES?.[c] || c) : c;
     const englishLines = [english ? escapeHtml(L(english, 'body')) : "", ukvi ? escapeHtml(L(ukvi, 'body')) : ""];
     if (country && !(country.value in major.minPct)) {
-      return { title: t('ans_major_country').replace("{major}", majorName(major)).replace("{country}", countryName(country)),
+      return { kind: "majorNotThere", title: t('ans_major_country').replace("{major}", majorName(major)).replace("{country}", countryName(country)),
         lines: [t('why_not_offered').replace("{major}", majorName(major)).replace("{country}", countryName(country)).replace("{list}", offered.map(([c]) => cname(c)).join(ar ? "، " : ", ")),
           `${t('ans_req_elsewhere')} ${t('ans_major_base').replace("{pct}", t('ans_req_range').replace("{low}", `<strong>${offered[0][1]}%</strong>`).replace("{high}", `<strong>${offered[offered.length - 1][1]}%</strong>`)).replace("{needs}", needs)}`,
           englishLines[0], general].filter(Boolean),
@@ -4657,12 +4668,12 @@ function searchAnswer(query, results) {
       const pct = major.minPct[country.value];
       const program = (window.MOUSTAQBILI_PROGRAMS || []).find(p => p.country === country.value && (p.planMajors || []).includes(major.id));
       const programEnglish = program && (ar ? window.MOUSTAQBILI_PROGRAMS_AR?.[program.id]?.necessaryExams?.englishProficiency : program.necessaryExams?.englishProficiency);
-      return { title: t('ans_major_country').replace("{major}", majorName(major)).replace("{country}", countryName(country)),
+      return { kind: "majorCountry", title: t('ans_major_country').replace("{major}", majorName(major)).replace("{country}", countryName(country)),
         lines: [t('ans_major_base').replace("{pct}", `<strong>${pct}%</strong>`).replace("{needs}", needs) + (major.unconfirmed?.includes(country.value) ? ` ${flag('unconfirmed')}` : ""),
           ...moneyLines(countryAllowance(country.value)), ...englishLines, programEnglish ? escapeHtml(programEnglish) : "", general].filter(Boolean),
         url: `results.html?major=${encodeURIComponent(major.id)}&country=${encodeURIComponent(country.value)}&step=3`, label: t('ans_more_info') };
     }
-    return { title: majorName(major),
+    return { kind: "major", title: majorName(major),
       lines: [`${t('ans_by_country')} ${offered.map(([c, p]) => `${cname(c)} <strong>${p}%</strong>`).join(" · ")}`,
         t('ans_major_needs').replace("{needs}", needs), englishLines[0], general].filter(Boolean),
       url: `results.html?major=${encodeURIComponent(major.id)}`, label: t('ans_choose_country') };
@@ -4679,7 +4690,7 @@ function searchAnswer(query, results) {
       if (pcts.length) {
         const qudrat = majors.some(m => QUDRAT_MAJORS.includes(m.id) || /engineering/i.test(m.en));
         return {
-          title: t('ans_req_title').replace("{major}", ar ? field.ar : field.en).replace("{where}", country ? t('ans_req_in').replace("{country}", countryName(country)) : ""),
+          kind: "field", title: t('ans_req_title').replace("{major}", ar ? field.ar : field.en).replace("{where}", country ? t('ans_req_in').replace("{country}", countryName(country)) : ""),
           lines: [t('ans_req_base').replace("{pct}", t('ans_req_range').replace("{low}", `<strong>${Math.min(...pcts)}%</strong>`).replace("{high}", `<strong>${Math.max(...pcts)}%</strong>`).replace(/ \(.*\)| \(.*\)/, ""))
               .replace("{stream}", t(majors.every(m => m.stream === "science") ? 'ans_req_science' : 'ans_req_both')).replace("{qudrat}", qudrat ? t('ans_req_qudrat_eng') : ""),
             t('ans_req_field_majors').replace("{n}", majors.length), english ? escapeHtml(L(english, 'body')) : "", ukvi ? escapeHtml(L(ukvi, 'body')) : "", general].filter(Boolean),
@@ -4687,7 +4698,7 @@ function searchAnswer(query, results) {
       }
     }
     {
-      return { title: t('ans_req_general_title'),
+      return { kind: "requirements", title: t('ans_req_general_title'),
         lines: [t('ans_req_general_base'), english ? escapeHtml(L(english, 'body')) : "", ukvi ? escapeHtml(L(ukvi, 'body')) : "", general].filter(Boolean),
         url: "more-info.html#entry", label: t('ans_more_info') };
     }
@@ -4710,11 +4721,11 @@ function searchAnswer(query, results) {
     const where = country ? t('ans_req_in').replace("{country}", countryName(country)) : "";
     const what = fieldNamed ? (ar ? fieldNamed.ar : fieldNamed.en) : "";
     if (!list.length) {
-      return { title: t('ans_majors_title').replace("{where}", where), lines: [t('ans_field_none').replace("{field}", what).replace("{where}", where)],
+      return { kind: "majorsList", title: t('ans_majors_title').replace("{where}", where), lines: [t('ans_field_none').replace("{field}", what).replace("{where}", where)],
         url: country ? `results.html?country=${encodeURIComponent(country.value)}` : "results.html", label: t('ans_more_info') };
     }
     const shown = list.slice(0, 12).map(m => `${escapeHtml(majorName(m))}${country ? ` <strong>${m.minPct[country.value]}%</strong>` : ""}`).join(" · ");
-    return { title: (what ? `${what}: ` : "") + t('ans_majors_title').replace("{where}", where),
+    return { kind: "majorsList", title: (what ? `${what}: ` : "") + t('ans_majors_title').replace("{where}", where),
       lines: [t('ans_majors_count').replace("{n}", list.length) + " " + shown + (list.length > 12 ? ` ${t('ans_majors_more').replace("{n}", list.length - 12)}` : "")],
       url: country ? `results.html?country=${encodeURIComponent(country.value)}` : "results.html", label: t('ans_more_info') };
   }
@@ -4728,7 +4739,7 @@ function searchAnswer(query, results) {
       const text = (textAr ? card.textAr : card.textEn) || card.textEn;
       const parts = text.split(/(?<=[.!?؟])\s+/).filter(Boolean);
       if (parts.length > 1 && normalizeSearch(parts[0]).replace(/\.$/, "") === normalizeSearch(textAr ? card.titleAr : card.titleEn)) parts.shift(); // the section text starts with its title
-      return { entry: card, title: textAr ? card.titleAr : card.titleEn, lines: [withFlags(escapeHtml(parts[0] || text)), parts.length > 1 ? withFlags(escapeHtml(parts.slice(1).join(" "))) : ""].filter(Boolean),
+      return { kind: "visa", entry: card, title: textAr ? card.titleAr : card.titleEn, lines: [withFlags(escapeHtml(parts[0] || text)), parts.length > 1 ? withFlags(escapeHtml(parts.slice(1).join(" "))) : ""].filter(Boolean),
         url: card.url, label: t('ans_more_info') };
     }
   }
@@ -4742,7 +4753,7 @@ function searchAnswer(query, results) {
     const list = (window.PLAN_MAJORS || []).filter(m => country.value in m.minPct).sort((x, y) => x.minPct[country.value] - y.minPct[country.value]);
     if (list.length) {
       const lo = list[0], hi = list[list.length - 1];
-      return { title: t('ans_lowest_country').replace("{country}", countryName(country)),
+      return { kind: "lowestCountry", title: t('ans_lowest_country').replace("{country}", countryName(country)),
         lines: [t('ans_lowest_range').replace("{low}", `<strong>${lo.minPct[country.value]}%</strong>`).replace("{lowMajor}", majorName(lo))
           .replace("{high}", `<strong>${hi.minPct[country.value]}%</strong>`).replace("{highMajor}", majorName(hi)),
           t('ans_majors_in').replace("{n}", list.length)],
@@ -4751,7 +4762,7 @@ function searchAnswer(query, results) {
   }
   if (country) {
     const n = (window.PLAN_MAJORS || []).filter(m => country.value in m.minPct).length;
-    return { title: t('ans_money_country').replace("{country}", countryName(country)),
+    return { kind: "country", title: t('ans_money_country').replace("{country}", countryName(country)),
       lines: [...moneyLines(countryAllowance(country.value)), t('ans_majors_in').replace("{n}", n)],
       url: `results.html?country=${encodeURIComponent(country.value)}`, label: t('allow_see_majors').replace("{country}", countryName(country)) };
   }
@@ -4761,7 +4772,7 @@ function searchAnswer(query, results) {
   if ((pct >= 50 && pct <= 100) || hasAny(SCORE_WORDS)) {
     const majors = window.PLAN_MAJORS || [];
     const meets = pct ? majors.filter(m => Object.values(m.minPct).some(v => pct >= v)).length : 0;
-    return { title: t('ans_score_title'),
+    return { kind: "score", title: t('ans_score_title'),
       lines: [pct ? t('ans_score_pct').replace("{pct}", `<strong>${pct}%</strong>`).replace("{n}", meets).replace("{m}", majors.length) : t('ans_score_line')],
       url: `score.html${pct ? `?hs=${pct}` : ""}`, label: t('ans_score_open') };
   }
@@ -4774,7 +4785,7 @@ function searchAnswer(query, results) {
     const cname = c => ar ? (window.PLAN_COUNTRIES?.[c] || c) : c;
     if (pairs.length) {
       const lo = pairs[0], hi = pairs[pairs.length - 1];
-      return { title: field ? `${t('ans_lowest_title')}: ${ar ? field.ar : field.en}` : t('ans_lowest_title'),
+      return { kind: "lowest", title: field ? `${t('ans_lowest_title')}: ${ar ? field.ar : field.en}` : t('ans_lowest_title'),
         lines: [t('ans_lowest_abroad').replace("{low}", `<strong>${lo.p}%</strong>`).replace("{lowWhat}", `${majorName(lo.m)}, ${cname(lo.c)}`)
           .replace("{high}", `<strong>${hi.p}%</strong>`).replace("{highWhat}", `${majorName(hi.m)}, ${cname(hi.c)}`),
           ku?.generalMin ? t('ans_lowest_ku').replace("{sci}", `<strong>${ku.generalMin.science}%</strong>`).replace("{arts}", `<strong>${ku.generalMin.arts}%</strong>`) : "",
@@ -4787,7 +4798,7 @@ function searchAnswer(query, results) {
     const detail = specific([]);
     if (detail) return detail;
     const all = window.MORE_INFO?.allowances || [];
-    return { title: t('ans_money_all'),
+    return { kind: "moneyAll", title: t('ans_money_all'),
       lines: [all.map(a => `${L(a, 'country')} <strong>${money(convertAmount(a.standard, a.currency, "KWD", FX.rates), "KWD")}</strong>`).join(" · "), t('home_read_2')],
       url: "more-info.html#money", label: t('ans_see_money') };
   }
@@ -4811,7 +4822,7 @@ function searchAnswer(query, results) {
     if (closest.length) return fromTop(closest, t('ans_closest'));
   }
   // 10. Nothing on the site matches: say so, and offer to send the question to us
-  return { title: t('ans_none_title'), lines: [t('ans_none_line'), `<a class="underline font-semibold" href="ask.html?q=${encodeURIComponent(query)}">${t('ans_none_ask')}</a>`],
+  return { kind: "none", title: t('ans_none_title'), lines: [t('ans_none_line'), `<a class="underline font-semibold" href="ask.html?q=${encodeURIComponent(query)}">${t('ans_none_ask')}</a>`],
     url: `why.html?q=${encodeURIComponent(query)}`, label: t('ans_why') };
 }
 
@@ -4965,7 +4976,161 @@ function answerCardHtml(a) {
         <div class="mt-2 space-y-1.5 text-sm text-slate-700 leading-relaxed">${more.map(l => `<p>${l}</p>`).join("")}</div>
       </details>` : ""}
       <a href="${a.url}" class="inline-flex items-center gap-1 mt-4 px-4 py-2 rounded-lg bg-olive-900 hover:bg-olive-800 text-white text-sm font-bold">${a.label} <span class="flip-rtl inline-block" aria-hidden="true">&rarr;</span></a>
+      ${a.kind ? answerTrustHtml(a) : ""}
     </section>`;
+}
+
+// -------------------------------------------------------------------------
+// "Don't trust this result?" and "Why?" under a quick answer.
+// A source is { url, en, ar, kind, page?, quote?, look?, checked? }:
+//   quote: words copied exactly from a web page; the link jumps to them and highlights them
+//          (a "text fragment": url#:~:text=...)
+//   page + look: for a PDF, the page to open (url#page=N) and the words to look for there
+// Sources are pinned in the data (sourceQuote / sourcePage / sourceLook on a question or formula);
+// without a pin the link opens the whole source and says so.
+// -------------------------------------------------------------------------
+
+// What kind of body published it, from the address
+function sourceKind(url) {
+  const host = (() => { try { return new URL(url).hostname; } catch (e) { return ""; } })();
+  if (/aljarida|alrai|alseyassah|alqabas|alanba|kuwaittimes|arabtimes|khaleejtimes|kuna\.net|timeskuwait|annahar/.test(host)) return "news";
+  if (/ku\.edu\.kw|aasu\.edu\.kw/.test(host)) return "university";
+  if (/mohe\.edu\.kw|nbaq\.edu\.kw|puc\.edu\.kw|\.gov|gov\.|\.gv\.|kcouk|kuwaitcultur|kuwaitcultural|paci\.gov|identita|bahrain\.bh|u\.ae/.test(host)) return "official";
+  return "other";
+}
+
+function officialSource(key, pin = {}) {
+  const o = OFFICIAL[key];
+  return o ? { kind: sourceKind(o.url), ...o, ...pin } : null;
+}
+
+// A data record's own pinned source (a Questions item or a scholarship formula)
+function pinnedSource(rec, fallbackKey) {
+  if (rec?.source && OFFICIAL[rec.source]) return officialSource(rec.source, { page: rec.sourcePage, pageLabel: rec.sourcePageLabel, quote: rec.sourceQuote, look: rec.sourceLook, checked: rec.checked });
+  if (rec?.sourceUrl) return { url: rec.sourceUrl, en: rec.sourceLabel, ar: rec.sourceLabel, kind: sourceKind(rec.sourceUrl),
+    page: rec.sourcePage, pageLabel: rec.sourcePageLabel, quote: rec.sourceQuote, look: rec.sourceLook, checked: rec.checked };
+  return fallbackKey ? officialSource(fallbackKey) : null;
+}
+
+// The source behind a search result (a row of the site search index)
+function entrySource(entry, line = "") {
+  if (!entry) return null;
+  const url = entry.url || "";
+  const [page, hash = ""] = url.split("#");
+  const title = entry.titleEn;
+  if (page === "clarifications.html") return pinnedSource((window.CLARIFICATIONS?.items || []).find(i => i.id === hash));
+  if (url.startsWith("qudrat.html#equivalent")) {
+    const f = (window.KUWAIT_QUDRAT?.scholarshipFormulas || []).find(x => title.startsWith(`${x.collegeEn}:`));
+    return f ? pinnedSource(f) : officialSource("ku_colleges");
+  }
+  if (page === "qudrat.html") {
+    const q = window.KUWAIT_QUDRAT || {};
+    // The Qudrat page's own row holds every sentence on it: a sentence from a scholarship formula keeps that formula's source
+    const said = normalizeSearch(line).slice(0, 60);
+    const formula = said && (q.scholarshipFormulas || []).find(x => [x.noteEn, x.noteAr, x.conditionEn, x.conditionAr].some(v => v && normalizeSearch(v).includes(said)));
+    if (formula) return pinnedSource(formula);
+    const card =[...(q.goodToKnow || []), ...(q.currentCycle?.basics || [])].find(c => c.questionEn === title);
+    return officialSource(card?.source || "ku_dates");
+  }
+  if (page === "more-info.html") {
+    const cards = (window.MORE_INFO?.sections || []).flatMap(s => collectCards(s.blocks || []));
+    const card = cards.find(c => [c.questionEn, c.termEn, c.titleEn].includes(title));
+    if (card?.source) return officialSource(card.source);
+    const bySection = { money: "mohe_allowances", merit: "mohe_merit", english: ["mohe_guide", { page: 4, pageLabel: 38, look: "(47)" }], plan: "mohe_conditions", entry: "mohe_conditions", certificates: "nbaq_search" }[hash];
+    return Array.isArray(bySection) ? officialSource(...bySection) : bySection ? officialSource(bySection) : null;
+  }
+  if (page.startsWith("results.html")) return officialSource(/[?&]major=/.test(page) ? "mohe_majors" : "mohe_allowances");
+  if (page === "local-universities.html") return officialSource({ "kuwait-university": "ku_admission", aasu: "aasu", puc: "puc" }[hash]);
+  if (page === "resources.html" && entry.ext) return { url: entry.ext, en: entry.titleEn, ar: entry.titleAr, kind: sourceKind(entry.ext) };
+  if (page === "suggestions.html") return officialSource("mohe_conditions");
+  if (page === "apply-june.html") return hash === "ielts" ? officialSource("ku_ielts", { page: 1, look: "The equivalence of IELTS scores" }) : officialSource("mohe_conditions");
+  return null;
+}
+
+// Every card-like record inside a More Info section (questions, terms, titled boxes)
+function collectCards(value, out = []) {
+  if (Array.isArray(value)) value.forEach(v => collectCards(v, out));
+  else if (value && typeof value === "object") {
+    if (value.questionEn || value.termEn || value.titleEn) out.push(value);
+    Object.values(value).forEach(v => { if (v && typeof v === "object") collectCards(v, out); });
+  }
+  return out;
+}
+
+// The source for a whole quick answer, by the kind of answer
+function answerSource(a) {
+  if (a.src !== undefined) return a.src;
+  switch (a.kind) {
+    case "faq": case "faqRule": return pinnedSource(a.item);
+    case "best": case "closest": case "visa": return a.item ? pinnedSource(a.item) : entrySource(a.entry, a.line);
+    case "exam": return entrySource({ url: a.url, titleEn: "" });
+    case "local": return officialSource({ "kuwait-university": "ku_admission", aasu: "aasu", puc: "puc" }[a.uni]);
+    case "qudrat": return officialSource("ku_dates");
+    case "requirements": return officialSource("mohe_guide", { page: 1, pageLabel: 35, look: "أولاً: شروط التسجيل في خطة البعثات" });
+    case "country": case "moneyAll": return officialSource("mohe_allowances");
+    case "major": case "majorCountry": case "majorNotThere": case "noMajor": case "notInPlan": case "field":
+    case "majorsList": case "lowestCountry": case "lowest": case "score":
+      return officialSource("mohe_majors");
+    default: return null; // a page of this site, or nothing found
+  }
+}
+
+// Link to the exact place: highlight the quoted words on a web page, or open a PDF at its page
+function sourceHref(src) {
+  const base = src.url.split("#")[0];
+  const pdf = /\.pdf($|\?)/i.test(base);
+  if (pdf && src.page) return `${base}#page=${src.page}`;
+  if (!pdf && src.quote) return `${base}#:~:text=${encodeURIComponent(src.quote.replace(/\s+/g, " ").trim()).replace(/-/g, "%2D")}`;
+  return src.url;
+}
+
+function answerTrustHtml(a) {
+  const src = answerSource(a);
+  const ar = isArabic();
+  const checked = src?.checked || (a.kind === "faq" || a.kind === "faqRule" ? window.CLARIFICATIONS?.lastVerified : null) || window.PLAN_MAJORS_SOURCE?.lastVerified;
+  let trust = "";
+  if (src?.url) {
+    const label = escapeHtml((ar ? src.ar : src.en) || src.en || src.url);
+    const pinned = src.quote || src.look || (src.page && /\.pdf/i.test(src.url));
+    // The PDF page number the viewer shows (the number printed on a scanned page can differ)
+    const where = [src.page ? t('trust_page').replace("{n}", src.page) : "",
+      src.quote ? `${t('trust_highlight')} <q dir="auto">${escapeHtml(src.quote)}</q>` : src.look ? `${t('trust_look')} <q dir="auto">${escapeHtml(src.look)}</q>` : ""].filter(Boolean).join(" · ");
+    trust = `
+      <p class="text-sm text-slate-700">${t('trust_q')}
+        <a href="${escapeHtml(sourceHref(src))}" target="_blank" rel="noopener noreferrer" class="font-bold text-olive-900 underline inline-flex items-center gap-1">${t('trust_link')} ${ICON_EXTERNAL}</a></p>
+      <p class="text-xs text-slate-600 mt-1 leading-relaxed">${t('trust_source')}: ${label}${where ? ` · ${where}` : ""}${pinned ? "" : ` · ${t('trust_no_pin')}`}</p>`;
+  } else {
+    trust = `<p class="text-xs text-slate-600 leading-relaxed">${t(a.kind === "page" || a.kind === "none" ? 'trust_site' : 'trust_no_source')}</p>`;
+  }
+  return `
+    <div class="answer-trust mt-4 pt-3 border-t border-slate-200">
+      ${trust}
+      <details class="answer-why mt-2">
+        <summary class="text-sm font-bold text-olive-900 cursor-pointer">${t('why_btn_short')}</summary>
+        <ul class="mt-2 space-y-1.5 text-sm text-slate-700 leading-relaxed list-disc ps-5">${answerWhyLines(a, src, checked).map(l => `<li>${l}</li>`).join("")}</ul>
+      </details>
+    </div>`;
+}
+
+// Plain-language reasons: how the search picked this answer, where its facts come from,
+// how sure we are, and what changed (when the data records a change)
+function answerWhyLines(a, src, checked) {
+  const ar = isArabic();
+  const words = (a.words || []).filter(w => w.length > 1).slice(0, 6).map(w => `«${escapeHtml(w)}»`).join(ar ? "، " : ", ");
+  const lines = [t(`why_k_${a.kind}`).replace("{words}", words || "—").replace("{q}", escapeHtml(a.title || ""))];
+  if (a.guessed) lines.push(t('why_guessed'));
+  if (src?.url) {
+    lines.push(t(`why_src_${src.kind || "other"}`));
+    if (checked) lines.push(t('why_checked').replace("{date}", formatDate(checked)));
+  }
+  const rec = a.item || (window.KUWAIT_QUDRAT?.scholarshipFormulas || []).find(f => a.entry?.titleEn?.startsWith(`${f.collegeEn}:`));
+  const flagged = /flag-unconfirmed/.test(a.lines.join(" ")) || rec?.status === "unconfirmed" || src?.kind === "news";
+  if (flagged) lines.push(t('why_unconfirmed'));
+  const change = rec && L(rec, 'change');
+  if (change) lines.push(`${t('why_changed')} ${escapeHtml(change)}`);
+  else if (["major", "majorCountry", "majorNotThere", "noMajor", "notInPlan", "field", "majorsList", "lowestCountry", "lowest", "score", "country", "moneyAll", "requirements"].includes(a.kind)) lines.push(t('why_yearly'));
+  else if (src?.url && checked) lines.push(t('why_no_change').replace("{date}", formatDate(checked)));
+  return lines;
 }
 
 // Example questions under the home search bar
