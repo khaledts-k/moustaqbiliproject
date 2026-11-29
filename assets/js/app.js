@@ -33,6 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (page === "clarifications.html") initClarificationsPage();
   if (page === "ask.html") initAskPage();
   if (page === "suggestions.html") initApplySteps();
+  if (page === "apply-june.html") initJunePage();
   if (page === "navigate.html") initNavigatePage();
   if (page === "why.html") initWhyPage();
   if (page === "score.html") initScorePage();
@@ -1831,7 +1832,12 @@ function renderQudratPage() {
       <p class="text-xs text-slate-500 mb-4">${t('equiv_desc')}</p>
       <label for="equiv-college" class="block text-xs font-bold text-slate-700 mb-1">${t('equiv_college')}</label>
       <select id="equiv-college" class="w-full sm:w-auto bg-white border border-slate-300 rounded px-3 py-2 text-sm font-semibold mb-4 focus:ring-2 focus:ring-olive-800 focus:outline-none">
-        ${data.formulas.map((f, i) => `<option value="${i}">${L(f, 'college')}</option>`).join("")}
+        <optgroup label="${t('equiv_group_ku')}">
+          ${data.formulas.map((f, i) => `<option value="ku-${i}">${L(f, 'college')}</option>`).join("")}
+        </optgroup>
+        ${(data.scholarshipFormulas || []).length ? `<optgroup label="${t('equiv_group_abroad')}">
+          ${data.scholarshipFormulas.map((f, i) => `<option value="abroad-${i}">${L(f, 'college')}</option>`).join("")}
+        </optgroup>` : ""}
       </select>
       <div id="equiv-inputs" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
       <div class="mt-4 p-4 rounded-lg bg-slate-100 border border-slate-300 flex flex-wrap items-baseline justify-between gap-2">
@@ -1839,7 +1845,7 @@ function renderQudratPage() {
         <output id="equiv-result" class="text-2xl font-black text-slate-900" aria-live="polite">—</output>
       </div>
       <p id="equiv-condition" class="text-xs font-semibold text-amber-800 mt-2"></p>
-      <p class="text-xs text-slate-400 mt-2">${L(data, 'formulaNote')}</p>
+      <p id="equiv-note" class="text-xs text-slate-600 leading-relaxed mt-2">${L(data, 'formulaNote')}</p>
     </section>
 
     <!-- Good to know: short answers, details behind -->
@@ -1939,30 +1945,43 @@ function initEquivalentCalculator(data) {
   const inputsBox = document.getElementById("equiv-inputs");
   const resultEl = document.getElementById("equiv-result");
   const formulaEl = document.getElementById("equiv-formula");
+  const noteEl = document.getElementById("equiv-note");
   if (!select || !inputsBox) return;
+
+  // Options are "ku-3" (a Kuwait University college) or "abroad-0" (a Ministry scholarship)
+  const formulaFor = value => {
+    const [group, i] = value.split("-");
+    return group === "abroad" ? data.scholarshipFormulas[i] : data.formulas[i];
+  };
+  const typed = {}; // scores typed so far, kept when switching, so one set of scores can be compared
 
   const subjectName = (code) => {
     if (code === "hs") return t('equiv_hs');
-    const s = data.subjects.find(x => x.code === code);
+    const s = [...data.subjects, ...(data.scholarshipTests || [])].find(x => x.code === code);
     return s ? L(s, 'name') : code;
   };
 
   function buildInputs() {
-    const f = data.formulas[select.value];
+    const f = formulaFor(select.value);
     inputsBox.innerHTML = Object.keys(f.weights).map(code => `
       <div>
         <label for="equiv-${code}" class="block text-xs font-bold text-slate-700 mb-1">${subjectName(code)} (%)</label>
-        <input id="equiv-${code}" data-code="${code}" type="number" min="0" max="100" step="0.01" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-2 text-sm font-semibold focus:ring-2 focus:ring-olive-800 focus:bg-white focus:outline-none">
+        <input id="equiv-${code}" data-code="${code}" type="number" min="0" max="100" step="0.01" value="${escapeHtml(typed[code] ?? "")}" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-2 text-sm font-semibold focus:ring-2 focus:ring-olive-800 focus:bg-white focus:outline-none">
       </div>`).join("");
     formulaEl.textContent = Object.entries(f.weights).map(([code, w]) => `${subjectName(code)} × ${+(w * 100).toFixed(1)}%`).join("  +  ");
     const condition = document.getElementById("equiv-condition");
     if (condition) condition.textContent = L(f, 'condition') ? `${t('equiv_condition')}: ${L(f, 'condition')}` : "";
-    inputsBox.querySelectorAll("input").forEach(i => i.addEventListener("input", compute));
+    // Each scholarship has its own source note, with a "Not confirmed" label where the weights are only from the news
+    if (noteEl) noteEl.innerHTML = withFlags(escapeHtml(L(f, 'note') || L(data, 'formulaNote')));
+    inputsBox.querySelectorAll("input").forEach(i => i.addEventListener("input", () => {
+      typed[i.dataset.code] = i.value;
+      compute();
+    }));
     compute();
   }
 
   function compute() {
-    const f = data.formulas[select.value];
+    const f = formulaFor(select.value);
     let total = 0;
     for (const [code, w] of Object.entries(f.weights)) {
       const v = parseFloat(document.getElementById(`equiv-${code}`)?.value);
@@ -2298,14 +2317,24 @@ function renderSectionPage(data, rootId, tocId) {
 // =========================================================================
 // 10d. Questions page (common misconceptions, from clarifications-data.js)
 // =========================================================================
+let faqIndexCache = null;
+
 /**
- * Does a question match what the student typed in the search box?
- * `item` has questionEn/questionAr/answerEn/answerAr; `query` is the raw
- * text from the box (may be Arabic or English, any case, extra spaces).
+ * The questions that match what the student typed, closest first. It uses the same rules as
+ * the site search (searchSite): both languages, synonyms, typos and Arabic spelling variants.
+ * An empty box, or a single character, shows every question.
  */
-function faqMatches(item, query) {
-  // TODO(human): decide how a search query matches a question
-  return true;
+function faqSearch(items, query) {
+  if (normalizeSearch(query).length < 2) return items;
+  // The Arabic answers often write IELTS and TOEFL in English letters, so add the Arabic spellings
+  const testNames = text => text.replace(/\bielts\b/g, "ielts ايلتس").replace(/\btoefl\b/g, "toefl توفل");
+  faqIndexCache = faqIndexCache || items.map(item => {
+    const titles = [normalizeSearch(item.questionEn), normalizeSearch(item.questionAr)];
+    titles.push(testNames(titles[1]));
+    const rest = [item.answerEn, item.answerAr, item.detailsEn, item.detailsAr, item.country, window.PLAN_COUNTRIES?.[item.country]];
+    return { item, _titles: titles, _hay: `${titles.join(" ")} ${testNames(normalizeSearch(rest.filter(Boolean).join(" ")))}` };
+  });
+  return searchSite(query, faqIndexCache).map(result => result.entry.item);
 }
 
 let faqTopic = "all";
@@ -2365,7 +2394,7 @@ function renderFaqList() {
   const empty = document.getElementById("faq-empty");
   if (!data || !list) return;
 
-  const items = data.items.filter(i => (faqTopic === "all" || i.topic === faqTopic) && (faqCountry === "all" || i.country === faqCountry) && (!faqQuery.trim() || faqMatches(i, faqQuery)));
+  const items = faqSearch(data.items, faqQuery).filter(i => (faqTopic === "all" || i.topic === faqTopic) && (faqCountry === "all" || i.country === faqCountry));
   empty?.classList.toggle("hidden", items.length > 0);
 
   list.innerHTML = items.map(i => `
@@ -2763,6 +2792,181 @@ function renderApplySteps() {
 }
 
 // =========================================================================
+// 10g. Applying in June (apply-june.html, june-data.js): two ticked lists (before June, during
+//      registration), the IELTS to Qudrat English converter (Kuwait University's table) with the
+//      scholarship equivalent average, and what happens after registration
+// =========================================================================
+const JUNE_KEY = "moustaqbili_june_steps";
+const juneTyped = { ielts: "", formula: "0", hs: "", math: "" }; // kept when the page redraws (language switch)
+
+function initJunePage() {
+  if (!window.JUNE_GUIDE || !document.getElementById("june-root")) return;
+  renderJunePage();
+  window.addEventListener("languageChanged", renderJunePage);
+}
+
+// Buttons under a step or section: outside links open in a new tab
+function juneLinksHtml(links) {
+  if (!links || !links.length) return "";
+  return `<div class="mt-4 flex flex-wrap gap-2">${links.map(l => {
+    const external = /^https?:/.test(l.url);
+    return `<a href="${l.url}" ${external ? 'target="_blank" rel="noopener noreferrer"' : ''} class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-olive-900">${L(l, 'label')}${external ? ` ${ICON_EXTERNAL}` : ''}</a>`;
+  }).join("")}</div>`;
+}
+
+function renderJunePage() {
+  const data = window.JUNE_GUIDE;
+  const root = document.getElementById("june-root");
+  if (!data || !root) return;
+  const ar = isArabic();
+  const ticked = loadTickedSteps(JUNE_KEY);
+  // Keep open steps open when the language changes
+  const open = new Set([...root.querySelectorAll("details[open]")].map(d => d.dataset.step));
+  const formulas = (window.KUWAIT_QUDRAT?.scholarshipFormulas || []).filter(f => "eng" in f.weights && "math" in f.weights);
+  const subject = code => L((window.KUWAIT_QUDRAT?.subjects || []).find(s => s.code === code), 'name') || code;
+  const tip = `<span class="inline-block px-1.5 py-0.5 rounded text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200">${t('june_tip')}</span>`;
+  const field = "w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-olive-800 focus:outline-none";
+
+  const stepHtml = (s, i) => {
+    const done = ticked.has(s.id);
+    return `
+      <li class="step-item ${done ? 'is-done' : ''}">
+        <label class="step-check" title="${t('steps_mark_done')}">
+          <input type="checkbox" data-step="${s.id}" ${done ? 'checked' : ''} aria-label="${t('steps_mark_done')}: ${L(s, 'title')}">
+          <span class="step-num" aria-hidden="true">${i + 1}</span>
+        </label>
+        <details class="step-details" data-step="${s.id}" ${open.has(s.id) ? 'open' : ''}>
+          <summary>
+            <span class="step-title">${L(s, 'title')}</span>
+            <span class="step-summary">${L(s, 'summary')}</span>
+          </summary>
+          <ul class="mt-3 space-y-2.5 text-sm text-slate-700 leading-relaxed">
+            ${s.points.map(p => `<li class="flex items-start gap-2">${ICON_CHECK}<span>${p.tip ? `${tip} ` : ''}${withFlags(ar ? p.ar : p.en)}${p.flag ? ` ${flag(p.flag)}` : ''}</span></li>`).join("")}
+          </ul>
+          ${juneLinksHtml(s.links)}
+        </details>
+      </li>`;
+  };
+
+  root.innerHTML = `
+    <p class="p-4 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-950 leading-relaxed">${withFlags(L(data, 'status'))}</p>
+
+    ${data.groups.map(g => `
+      <section id="${g.id}" class="scroll-mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-1">
+          <h2 class="text-xl font-extrabold text-slate-900">${L(g, 'title')}</h2>
+          <p class="june-progress text-sm font-semibold text-slate-600" data-group="${g.id}" aria-live="polite"></p>
+        </div>
+        <p class="helper-text mb-4">${L(g, 'intro')}</p>
+        <ol class="space-y-3">${g.steps.map(stepHtml).join("")}</ol>
+      </section>`).join("")}
+
+    <section id="ielts" class="bg-white rounded-xl border border-slate-300 shadow-sm p-6 scroll-mt-24">
+      <h2 class="text-lg font-extrabold text-slate-900 mb-1">${L(data, 'ieltsTitle')}</h2>
+      <p class="text-sm text-slate-600 mb-4 leading-relaxed">${L(data, 'ieltsIntro')}</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+        <div>
+          <label for="june-ielts" class="block text-xs font-bold text-slate-700 mb-1">${t('june_ielts_label')}</label>
+          <select id="june-ielts" class="${field}">
+            <option value="">${t('june_pick')}</option>
+            ${data.ieltsTable.map(([band]) => `<option value="${band}" ${String(band) === juneTyped.ielts ? 'selected' : ''}>${band.toFixed(1)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="p-4 rounded-lg bg-slate-100 border border-slate-300">
+          <span class="block text-xs text-slate-600">${t('june_ielts_result')}</span>
+          <output id="june-eng" class="text-2xl font-black text-slate-900" aria-live="polite">—</output>
+        </div>
+      </div>
+
+      <h3 class="text-base font-extrabold text-slate-900 mt-6 mb-1">${t('june_equiv_title')}</h3>
+      <p class="text-sm text-slate-600 mb-3 leading-relaxed">${t('june_equiv_desc')}</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label for="june-formula" class="block text-xs font-bold text-slate-700 mb-1">${t('june_major')}</label>
+          <select id="june-formula" class="${field}">
+            ${formulas.map((f, i) => `<option value="${i}" ${String(i) === juneTyped.formula ? 'selected' : ''}>${L(f, 'college')}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label for="june-hs" class="block text-xs font-bold text-slate-700 mb-1">${t('equiv_hs')} (%)</label>
+          <input id="june-hs" type="number" min="0" max="100" step="0.01" value="${escapeHtml(juneTyped.hs)}" class="${field}">
+        </div>
+        <div>
+          <label for="june-math" class="block text-xs font-bold text-slate-700 mb-1">${subject('math')} (%)</label>
+          <input id="june-math" type="number" min="0" max="100" step="0.01" value="${escapeHtml(juneTyped.math)}" class="${field}">
+        </div>
+      </div>
+      <div class="mt-4 p-4 rounded-lg bg-slate-100 border border-slate-300 flex flex-wrap items-baseline justify-between gap-2">
+        <span id="june-formula-text" class="text-xs text-slate-600"></span>
+        <output id="june-equiv" class="text-2xl font-black text-slate-900" aria-live="polite">—</output>
+      </div>
+      <p id="june-equiv-note" class="text-xs text-slate-600 leading-relaxed mt-2"></p>
+
+      <details class="mt-5">
+        <summary class="text-sm font-bold text-olive-900 cursor-pointer">${t('june_table_show')}</summary>
+        <div class="overflow-x-auto mt-3">
+          <table class="w-full text-sm border border-slate-300">
+            <thead class="bg-slate-100 text-slate-900"><tr><th class="p-2 text-start border border-slate-300">${t('june_col_ielts')}</th><th class="p-2 text-start border border-slate-300">${t('june_col_english')}</th></tr></thead>
+            <tbody>${data.ieltsTable.map(([band, pct]) => `<tr><td class="p-2 border border-slate-300">${band.toFixed(1)}</td><td class="p-2 border border-slate-300 font-semibold">${pct}%</td></tr>`).join("")}</tbody>
+          </table>
+        </div>
+      </details>
+      <p class="text-xs text-slate-600 leading-relaxed mt-4">${withFlags(L(data, 'ieltsNote'))}</p>
+    </section>
+
+    <section id="after" class="scroll-mt-24">
+      <h2 class="text-xl font-extrabold text-slate-900 mb-4">${L(data, 'afterTitle')}</h2>
+      <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed bg-white rounded-xl border border-slate-300 shadow-sm p-6">
+        ${data.after.map(p => `<li class="flex items-start gap-2">${ICON_CHECK}<span>${withFlags(ar ? p.ar : p.en)}</span></li>`).join("")}
+      </ul>
+      ${juneLinksHtml(data.afterLinks)}
+    </section>
+
+    <section id="june-sources" class="text-xs text-slate-500 scroll-mt-24">
+      <h2 class="text-xs font-bold text-slate-700 mb-1">${t('sources_title')} &middot; ${t('last_verified')} ${formatDate(data.lastVerified)}</h2>
+      <ul class="space-y-0.5">
+        ${data.sources.map(s => `<li><a class="underline hover:text-slate-800" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label}</a></li>`).join("")}
+      </ul>
+    </section>`;
+
+  // Ticks: saved in this browser only, with a "done of total" line per list
+  const progress = () => data.groups.forEach(g => {
+    const done = g.steps.filter(s => ticked.has(s.id)).length;
+    const line = root.querySelector(`.june-progress[data-group="${g.id}"]`);
+    if (line) line.textContent = t('steps_progress').replace("{done}", done).replace("{total}", g.steps.length);
+  });
+  root.querySelectorAll('input[type="checkbox"]').forEach(box => box.addEventListener("change", () => {
+    if (box.checked) ticked.add(box.dataset.step); else ticked.delete(box.dataset.step);
+    saveTickedSteps(ticked, JUNE_KEY);
+    box.closest(".step-item").classList.toggle("is-done", box.checked);
+    progress();
+  }));
+  progress();
+
+  // IELTS -> Qudrat English, then the equivalent average for the chosen scholarship
+  const els = { ielts: "june-ielts", formula: "june-formula", hs: "june-hs", math: "june-math" };
+  const compute = () => {
+    const row = data.ieltsTable.find(([band]) => String(band) === juneTyped.ielts);
+    const eng = row ? row[1] : null;
+    root.querySelector("#june-eng").textContent = eng == null ? "—" : `${eng}%`;
+    const f = formulas[Number(juneTyped.formula)] || formulas[0];
+    if (!f) return;
+    root.querySelector("#june-formula-text").textContent = Object.entries(f.weights)
+      .map(([code, w]) => `${code === "hs" ? t('equiv_hs') : subject(code)} × ${Math.round(w * 100)}%`).join("  +  ");
+    root.querySelector("#june-equiv-note").innerHTML = withFlags(escapeHtml(L(f, 'note')));
+    const scores = { hs: parseFloat(juneTyped.hs), eng, math: parseFloat(juneTyped.math) };
+    const ok = Object.keys(f.weights).every(code => Number.isFinite(scores[code]) && scores[code] >= 0 && scores[code] <= 100);
+    root.querySelector("#june-equiv").textContent = ok
+      ? `${Object.entries(f.weights).reduce((sum, [code, w]) => sum + scores[code] * w, 0).toFixed(2)}%` : "—";
+  };
+  Object.entries(els).forEach(([key, id]) => {
+    const el = root.querySelector(`#${id}`);
+    el?.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => { juneTyped[key] = el.value; compute(); });
+  });
+  compute();
+}
+
+// =========================================================================
 // 11. Local Kuwait universities
 // =========================================================================
 // Score weights for a college: Kuwait University's official Qudrat table (qudrat-data.js),
@@ -2954,6 +3158,7 @@ const SEARCH_GROUP_LIMIT = 5; // results shown per group before "Show all"
 
 // Everyday words students type, mapped to the words the site uses
 const SEARCH_SYNONYMS = {
+  __proto__: null, // only the words listed here (without this, typing "constructor" crashed the search)
   doctor: ["medicine", "medical"], med: ["medicine", "medical"], dental: ["dentistry", "dental"],
   money: ["allowance", "stipend"], salary: ["allowance", "stipend"], stipend: ["allowance"], pay: ["allowance", "paid"],
   uni: ["university"], college: ["university", "college"], aptitude: ["qudrat"],
@@ -3095,6 +3300,17 @@ function buildSearchIndex() {
       `${f.collegeEn}: equivalent average (Kuwait University)`, `${f.collegeAr}: المعدل المكافئ (جامعة الكويت)`,
       `${weightText(f.weights, "en")}. ${f.conditionEn || ""}`, `${weightText(f.weights, "ar")}. ${f.conditionAr || ""}`,
       "equivalent average weights المعدل المكافئ"));
+    // How the Ministry counts the score for scholarships abroad (same calculator). Weights that only
+    // come from the news keep their "Not confirmed" label in the answer.
+    const q0 = window.KUWAIT_QUDRAT;
+    const testName = (code, lang) => code === "hs" ? (lang === "ar" ? "الثانوية" : "high school")
+      : [...(q0.subjects || []), ...(q0.scholarshipTests || [])].find(x => x.code === code)?.[lang === "ar" ? "nameAr" : "nameEn"] || code;
+    const mix = (f, lang) => Object.entries(f.weights).map(([k, v]) => `${testName(k, lang)} ${Math.round(v * 100)}%`).join(" + ")
+      + (/\{\{unconfirmed\}\}/.test(f.noteEn || "") ? " {{unconfirmed}}" : "");
+    (q0.scholarshipFormulas || []).forEach(f => add("topics", "qudrat.html#equivalent",
+      `${f.collegeEn}: equivalent average (Ministry scholarship)`, `${f.collegeAr}: المعدل المكافئ (بعثات الوزارة)`,
+      `${mix(f, "en")}. ${f.conditionEn || ""}.`, `${mix(f, "ar")}. ${f.conditionAr || ""}.`,
+      "scholarship abroad equivalent average weighted percentage weights calculator بعثه بعثات خارجيه المعدل المكافئ النسبه الموزونه"));
   }
 
   // Official links (Resources page)
@@ -3124,6 +3340,16 @@ function buildSearchIndex() {
     add("topics", "qudrat.html#equivalent", tr("equiv_title", "en"), tr("equiv_title", "ar"),
       (q.formulas || []).map(f => f.collegeEn).join(", "), (q.formulas || []).map(f => f.collegeAr).join("، "), "equivalent score calculator weights المعدل المكافئ");
   }
+  // Applying in June: each step, and the IELTS to Qudrat English table
+  const june = window.JUNE_GUIDE;
+  if (june) {
+    june.groups.forEach(g => g.steps.forEach(s => add("topics", `apply-june.html#${g.id}`, s.titleEn, s.titleAr,
+      sentences([s.summaryEn, ...s.points.map(p => p.en)]), sentences([s.summaryAr, ...s.points.map(p => p.ar)]), "june registration apply يونيو تسجيل")));
+    const table = sep => june.ieltsTable.filter(([b]) => b >= 4).map(([b, v]) => `IELTS ${b.toFixed(1)} = ${v}%`).join(sep);
+    add("topics", "apply-june.html#ielts", june.ieltsTitleEn, june.ieltsTitleAr,
+      `${table(", ")}. ${june.ieltsNoteEn}`, `${table("، ")}. ${june.ieltsNoteAr}`,
+      "ielts convert conversion qudrat english equivalent aptitude ايلتس تحويل معادله قدرات انجليزي");
+  }
 
   // Contacts -> that group on the Contact page
   (window.MOHE_CONTACTS?.groups || []).forEach(g => (g.entries || []).forEach(e => {
@@ -3134,7 +3360,7 @@ function buildSearchIndex() {
   }));
 
   // Pages, using the header names and the home-page descriptions (SITE_NAV / FOOTER_EXTRA are in layout.js)
-  const pageDesc = { "score.html": "score_desc", "resources.html": "resources_desc", "results.html": "results_desc", "qudrat.html": "ql_qudrat_desc", "local-universities.html": "ql_local_desc", "suggestions.html": "ql_guide_desc", "clarifications.html": "ql_questions_desc", "more-info.html": "ql_more_desc", "contact.html": "ql_contact_desc", "navigate.html": "navigate_desc" };
+  const pageDesc = { "score.html": "score_desc", "resources.html": "resources_desc", "results.html": "results_desc", "qudrat.html": "ql_qudrat_desc", "local-universities.html": "ql_local_desc", "suggestions.html": "ql_guide_desc", "apply-june.html": "june_desc", "clarifications.html": "ql_questions_desc", "more-info.html": "ql_more_desc", "contact.html": "ql_contact_desc", "navigate.html": "navigate_desc" };
   const pages = (typeof SITE_NAV !== "undefined" ? SITE_NAV : []).concat(typeof FOOTER_EXTRA !== "undefined" ? FOOTER_EXTRA : []);
   pages.forEach(p => {
     const d = pageDesc[p.href];
@@ -3167,6 +3393,7 @@ const SEARCH_STOPWORDS = new Set([
 
 // Words with the same meaning on this site, used on top of SEARCH_SYNONYMS
 const SEARCH_MEANINGS = {
+  __proto__: null, // same reason as SEARCH_SYNONYMS
   cost: ["fee", "kwd", "cost"], price: ["fee", "kwd"], fee: ["fee", "kwd"], fees: ["fee", "kwd"], pay: ["fee", "allowance", "paid"],
   deadline: ["last day", "deadline", "register by", "closes"], last: ["last day", "deadline"], late: ["late", "deadline"],
   requirement: ["need", "requirement", "minimum"], requirements: ["need", "requirement", "minimum"],
@@ -3405,7 +3632,8 @@ const PAGE_SIDEBAR = {
   "navigate.html": ["#howto", "#data", "#degrees", "#tools", "#privacy", "#contact"],
   "local-universities.html": ["#local-orientation"],
   "contact.html": ["#related", "#contact-sources"],
-  "suggestions.html": ["#apply-websites", "#apply-tests", "#apply-gov"]
+  "suggestions.html": ["#apply-websites", "#apply-tests", "#apply-gov"],
+  "apply-june.html": ["#june-sources"]
 };
 
 const sidebarState = { open: false, item: -1 };
@@ -4153,6 +4381,7 @@ const FAQ_INTENTS = [
   { id: "apply-choices", any: ["how many universities", "how many choices", "choose my university", "which universities can i", "كم رغبه", "اختار جامعتي"] },
   { id: "apply-when", any: ["deadline", "last day", "اخر موعد", "اخر يوم"], also: SCHOLARSHIP_WORDS, not: ["qudrat", "قدرات", "merit", "تميز", "paperwork", "documents", "اوراق", "مستندات"] },
   { id: "apply-results", any: ["got accepted", "if i am accepted", "was i accepted", "am i accepted", "know if i", "هل انقبلت", "انقبلت", "قبلت"], not: ["qudrat", "قدرات", "ielts", "ايلتس"] },
+  { id: "ielts-qudrat-conversion", any: ["convert", "converted", "conversion", "equal to", "equals", "worth", "تحويل", "تحول", "تحويلها", "يعادل", "تعادل", "معادله", "يساوي"], also: IELTS_WORDS },
   { id: "ielts-taken-abroad", noMajor: true, any: ["outside kuwait", "outside", "abroad", "another country", "خارج الكويت", "خارج"], also: IELTS_WORDS },
   { id: "ukvi-for-uk", noMajor: true, any: ["ukvi"] },
   { id: "ukvi-for-uk", noMajor: true, any: IELTS_WORDS, also: ["uk", "united kingdom", "britain", "england", "بريطانيا", "المملكه المتحده"] },
@@ -4240,6 +4469,15 @@ function searchAnswer(query, results) {
     t('ans_allowance').replace("{amount}", both(a.standard, a.currency)),
     typeof a.merit === "number" ? t('ans_merit').replace("{amount}", both(a.merit, a.currency)) : ""
   ].filter(Boolean);
+
+  // First: a page's exact name ("Ask Us", "اسألنا", "Contact") answers with that page, so "Us" is not read as a country
+  const pageNamed = (searchIndexCache || []).find(e => e.group === "pages" && e._titles.includes(normalizeSearch(query)));
+  if (pageNamed) {
+    const pageAr = /\p{Script=Arabic}/u.test(query) || (!/[a-z]/i.test(query) && ar);
+    const desc = pageAr ? pageNamed.textAr : pageNamed.textEn;
+    return { entry: pageNamed, title: pageAr ? pageNamed.titleAr : pageNamed.titleEn, lines: desc ? [escapeHtml(desc)] : [],
+      url: pageNamed.url, label: t('ans_open_result') };
+  }
 
   // 0. A question with one official answer (FAQ_INTENTS), e.g. "when are qudrat results out"
   const qd = window.KUWAIT_QUDRAT;
@@ -4597,10 +4835,10 @@ function bestAnswer(results, query, ar, country = null) {
 // The one or two sentences of a result that match the search best (most of its key words, rare
 // words counting more). Short answers ("10 KWD per test.") take the next sentence too.
 function bestSentences(entry, query, ar, withScore = false) {
-  const text = String((ar ? entry.textAr : entry.textEn) || entry.textEn || "").replace(/\s+/g, " ").trim();
-  if (!text) return ar ? entry.titleAr : entry.titleEn;
+  // A page with no description (like About) is scored on its title
+  const text = String((ar ? entry.textAr : entry.textEn) || entry.textEn || (ar ? entry.titleAr : entry.titleEn)).replace(/\s+/g, " ").trim();
   const sentences = text.split(/(?<=[.!?؟])\s+/).map(s => s.trim()).filter(s => s.length > 1 && !/^[.،,]+$/.test(s));
-  if (!sentences.length) return text.slice(0, 260);
+  if (!sentences.length) sentences.push(text);
   const terms = searchTerms(query, searchIndexCache || []);
   const title = normalizeSearch(`${entry.titleEn} ${entry.titleAr}`);
   let best = 0, bestScore = -1;

@@ -298,6 +298,17 @@ const CLARIFICATIONS = {
       status: "confirmed", sourceLabel: PLAN_PAGE.label, sourceUrl: PLAN_PAGE.url
     },
     {
+      // Added 2026-11-29 from Kuwait University's official table (english-ielts.pdf); full table on apply-june.html
+      id: "ielts-qudrat-conversion", topic: "english",
+      questionEn: "How is my IELTS converted into the Qudrat English score?",
+      questionAr: "كيف تُحوَّل درجة الآيلتس إلى درجة القدرات في الإنجليزي؟",
+      answerEn: "Kuwait University uses an official table: IELTS 5.5 = 66%, 6.0 = 73%, 6.5 = 81%, 7.0 = 89%, 7.5 = 96%, and 8.0 or more = 100%. For medicine, pharmacy and engineering scholarships, the Ministry also turns IELTS or TOEFL into the English part of the equivalent average, but it has not published its own table.",
+      answerAr: "تعتمد جامعة الكويت جدولاً رسمياً: الآيلتس 5.5 = 66%، و6.0 = 73%، و6.5 = 81%، و7.0 = 89%، و7.5 = 96%، و8.0 فأكثر = 100%. وفي بعثات الطب والصيدلة والهندسة تعادل الوزارة أيضاً درجة الآيلتس أو التوفل كجزء الإنجليزي في المعدل المكافئ، لكنها لم تنشر جدولها الخاص.",
+      detailsEn: "The full table and a calculator for your equivalent average are on the Applying in June page (apply-june.html#ielts).",
+      detailsAr: "الجدول كاملاً وحاسبة معدلك المكافئ في صفحة \"التقديم في يونيو\" (apply-june.html#ielts).",
+      status: "confirmed", sourceLabel: "Kuwait University: IELTS to English aptitude test table (PDF)", sourceUrl: "https://www.ku.edu.kw/sites/default/files/2025-06/english-ielts.pdf"
+    },
+    {
       id: "ukvi-for-uk", topic: "english",
       questionEn: "Is the normal IELTS enough to study in the UK?",
       questionAr: "هل يكفي اختبار IELTS العادي للدراسة في بريطانيا؟",
