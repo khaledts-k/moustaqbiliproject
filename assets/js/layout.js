@@ -27,6 +27,7 @@ const SITE_PAGES = [
   { href: "qudrat.html", key: "nav_qudrat", label: "Qudrat Tests" },
   { href: "local-universities.html", key: "nav_local", label: "Study in Kuwait" },
   { href: "suggestions.html", key: "nav_guide", label: "How to Apply" },
+  { href: "apply-june.html", key: "nav_june", label: "Applying in June" },
   { href: "clarifications.html", key: "nav_questions", label: "Questions" },
   { href: "more-info.html", key: "nav_more", label: "Rules, money & visas" },
   { href: "resources.html", key: "nav_resources", label: "Resources" },

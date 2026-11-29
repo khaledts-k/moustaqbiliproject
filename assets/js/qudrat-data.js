@@ -156,6 +156,41 @@ const KUWAIT_QUDRAT = {
     { collegeEn: "Social Sciences", collegeAr: "العلوم الاجتماعية", weights: { hs: 0.90, arb: 0.10 }, conditionEn: "Interview for the Social Service major", conditionAr: "مقابلة لتخصص الخدمة الاجتماعية" }
   ],
 
+  // Ministry of Higher Education scholarships abroad, in the same calculator (checked 2026-11-29).
+  // Saudi Arabia: Plan 2026/2027 registration guide, page 37 ("شروط حملة الثانوية السعودية", item 2).
+  // Saudi Qudrat and Tahsili are Saudi Arabia's own tests, not Kuwait University's Qudrat.
+  // Medicine, dentistry, veterinary medicine, pharmacy and engineering: the Ministry ranks by an equivalent
+  // average (guide page 35, item 9; plan conditions page, item 11). Its own documents give no weights; the
+  // weights below are the Ministry's announcement as reported by Al-Seyassah on 4 December 2025, so they
+  // carry a "Not confirmed" label until an official Ministry page or post confirms them.
+  // Each scholarship has its own note (shown under the result), with any status label.
+  scholarshipTests: [
+    { code: "sgat", nameEn: "Saudi Qudrat (GAT)", nameAr: "القدرات (السعودية)" },
+    { code: "stah", nameEn: "Saudi Tahsili", nameAr: "التحصيلي (السعودية)" }
+  ],
+  scholarshipFormulas: [
+    { collegeEn: "Medicine, dentistry & veterinary medicine (scholarship)", collegeAr: "الطب البشري وطب الأسنان والطب البيطري (بعثة)", weights: { hs: 0.90, eng: 0.05, math: 0.05 },
+      conditionEn: "Kuwait University's Qudrat English and Math tests (the Ministry also converts IELTS or TOEFL into an English test score)", conditionAr: "اختبارا القدرات في الإنجليزي والرياضيات بجامعة الكويت (وتعادل الوزارة أيضاً درجة الآيلتس أو التوفل باختبار الإنجليزي)",
+      noteEn: "Weights from the Ministry's announcement for Plan 2026/2027, as reported by Al-Seyassah (4 December 2025). The Ministry's own documents do not show them yet, so check before you rely on them: reg_support@mohe.edu.kw. {{unconfirmed}}",
+      noteAr: "الأوزان من إعلان الوزارة لخطة 2026/2027 كما نشرته جريدة السياسة (4 ديسمبر 2025). لا تظهر بعد في وثائق الوزارة نفسها، فتحقق منها قبل الاعتماد عليها: reg_support@mohe.edu.kw. {{unconfirmed}}" },
+    { collegeEn: "Pharmacy (scholarship)", collegeAr: "الصيدلة (بعثة)", weights: { hs: 0.70, eng: 0.15, math: 0.15 },
+      conditionEn: "Kuwait University's Qudrat English and Math tests (the Ministry also converts IELTS or TOEFL into an English test score)", conditionAr: "اختبارا القدرات في الإنجليزي والرياضيات بجامعة الكويت (وتعادل الوزارة أيضاً درجة الآيلتس أو التوفل باختبار الإنجليزي)",
+      noteEn: "Weights from the Ministry's announcement for Plan 2026/2027, as reported by Al-Seyassah (4 December 2025). The Ministry's own documents do not show them yet, so check before you rely on them: reg_support@mohe.edu.kw. {{unconfirmed}}",
+      noteAr: "الأوزان من إعلان الوزارة لخطة 2026/2027 كما نشرته جريدة السياسة (4 ديسمبر 2025). لا تظهر بعد في وثائق الوزارة نفسها، فتحقق منها قبل الاعتماد عليها: reg_support@mohe.edu.kw. {{unconfirmed}}" },
+    { collegeEn: "Engineering, all branches (scholarship)", collegeAr: "الهندسة بجميع تخصصاتها (بعثة)", weights: { hs: 0.65, eng: 0.15, math: 0.20 },
+      conditionEn: "Kuwait University's Qudrat English and Math tests (the Ministry also converts IELTS or TOEFL into an English test score)", conditionAr: "اختبارا القدرات في الإنجليزي والرياضيات بجامعة الكويت (وتعادل الوزارة أيضاً درجة الآيلتس أو التوفل باختبار الإنجليزي)",
+      noteEn: "Weights from the Ministry's announcement for Plan 2026/2027, as reported by Al-Seyassah (4 December 2025). The Ministry's own documents do not show them yet, so check before you rely on them: reg_support@mohe.edu.kw. {{unconfirmed}}",
+      noteAr: "الأوزان من إعلان الوزارة لخطة 2026/2027 كما نشرته جريدة السياسة (4 ديسمبر 2025). لا تظهر بعد في وثائق الوزارة نفسها، فتحقق منها قبل الاعتماد عليها: reg_support@mohe.edu.kw. {{unconfirmed}}" },
+    { collegeEn: "Saudi Arabia: science stream", collegeAr: "السعودية: القسم العلمي", weights: { hs: 0.30, sgat: 0.30, stah: 0.40 },
+      conditionEn: "A Saudi high school certificate, and the Qudrat and Tahsili tests of Saudi Arabia's National Center for Assessment", conditionAr: "شهادة الثانوية السعودية، واختبارا القدرات والتحصيلي من المركز الوطني للقياس في السعودية",
+      noteEn: "Weights from the Ministry's Plan 2026/2027 registration guide (page 37), for students with a Saudi high school certificate who want to study in Saudi Arabia.",
+      noteAr: "الأوزان من إرشادات التسجيل في خطة البعثات 2026/2027 لدى الوزارة (صفحة 37)، لحملة الثانوية السعودية الراغبين بالدراسة في السعودية." },
+    { collegeEn: "Saudi Arabia: arts stream", collegeAr: "السعودية: القسم الأدبي", weights: { hs: 0.60, sgat: 0.40 },
+      conditionEn: "A Saudi high school certificate, and the Qudrat test of Saudi Arabia's National Center for Assessment", conditionAr: "شهادة الثانوية السعودية، واختبار القدرات من المركز الوطني للقياس في السعودية",
+      noteEn: "Weights from the Ministry's Plan 2026/2027 registration guide (page 37), for students with a Saudi high school certificate who want to study in Saudi Arabia.",
+      noteAr: "الأوزان من إرشادات التسجيل في خطة البعثات 2026/2027 لدى الوزارة (صفحة 37)، لحملة الثانوية السعودية الراغبين بالدراسة في السعودية." }
+  ],
+
   // "Good to know" cards: a short answer on the front, details behind it
   goodToKnow: [
     { id: "prep", questionEn: "Are there prep courses?", questionAr: "هل توجد دورات تقوية؟",
@@ -227,7 +262,9 @@ const KUWAIT_QUDRAT = {
     { label: "Kuwait University: third Qudrat session held on 23 May 2026", url: "https://www.ku.edu.kw/media-center/news/jamt-alkwyt-tqd-akhtbar-alqdrat-alakadymyt-llfrst-althaltht-bmsharkt-8898-talbana", date: "2026-05-23" },
     { label: "Kuwait University: Qudrat prep courses (Arabic)", url: "https://www.ku.edu.kw/ar/media-center/announcements/jamt-alkwyt-tln-n-qd-dwrat-altqwyt-lakhtbarat-alqdrat-alfrst-alawly", date: "2026-10-01" },
     { label: "CEM frequently asked questions", url: "https://cem.ku.edu.kw/faqs", date: "2026-04-05" },
-    { label: "IELTS to KU English test conversion (PDF)", url: "https://www.ku.edu.kw/sites/default/files/2025-06/english-ielts.pdf", date: "2025-06-01" }
+    { label: "IELTS to KU English test conversion (PDF)", url: "https://www.ku.edu.kw/sites/default/files/2025-06/english-ielts.pdf", date: "2025-06-01" },
+    { label: "Ministry of Higher Education: Plan 2026/2027 registration guide, pages 35-39 (PDF, Arabic), for the Saudi Arabia scholarship weights", url: "https://www.mohe.edu.kw/site/assets/images/Uploads/202661485248.pdf" },
+    { label: "Al-Seyassah: the Ministry's equivalent-average weights for medicine, pharmacy and engineering scholarships, Plan 2026/2027 (Arabic, news report)", url: "https://alseyassah.com/article/454152/", date: "2025-12-04" }
   ]
 };
 

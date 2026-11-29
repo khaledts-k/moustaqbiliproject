@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://open.er-api.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Search test | moustaqbili</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 24px 16px; color: #1e293b; background: #f8fafc; }
+    main { max-width: 1100px; margin: auto; }
+    .table { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; background: #fff; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: start; vertical-align: top; }
+    td:last-child { font-size: 14px; overflow-wrap: anywhere; }
+    .pass td:first-child { color: #166534; font-weight: 700; }
+    .fail td:first-child { color: #991b1b; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Search test</h1>
+    <p>A team tool, not a page for students. It scores the first answer the search shows. To change the list, edit <code>questions.js</code>, then refresh.</p>
+    <h2 id="test-score" role="status">Running...</h2>
+    <div class="table">
+      <table>
+        <thead><tr><th>Result</th><th>Student types</th><th>Search answers</th><th>Right answers</th></tr></thead>
+        <tbody id="test-rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- The same scripts as index.html, so the test uses the real search -->
+  <script src="../../assets/js/layout.js"></script>
+  <script src="../../assets/js/data.js"></script>
+  <script src="../../assets/js/plan-majors-data.js"></script>
+  <script src="../../assets/js/qudrat-data.js"></script>
+  <script src="../../assets/js/data-ar.js"></script>
+  <script src="../../assets/js/clarifications-data.js"></script>
+  <script src="../../assets/js/more-info-data.js"></script>
+  <script src="../../assets/js/contact-data.js"></script>
+  <script src="../../assets/js/navigate-data.js"></script>
+  <script src="../../assets/js/apply-steps-data.js"></script>
+  <script src="../../assets/js/june-data.js"></script>
+  <script src="../../assets/js/resources-data.js"></script>
+  <script src="../../assets/js/i18n.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script src="questions.js"></script>
+  <script src="search-test.js"></script>
+</body>
+</html>
