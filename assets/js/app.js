@@ -362,6 +362,10 @@ function initGpaCalculator() {
 
   let lastPercentage = null;
 
+  // On the home page the converter is folded; a link to index.html#home-gpa opens it
+  const fold = document.getElementById("home-gpa");
+  if (fold?.tagName === "DETAILS" && location.hash === "#home-gpa") fold.open = true;
+
   function calculate() {
     const gpa = parseFloat(gpaInput.value);
     if (isNaN(gpa) || gpa < 1.0 || gpa > 4.0) {
@@ -381,6 +385,8 @@ function initGpaCalculator() {
   applyBtn?.addEventListener("click", () => {
     const select = document.getElementById("select-percentage");
     if (!select || lastPercentage === null) return;
+    const fold = document.getElementById("home-filters");
+    if (fold) fold.open = true;
     const ranges = getFilterConfig().percentageRanges;
     const match = ranges.find(r => lastPercentage >= r.minPct) || ranges[ranges.length - 1];
     select.value = match.value;
@@ -1766,6 +1772,28 @@ function renderQudratPage() {
   });
 
   root.innerHTML = `
+    <!-- Equivalent score -->
+    <section id="equivalent" class="bg-white rounded-xl border border-slate-300 shadow-sm p-6 scroll-mt-24">
+      <h2 class="text-lg font-extrabold text-slate-900 mb-1">${t('equiv_title')}</h2>
+      <p class="text-xs text-slate-500 mb-4">${t('equiv_desc')}</p>
+      <label for="equiv-college" class="block text-xs font-bold text-slate-700 mb-1">${t('equiv_college')}</label>
+      <select id="equiv-college" class="w-full sm:w-auto bg-white border border-slate-300 rounded px-3 py-2 text-sm font-semibold mb-4 focus:ring-2 focus:ring-olive-800 focus:outline-none">
+        <optgroup label="${t('equiv_group_ku')}">
+          ${data.formulas.map((f, i) => `<option value="ku-${i}">${L(f, 'college')}${L(f, 'tag') ? ` (${L(f, 'tag')})` : ""}</option>`).join("")}
+        </optgroup>
+        ${(data.scholarshipFormulas || []).length ? `<optgroup label="${t('equiv_group_abroad')}">
+          ${data.scholarshipFormulas.map((f, i) => `<option value="abroad-${i}">${L(f, 'college')}</option>`).join("")}
+        </optgroup>` : ""}
+      </select>
+      <div id="equiv-inputs" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <div class="mt-4 p-4 rounded-lg bg-slate-100 border border-slate-300 flex flex-wrap items-baseline justify-between gap-2">
+        <span id="equiv-formula" class="text-xs text-slate-600"></span>
+        <output id="equiv-result" class="text-2xl font-black text-slate-900" aria-live="polite">—</output>
+      </div>
+      <p id="equiv-condition" class="text-xs font-semibold text-amber-800 mt-2"></p>
+      <p id="equiv-note" class="text-xs text-slate-600 leading-relaxed mt-2">${L(data, 'formulaNote')}</p>
+    </section>
+
     <!-- Current cycle -->
     <section id="current-cycle" class="bg-white rounded-xl border border-slate-300 shadow-sm overflow-hidden scroll-mt-24">
       <div class="p-6 bg-olive-950 text-white">
@@ -1826,28 +1854,6 @@ function renderQudratPage() {
         ${c.registerUrl ? `<a href="${c.registerUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 bg-olive-900 hover:bg-olive-800 text-white rounded-lg text-sm font-bold">${t('qudrat_register_btn')} ${ICON_EXTERNAL}</a>` : ''}
         <button type="button" id="qreg-reset" class="text-sm font-semibold text-slate-500 hover:text-slate-800 underline">${t('steps_reset')}</button>
       </div>
-    </section>
-
-    <!-- Equivalent score -->
-    <section id="equivalent" class="bg-white rounded-xl border border-slate-300 shadow-sm p-6 scroll-mt-24">
-      <h2 class="text-lg font-extrabold text-slate-900 mb-1">${t('equiv_title')}</h2>
-      <p class="text-xs text-slate-500 mb-4">${t('equiv_desc')}</p>
-      <label for="equiv-college" class="block text-xs font-bold text-slate-700 mb-1">${t('equiv_college')}</label>
-      <select id="equiv-college" class="w-full sm:w-auto bg-white border border-slate-300 rounded px-3 py-2 text-sm font-semibold mb-4 focus:ring-2 focus:ring-olive-800 focus:outline-none">
-        <optgroup label="${t('equiv_group_ku')}">
-          ${data.formulas.map((f, i) => `<option value="ku-${i}">${L(f, 'college')}</option>`).join("")}
-        </optgroup>
-        ${(data.scholarshipFormulas || []).length ? `<optgroup label="${t('equiv_group_abroad')}">
-          ${data.scholarshipFormulas.map((f, i) => `<option value="abroad-${i}">${L(f, 'college')}</option>`).join("")}
-        </optgroup>` : ""}
-      </select>
-      <div id="equiv-inputs" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-      <div class="mt-4 p-4 rounded-lg bg-slate-100 border border-slate-300 flex flex-wrap items-baseline justify-between gap-2">
-        <span id="equiv-formula" class="text-xs text-slate-600"></span>
-        <output id="equiv-result" class="text-2xl font-black text-slate-900" aria-live="polite">—</output>
-      </div>
-      <p id="equiv-condition" class="text-xs font-semibold text-amber-800 mt-2"></p>
-      <p id="equiv-note" class="text-xs text-slate-600 leading-relaxed mt-2">${L(data, 'formulaNote')}</p>
     </section>
 
     <!-- Good to know: short answers, details behind -->
@@ -2851,18 +2857,6 @@ function renderJunePage() {
   };
 
   root.innerHTML = `
-    <p class="p-4 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-950 leading-relaxed">${withFlags(L(data, 'status'))}</p>
-
-    ${data.groups.map(g => `
-      <section id="${g.id}" class="scroll-mt-24">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-1">
-          <h2 class="text-xl font-extrabold text-slate-900">${L(g, 'title')}</h2>
-          <p class="june-progress text-sm font-semibold text-slate-600" data-group="${g.id}" aria-live="polite"></p>
-        </div>
-        <p class="helper-text mb-4">${L(g, 'intro')}</p>
-        <ol class="space-y-3">${g.steps.map(stepHtml).join("")}</ol>
-      </section>`).join("")}
-
     <section id="ielts" class="bg-white rounded-xl border border-slate-300 shadow-sm p-6 scroll-mt-24">
       <h2 class="text-lg font-extrabold text-slate-900 mb-1">${L(data, 'ieltsTitle')}</h2>
       <p class="text-sm text-slate-600 mb-4 leading-relaxed">${L(data, 'ieltsIntro')}</p>
@@ -2915,6 +2909,18 @@ function renderJunePage() {
       </details>
       <p class="text-xs text-slate-600 leading-relaxed mt-4">${withFlags(L(data, 'ieltsNote'))}</p>
     </section>
+
+    <p class="p-4 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-950 leading-relaxed">${withFlags(L(data, 'status'))}</p>
+
+    ${data.groups.map(g => `
+      <section id="${g.id}" class="scroll-mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-1">
+          <h2 class="text-xl font-extrabold text-slate-900">${L(g, 'title')}</h2>
+          <p class="june-progress text-sm font-semibold text-slate-600" data-group="${g.id}" aria-live="polite"></p>
+        </div>
+        <p class="helper-text mb-4">${L(g, 'intro')}</p>
+        <ol class="space-y-3">${g.steps.map(stepHtml).join("")}</ol>
+      </section>`).join("")}
 
     <section id="after" class="scroll-mt-24">
       <h2 class="text-xl font-extrabold text-slate-900 mb-4">${L(data, 'afterTitle')}</h2>
@@ -5107,7 +5113,7 @@ function answerTrustHtml(a) {
       ${trust}
       <details class="answer-why mt-2">
         <summary class="text-sm font-bold text-olive-900 cursor-pointer">${t('why_btn_short')}</summary>
-        <ul class="mt-2 space-y-1.5 text-sm text-slate-700 leading-relaxed list-disc ps-5">${answerWhyLines(a, src, checked).map(l => `<li>${l}</li>`).join("")}</ul>
+        <ul class="mt-2 space-y-1.5 text-sm font-bold text-slate-700 leading-relaxed list-disc ps-5">${answerWhyLines(a, src, checked).map(l => `<li>${l}</li>`).join("")}</ul>
       </details>
     </div>`;
 }
