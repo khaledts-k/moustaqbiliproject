@@ -2,3 +2,8 @@
 tailwindcss.exe
 tailwindcss
 tailwindcss-*
+
+# Backend: Python sandbox and test data stay on your computer
+backend/.venv/
+backend/local-data.json*
+__pycache__/

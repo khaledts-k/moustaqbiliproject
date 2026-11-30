@@ -8,6 +8,8 @@ It is an independent student guide, not an official Ministry site. Students shou
 
 It is a static site. Open `index.html` in a browser, or serve the folder with any static server (for example the VS Code Live Server extension). Hosting needs no build: upload the folder as it is.
 
+Visit counts and the "Was this helpful?" answers need the backend in `backend/`, which also serves the site and runs on Google Cloud. Without it the site still works; it just counts nothing. See [backend/README.md](backend/README.md).
+
 ## Styling (Tailwind CSS)
 
 Pages are styled with Tailwind classes plus `assets/css/styles.css` (site colours and special styles). Tailwind is built ahead of time into `assets/css/tailwind.css`, which every page loads after `styles.css`.
@@ -62,6 +64,7 @@ If something stops working after an edit, the browser console (F12) names what t
 | `contact.html` | Ministry e-service emails, appointments, related bodies, cultural offices abroad |
 | `suggestions.html` | Application platforms and Kuwaiti e-services |
 | `navigate.html` | How the site works: what results mean, why a major may be missing, where the data comes from, degree names, contact emails (opened by the potato button) |
+| `stats.html` | Site statistics for the team (not in the menus): visitors per day and per page, Arabic share, "Was this helpful?" answers. Needs the backend and its stats password (see `backend/README.md`) |
 
 ## Data files (`assets/js/`)
 

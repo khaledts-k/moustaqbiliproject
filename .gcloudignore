@@ -1,0 +1,11 @@
+# Files NOT uploaded to Google Cloud when deploying
+.git
+.gitignore
+.gcloudignore
+tailwindcss.exe
+tailwindcss
+tailwindcss-*
+scripts/
+backend/.venv/
+backend/local-data.json*
+**/__pycache__/

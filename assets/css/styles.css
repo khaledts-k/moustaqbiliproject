@@ -1048,6 +1048,24 @@ html.dark .page-sidebar-close:focus-visible, html.dark .page-sidebar-head:focus-
 [dir="rtl"] .tools-tab-text { transform: none; }
 .tools-open .tools-tab, .sidebar-open .tools-tab, .tools-open .page-sidebar-tab { opacity: 0; pointer-events: none; }
 
+/* "Your Tailor" (initTailorTab in app.js): a top hat tab just above "More info", same look.
+   Its height on the page is set by the script, which measures the tabs below it. */
+.tailor-tab {
+  position: fixed; z-index: 45; top: 35%; inset-inline-end: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  padding: 0.85rem 0.45rem; border-start-start-radius: 0.6rem; border-end-start-radius: 0.6rem;
+  background: #222d1d; color: #fff; box-shadow: -2px 4px 14px rgba(0, 0, 0, 0.2);
+  font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; transition: background 0.2s, padding 0.2s;
+}
+.tailor-tab:hover { background: #384f33; padding-inline-end: 0.6rem; }
+.tailor-tab:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+.tailor-tab svg { width: 1.15rem; height: 1.15rem; color: #fbbf24; }
+.tailor-tab-text { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+[dir="rtl"] .tailor-tab-text { transform: none; }
+.tools-open .tailor-tab, .sidebar-open .tailor-tab { opacity: 0; pointer-events: none; }
+html.dark .tailor-tab { background: #4b6b3d; }
+html.dark .tailor-tab:hover { background: #5b7f4b; }
+
 .tools-backdrop {
   position: fixed; inset: 0; z-index: 46; background: rgba(15, 23, 42, 0.35);
   opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
@@ -1765,3 +1783,96 @@ html.dark .resource-link:hover { background: #182016; border-color: #7e9e76; }
 .hero-orbit-saturn .hero-planet::after { content: ""; position: absolute; left: -5px; top: 2px; width: 18px; height: 4px;
   border: 1px solid rgba(227, 207, 154, 0.8); border-radius: 50%; transform: rotate(-20deg); }
 @media (prefers-reduced-motion: reduce) { .hero-orbit, .hero-sun { animation: none; } }
+
+/* =========================================================================
+   Tailor the site: the first-visit questions on the home page (openOnboarding in app.js)
+   One question per screen; .is-out fades a screen away before the next one is drawn.
+   ========================================================================= */
+body.onb-open { overflow: hidden; }
+.onb { position: fixed; inset: 0; z-index: 200; color: #fff; display: flex; flex-direction: column; overflow-y: auto;
+  opacity: 0; transition: opacity 0.35s ease; }
+.onb.is-in { opacity: 1; }
+.onb-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; max-width: 56rem; margin: 0 auto; padding: 1rem 1.25rem; }
+.onb-brand { font-weight: 800; font-size: 0.95rem; color: #fff; }
+.onb-lang { padding: 0.35rem 0.75rem; border-radius: 0.4rem; background: #fbbf24; color: #141c12; font-weight: 700; font-size: 0.75rem; }
+.onb-bar { width: calc(100% - 2.5rem); max-width: 53.5rem; height: 4px; margin: 0 auto; border-radius: 999px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.onb-bar > i { display: block; height: 100%; background: #fbbf24; transition: width 0.35s ease; }
+.onb-screen { flex: 1; width: 100%; max-width: 56rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem;
+  transition: opacity 0.26s ease, transform 0.26s ease; }
+.onb-screen.is-out { opacity: 0; transform: translateY(10px); }
+/* Welcome screen: bigger and centred; a click anywhere moves on */
+.onb-welcome { display: flex; flex-direction: column; justify-content: center; text-align: center; align-items: center; cursor: pointer; padding-bottom: 6rem; }
+.onb-welcome .onb-title { font-size: 2.25rem; }
+@media (min-width: 640px) { .onb-welcome .onb-title { font-size: 3.25rem; } }
+.onb-welcome .onb-desc { font-size: 1.1rem; margin-left: auto; margin-right: auto; }
+.onb-welcome .onb-small { margin-left: auto; margin-right: auto; }
+.onb-btn-big { padding: 0.9rem 2rem; font-size: 1.1rem; border-radius: 0.75rem; }
+.onb-badge { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #fbbf24; margin-bottom: 0.5rem; }
+.onb-title { font-size: 1.75rem; font-weight: 800; line-height: 1.2; outline: none; }
+@media (min-width: 640px) { .onb-title { font-size: 2.25rem; } }
+.onb-desc { margin-top: 0.5rem; font-size: 1rem; line-height: 1.55; color: #cbd5e1; max-width: 40rem; }
+.onb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0.75rem; margin-top: 1.75rem; }
+.onb-grid-tight { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: 0.6rem; }
+.onb-opt { text-align: start; padding: 0.9rem 1rem; border-radius: 0.75rem; background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.22); color: #fff; font-weight: 700; font-size: 0.95rem; line-height: 1.3; cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+.onb-opt:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.5); }
+.onb-opt:focus-visible, .onb-btn:focus-visible, .onb-link:focus-visible, .onb-lang:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+.onb-opt.is-on { background: #fbbf24; border-color: #fbbf24; color: #141c12; }
+.onb-opt-muted { background: transparent; border-style: dashed; }
+.onb-opt-sub { display: block; margin-top: 0.2rem; font-weight: 500; font-size: 0.8rem; color: #cbd5e1; }
+.onb-opt.is-on .onb-opt-sub { color: #3f3000; }
+.onb-btn { padding: 0.65rem 1.4rem; border-radius: 0.6rem; background: #fbbf24; color: #141c12; font-weight: 800; font-size: 0.95rem; }
+.onb-btn:hover { background: #fcd34d; }
+.onb-link { background: none; border: 0; color: #cbd5e1; font-weight: 600; font-size: 0.875rem; text-decoration: underline; cursor: pointer; }
+.onb-link:hover { color: #fff; }
+.onb-gpa { margin-top: 1.75rem; }
+.onb-gpa label, .onb-field label, .onb-field legend { display: block; font-size: 0.8rem; font-weight: 700; color: #e2e8f0; margin-bottom: 0.25rem; }
+.onb-input { width: 100%; padding: 0.6rem 0.75rem; border-radius: 0.5rem; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-weight: 700; }
+.onb-choice { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.9rem; border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.3); font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+.onb-choice:has(input:checked) { background: #fbbf24; border-color: #fbbf24; color: #141c12; }
+.onb-scores { margin-top: 1.75rem; }
+.onb-sub-title { margin: 1.5rem 0 0.6rem; font-size: 0.95rem; font-weight: 800; }
+.onb-small { margin-top: 0.75rem; font-size: 0.8rem; line-height: 1.5; color: #cbd5e1; max-width: 40rem; }
+.onb-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin-top: 2rem; }
+.onb-nav-back { margin-top: 2.5rem; }
+.onb-chips, .fy-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+.onb-chips li { padding: 0.35rem 0.8rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25); font-weight: 700; font-size: 0.875rem; }
+@media (prefers-reduced-motion: reduce) { .onb, .onb-screen, .onb-bar > i { transition: none !important; } .onb-screen.is-out { transform: none; } }
+
+/* The "For you" box on the home page (renderForYou in app.js) */
+.fy { margin-bottom: 1.5rem; padding: 1.25rem; border-radius: 0.75rem; background: #fff; border: 1px solid #cbd5e1; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
+.fy-chips { margin-top: 0; }
+.fy-chips li { padding: 0.25rem 0.7rem; border-radius: 999px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #1e293b; font-weight: 700; font-size: 0.8rem; }
+.fy-card { display: block; padding: 0.9rem 1rem; border-radius: 0.6rem; border: 1px solid #cbd5e1; background: #f8fafc; transition: border-color 0.15s ease, background 0.15s ease; }
+.fy-card:hover { border-color: #384f33; background: #fff; }
+.fy-start { display: block; width: 100%; text-align: start; margin-bottom: 1.5rem; padding: 0.9rem 1rem; border-radius: 0.75rem;
+  border: 1px dashed #94a3b8; background: #fff; cursor: pointer; }
+.fy-start:hover { border-color: #384f33; }
+
+/* Tailored pages: the bar under the page title (renderTailorBar in app.js) */
+.tailor-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin: -0.5rem 0 1.5rem;
+  padding: 0.75rem 1rem; border-radius: 0.6rem; background: #f4f6f3; border: 1px solid #cbd7c7; }
+.tailor-btn { padding: 0.4rem 0.9rem; border-radius: 0.5rem; background: #fff; border: 1px solid #384f33; color: #222d1d; font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+.tailor-btn:hover { background: #222d1d; color: #fff; }
+
+/* Site statistics page (renderStats in app.js): tiles, a one-colour bar chart, tables */
+.stats-tile { padding: 1rem 1.1rem; border-radius: 0.75rem; background: #fff; border: 1px solid #cbd5e1; }
+.stats-card { padding: 1.25rem; border-radius: 0.75rem; background: #fff; border: 1px solid #cbd5e1; }
+.stats-chart { display: flex; align-items: flex-end; gap: 2px; height: 10rem; padding-top: 0.25rem;
+  border-bottom: 1px solid #cbd5e1; background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), #eef2f6 calc(25% - 1px), #eef2f6 25%); }
+.stats-bar-slot { position: relative; flex: 1 1 0; min-width: 2px; height: 100%; display: flex; align-items: flex-end; cursor: default; }
+.stats-bar { display: block; width: 100%; background: #384f33; border-radius: 4px 4px 0 0; }
+.stats-bar-slot:hover .stats-bar { background: #556b2f; }
+/* Hover label above the bar */
+.stats-bar-slot:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%);
+  padding: 0.25rem 0.5rem; border-radius: 0.35rem; background: #0f172a; color: #fff; font-size: 0.75rem; font-weight: 600; white-space: nowrap; z-index: 2; pointer-events: none; }
+.stats-table { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+.stats-table th { text-align: start; font-size: 0.75rem; font-weight: 700; color: #475569; padding: 0.4rem 0.6rem; border-bottom: 1px solid #cbd5e1; }
+.stats-table td { padding: 0.45rem 0.6rem; border-bottom: 1px solid #e2e8f0; color: #334155; font-variant-numeric: tabular-nums; }
+.stats-hbar { display: block; height: 0.6rem; border-radius: 0 4px 4px 0; background: #384f33; }
+[dir="rtl"] .stats-hbar { border-radius: 4px 0 0 4px; }
+html.dark .stats-tile, html.dark .stats-card { background: #182016; border-color: #3a4836; }
+html.dark .stats-bar, html.dark .stats-hbar { background: #8fb383; }
+html.dark .stats-chart { border-color: #3a4836; background: none; }
