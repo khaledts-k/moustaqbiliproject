@@ -139,7 +139,7 @@ const KUWAIT_QUDRAT = {
   formulaNoteEn: "Weights from Kuwait University's 2026/2027 college requirements. Meeting the minimum does not guarantee admission: seats are filled by rank.",
   formulaNoteAr: "الأوزان من متطلبات كليات جامعة الكويت للعام 2026/2027. تحقيق الحد الأدنى لا يضمن القبول، إذ يتم القبول حسب الترتيب التنافسي.",
   formulas: [
-    { collegeEn: "Medicine", collegeAr: "الطب", weights: { hs: 0.75, eng: 0.15, math: 0.10 }, conditionEn: "High school 85% or more", conditionAr: "الثانوية 85% فأكثر" },
+    { collegeEn: "Medicine", collegeAr: "الطب", tagEn: "not abroad scholarship", tagAr: "ليس لبعثات الخارج", weights: { hs: 0.75, eng: 0.15, math: 0.10 }, conditionEn: "High school 85% or more", conditionAr: "الثانوية 85% فأكثر" },
     { collegeEn: "Dentistry", collegeAr: "طب الأسنان", weights: { hs: 0.75, eng: 0.15, math: 0.10 }, conditionEn: "High school 85% or more", conditionAr: "الثانوية 85% فأكثر" },
     { collegeEn: "Pharmacy", collegeAr: "الصيدلة", weights: { hs: 0.70, eng: 0.15, math: 0.15 }, conditionEn: "High school 80% or more", conditionAr: "الثانوية 80% فأكثر" },
     { collegeEn: "Public Health", collegeAr: "الصحة العامة", weights: { hs: 0.70, eng: 0.15, math: 0.15 }, conditionEn: "High school 80% or more", conditionAr: "الثانوية 80% فأكثر" },

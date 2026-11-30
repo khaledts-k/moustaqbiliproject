@@ -83,7 +83,7 @@ const CLARIFICATIONS = {
       answerAr: "استخدم أداة تحويل المعدل في الصفحة الرئيسية: افتح \"تفضّل الفلاتر؟\" تحت شريط البحث.",
       detailsEn: "Then use that % in \"Check my score\" to compare it with each major's minimum.",
       detailsAr: "ثم استخدم النسبة في صفحة \"تحقق من نسبتي\" لمقارنتها بالحد الأدنى لكل تخصص.",
-      status: "confirmed", sourceLabel: "Moustaqbili: GPA converter", sourceUrl: "index.html#home-filters"
+      status: "confirmed", sourceLabel: "Moustaqbili: GPA converter", sourceUrl: "index.html#home-gpa"
     },
     {
       id: "ministry-contact", topic: "scholarships",
