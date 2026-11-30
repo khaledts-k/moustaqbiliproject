@@ -186,6 +186,14 @@ const POTATO_ICON = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" 
   <path d="M30.6 33.2h.01"/>
 </svg>`;
 
+// Top hat icon for the "Your Tailor" side tab (initTailorTab in app.js): outline only, takes the text colour
+const TOP_HAT_ICON = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M15 33.5V13.5c0-1.4 1.1-2.5 2.5-2.5h13c1.4 0 2.5 1.1 2.5 2.5v20"/>
+  <path d="M15 26.5h18"/>
+  <path d="M15 30h18"/>
+  <path d="M6 35.2c0-1.1.9-1.7 2-1.7h32c1.1 0 2 .6 2 1.7 0 1.4-4.5 3.8-18 3.8S6 36.6 6 35.2z"/>
+</svg>`;
+
 // Help button in the bottom corner of every page, linking to the Navigate page.
 // On the home page a "Having trouble?" prompt points at it.
 function renderHelpButton() {
@@ -215,3 +223,27 @@ window.toggleTheme = toggleTheme;
 renderSiteHeader();
 renderSiteFooter();
 renderHelpButton();
+
+// Anonymous visit counter (see backend/README.md). Sends only the page name and the
+// language. The backend gives each browser a random ID cookie, so a visitor counts once
+// per page per day. Does nothing when the site runs without the backend (opened as a
+// file, or on a plain file server).
+function sendStat(path, body) {
+  if (location.protocol === "file:") return;
+  fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    keepalive: true // still sends if the visitor leaves the page straight away
+  }).catch(() => { /* no backend here: nothing to count */ });
+}
+window.sendStat = sendStat;
+
+// "load" runs after i18n.js has set the page language
+// Visits are not counted when the visitor asks browsers not to track them.
+window.addEventListener("load", () => {
+  if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+  const page = location.pathname.split("/").pop() || "index.html";
+  if (page === "stats.html") return; // the team's own stats page is not counted
+  sendStat("/api/visit", { page, lang: document.documentElement.lang === "ar" ? "ar" : "en" });
+});

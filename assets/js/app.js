@@ -23,6 +23,16 @@ document.addEventListener("DOMContentLoaded", () => {
     initLandingSearch();       // the folded-away filters
     initGpaCalculator();
     initHeroLaunch();         // the rocket behind the search bar
+    renderForYou();           // the "For you" box, from the answers to the questions below
+    applyProfileToFilters();
+    window.addEventListener("languageChanged", renderForYou);
+    initOnboarding();         // first visit: "Tailor the site to you" questions
+    // "Your Tailor" opens the questions right here
+    document.addEventListener("click", e => {
+      if (!e.target.closest("[data-tailor-fab]")) return;
+      e.preventDefault();
+      openOnboarding(!tailoredProfile());
+    });
   }
   if (page === "navigate.html") initSearchGuideVideo(); // "Start here" lives on the More info page
   if (page === "results.html") initResultsPage();
@@ -38,11 +48,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (page === "why.html") initWhyPage();
   if (page === "score.html") initScorePage();
   if (page === "resources.html") initResourcesPage();
+  if (page === "stats.html") initStatsPage();
   if (document.body.classList.contains("page-404")) init404Page(); // its address is whatever was mistyped
   initWhyLinks();
   initUpdateNote();
   initPageSidebar();
   initToolsSidebar();          // the "Calculators" tab under "More info"
+  initTailorTab();             // the "Your Tailor" tab above "More info"
   revealHashTarget();
 });
 
@@ -400,6 +412,603 @@ function initGpaCalculator() {
 }
 
 // =========================================================================
+// "Tailor the site to you" (home page, first visit): one question per screen, each
+// fading into the next: what to study, which major, grade range, country, scores, year.
+// The answers stay in this browser only (localStorage) and shape the "For you" box at
+// the top of the home page and the folded filters. Styles: "Tailor the site" in styles.css.
+// =========================================================================
+const PROFILE_KEY = "moustaqbili_profile";
+
+function loadProfile() {
+  try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || null; } catch (e) { return null; }
+}
+function saveProfile(p) {
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch (e) { /* private window: answers last until the page closes */ }
+}
+function storageWorks() {
+  try { localStorage.setItem("moustaqbili_test", "1"); localStorage.removeItem("moustaqbili_test"); return true; } catch (e) { return false; }
+}
+
+// The grade brackets the filters use, plus "below 80%"
+function profileRanges() {
+  return getFilterConfig().percentageRanges.map(r => ({ value: r.value, min: r.minPct, max: r.maxPct, label: r.label }))
+    .concat([{ value: "below80", min: 0, max: 79.99, label: t('onb_below80') }]);
+}
+
+// The GPA (4.0 scale) gpaToPercent turns into `pct` (a rough guide beside each bracket)
+function percentToGpa(pct) {
+  let lo = 2, hi = 4;
+  for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (gpaToPercent(mid) < pct) lo = mid; else hi = mid; }
+  return hi.toFixed(2);
+}
+
+const profileField = id => (window.PLAN_DISCIPLINES || []).find(d => d.id === id);
+const profileMajor = id => (window.PLAN_MAJORS || []).find(m => m.id === id);
+const profileCountryName = c => c === "Kuwait" ? t('onb_kuwait_short') : (isArabic() ? (window.PLAN_COUNTRIES || {})[c] || c : c);
+const byName = (a, b) => (isArabic() ? a.ar.localeCompare(b.ar, "ar") : a.en.localeCompare(b.en));
+
+// Shown on the first visit only: not when someone arrives with a search (index.html?q=...)
+// or a link to part of the page, and not when the answers could not be kept
+function initOnboarding() {
+  const params = new URLSearchParams(location.search);
+  if (params.get("tailor") === "1") {
+    // Opened from the "Your Tailor" hat: drop ?tailor=1 so a reload does not reopen the questions
+    params.delete("tailor");
+    history.replaceState(null, "", location.pathname + (params.toString() ? `?${params}` : "") + location.hash);
+    openOnboarding(!tailoredProfile());
+    return;
+  }
+  if (loadProfile() || params.get("q") || location.hash || !storageWorks()) return;
+  openOnboarding(true);
+}
+
+// welcome: start with the "Welcome to Moustaqbili!" screen (first visit), not when changing answers
+function openOnboarding(welcome = false) {
+  if (document.getElementById("onb")) return;
+  const saved = loadProfile() || {};
+  const p = { field: "", major: "", range: "", gpa: "", country: "", hs: "", stream: "science", eng: "", math: "", arb: "", stage: "" };
+  Object.keys(p).forEach(k => { if (saved[k]) p[k] = saved[k]; });
+
+  const box = document.createElement("div");
+  box.id = "onb";
+  box.className = "onb gov-hero-gradient";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-labelledby", "onb-title");
+  document.body.appendChild(box);
+  document.body.classList.add("onb-open");
+  requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add("is-in")));
+
+  let step = 0;
+  const steps = () => [...(welcome ? ["welcome"] : []), "field", ...(p.field ? ["major"] : []), "grade", "country", "scores", "stage", "done"];
+  const opt = (value, label, sub, on, extra = "") =>
+    `<button type="button" class="onb-opt ${on ? "is-on" : ""} ${extra}" data-v="${escapeHtml(value)}" aria-pressed="${on}">${label}${sub ? `<span class="onb-opt-sub">${sub}</span>` : ""}</button>`;
+  const notSure = on => opt("", t('onb_not_sure'), "", on, "onb-opt-muted");
+
+  function screenHtml(name) {
+    const field = profileField(p.field);
+    const major = profileMajor(p.major);
+    if (name === "welcome") {
+      return { title: t('onb_welcome_title'), desc: t('onb_welcome_desc'), body: `
+        <div class="onb-nav"><button type="button" class="onb-btn onb-btn-big" data-onb-start>${t('onb_welcome_btn')} <span aria-hidden="true">${isArabic() ? "←" : "→"}</span></button></div>
+        <p class="onb-small">${t('onb_welcome_note')}</p>` };
+    }
+    if (name === "field") {
+      return { title: t('onb_q_field'), desc: t('onb_q_field_desc'), body: `<div class="onb-grid">${(window.PLAN_DISCIPLINES || []).map(d => {
+        const n = (window.PLAN_MAJORS || []).filter(m => m.discipline === d.id).length;
+        return opt(d.id, isArabic() ? d.ar : d.en, t('onb_n_majors').replace("{n}", n), p.field === d.id);
+      }).join("")}${notSure(!p.field && saved.field === "")}</div>` };
+    }
+    if (name === "major") {
+      const list = (window.PLAN_MAJORS || []).filter(m => m.discipline === p.field).sort(byName);
+      return { title: t('onb_q_major').replace("{field}", isArabic() ? field.ar : field.en), desc: t('onb_q_major_desc'), body: `<div class="onb-grid onb-grid-tight">${list.map(m => {
+        const n = Object.keys(m.minPct).length;
+        return opt(m.id, isArabic() ? m.ar : m.en, n === 1 ? t('onb_one_country') : t('onb_n_countries').replace("{n}", n), p.major === m.id);
+      }).join("")}${opt("", t('onb_any_major'), "", saved.done && !p.major, "onb-opt-muted")}</div>` };
+    }
+    if (name === "grade") {
+      return { title: t('onb_q_grade'), desc: t('onb_q_grade_desc'), body: `
+        <div class="onb-grid">${profileRanges().map(r => opt(r.value, r.label,
+          r.value === "below80" ? t('onb_gpa_below').replace("{gpa}", percentToGpa(80)) : t('onb_gpa_from').replace("{gpa}", percentToGpa(r.min)), p.range === r.value)).join("")}
+          ${notSure(false)}</div>
+        <form class="onb-gpa" data-gpa-form>
+          <label for="onb-gpa">${t('onb_gpa_label')}</label>
+          <div class="flex gap-2 mt-1 max-w-sm">
+            <input id="onb-gpa" class="onb-input" type="number" min="1" max="4" step="0.01" placeholder="3.85" value="${escapeHtml(p.gpa)}">
+            <button type="submit" class="onb-btn whitespace-nowrap">${t('onb_gpa_use')}</button>
+          </div>
+          <p class="onb-small">${t('onb_gpa_note')} ${flag('unverified')}</p>
+        </form>` };
+    }
+    if (name === "country") {
+      const all = getFilterConfig().countries;
+      const offered = major ? all.filter(c => c.value in major.minPct) : all;
+      const desc = major ? t('onb_q_country_desc_major').replace("{major}", isArabic() ? major.ar : major.en) : t('onb_q_country_desc');
+      return { title: t('onb_q_country'), desc, body: `<div class="onb-grid">${offered.map(c => opt(c.value, isArabic() ? c.labelAr : c.label,
+        major ? t('onb_lowest').replace("{pct}", `${major.minPct[c.value]}%`) : "", p.country === c.value)).join("")}
+        ${opt("Kuwait", t('onb_kuwait'), t('onb_kuwait_sub'), p.country === "Kuwait")}
+        ${notSure(false)}</div>` };
+    }
+    if (name === "scores") {
+      const num = (id, label, value) => `<div class="onb-field"><label for="onb-${id}">${label}</label><input id="onb-${id}" class="onb-input" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="${escapeHtml(value)}"></div>`;
+      return { title: t('onb_q_scores'), desc: t('onb_q_scores_desc'), body: `
+        <form class="onb-scores" data-scores-form>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
+            ${num("hs", t('score_hs_label'), p.hs)}
+            <fieldset class="onb-field"><legend>${t('score_stream_label')}</legend>
+              <div class="flex gap-2 mt-1">
+                ${["science", "arts"].map(s => `<label class="onb-choice"><input type="radio" name="onb-stream" value="${s}" ${p.stream === s ? "checked" : ""}> ${t(`score_stream_${s}`)}</label>`).join("")}
+              </div>
+            </fieldset>
+          </div>
+          <h3 class="onb-sub-title">${t('score_qudrat_label')}</h3>
+          <div class="grid grid-cols-3 gap-3 max-w-xl">${num("eng", t('score_eng'), p.eng)}${num("math", t('score_math'), p.math)}${num("arb", t('score_arb'), p.arb)}</div>
+          <div class="onb-nav"><button type="submit" class="onb-btn">${t('onb_next')}</button><button type="button" class="onb-link" data-skip-step>${t('onb_skip_step')}</button></div>
+        </form>` };
+    }
+    if (name === "stage") {
+      return { title: t('onb_q_stage'), desc: t('onb_q_stage_desc'), body: `<div class="onb-grid">
+        ${opt("early", t('onb_stage_early'), t('onb_stage_early_sub'), p.stage === "early")}
+        ${opt("grade12", t('onb_stage_g12'), t('onb_stage_g12_sub'), p.stage === "grade12")}
+        ${opt("graduated", t('onb_stage_grad'), t('onb_stage_grad_sub'), p.stage === "graduated")}</div>` };
+    }
+    // Done: what we heard, then into the site
+    const chips = profileChips(p);
+    return { title: t('onb_done_title'), desc: t('onb_done_desc'), body: `
+      ${chips.length ? `<ul class="onb-chips">${chips.map(c => `<li>${c}</li>`).join("")}</ul>` : ""}
+      <div class="onb-nav"><button type="button" class="onb-btn" data-finish>${t('onb_done_btn')}</button></div>
+      <p class="onb-small">${t('onb_saved_note')}</p>` };
+  }
+
+  function draw() {
+    const list = steps();
+    step = Math.min(step, list.length - 1);
+    const name = list[step];
+    const s = screenHtml(name);
+    const first = welcome ? 1 : 0;              // the welcome screen is not a question
+    const asked = list.length - 1 - first;      // nor is "done"
+    const num = step - first;
+    box.innerHTML = `
+      <div class="onb-top">
+        <span class="onb-brand">moustaqbili <span aria-hidden="true">|</span> مستقبلي</span>
+        <div class="flex items-center gap-3">
+          <button type="button" class="onb-lang" data-onb-lang>${t('btn_lang_toggle')}</button>
+          ${name !== "done" ? `<button type="button" class="onb-link" data-onb-skip>${t('onb_skip')}</button>` : ""}
+        </div>
+      </div>
+      <div class="onb-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.round((num / asked) * 100))}%"></i></div>
+      <div class="onb-screen is-out ${name === "welcome" ? "onb-welcome" : ""}">
+        <p class="onb-badge">${name === "welcome" ? t('onb_welcome_badge') : name === "done" ? t('onb_badge') : `${t('onb_badge')} · ${t('onb_progress').replace("{n}", num + 1).replace("{total}", asked)}`}</p>
+        <h2 id="onb-title" class="onb-title" tabindex="-1">${s.title}</h2>
+        <p class="onb-desc">${s.desc}</p>
+        ${s.body}
+        ${step > first && name !== "done" ? `<div class="onb-nav onb-nav-back"><button type="button" class="onb-link" data-onb-back>${isArabic() ? "→" : "←"} ${t('onb_back')}</button></div>` : ""}
+      </div>`;
+    const screen = box.querySelector(".onb-screen");
+    requestAnimationFrame(() => requestAnimationFrame(() => screen.classList.remove("is-out")));
+    box.querySelector("#onb-title").focus({ preventScroll: true });
+    box.scrollTop = 0;
+
+    box.querySelectorAll(".onb-opt").forEach(b => b.addEventListener("click", () => {
+      const v = b.dataset.v;
+      if (name === "field") { if (p.field !== v) p.major = ""; p.field = v; }
+      if (name === "major") p.major = v;
+      if (name === "grade") { p.range = v; p.gpa = ""; }
+      if (name === "country") p.country = v;
+      if (name === "stage") p.stage = v;
+      b.classList.add("is-on");
+      go(1);
+    }));
+    box.querySelector("[data-gpa-form]")?.addEventListener("submit", e => {
+      e.preventDefault();
+      const gpa = parseFloat(box.querySelector("#onb-gpa").value);
+      if (!(gpa >= 1 && gpa <= 4)) { box.querySelector("#onb-gpa").focus(); return; }
+      const pct = gpaToPercent(gpa);
+      p.gpa = String(gpa);
+      p.range = (profileRanges().find(r => pct >= r.min) || {}).value || "below80";
+      go(1);
+    });
+    box.querySelector("[data-scores-form]")?.addEventListener("submit", e => {
+      e.preventDefault();
+      const val = id => { const v = parseFloat(box.querySelector(`#onb-${id}`).value); return v >= 0 && v <= 100 ? String(v) : ""; };
+      ["hs", "eng", "math", "arb"].forEach(k => { p[k] = val(k); });
+      p.stream = box.querySelector('input[name="onb-stream"]:checked')?.value || "science";
+      go(1);
+    });
+    box.querySelector("[data-skip-step]")?.addEventListener("click", () => go(1));
+    // Welcome: the button, or a click anywhere on the screen, fades into the first question
+    if (name === "welcome") box.querySelector(".onb-screen").addEventListener("click", () => go(1));
+    box.querySelector("[data-onb-back]")?.addEventListener("click", () => go(-1));
+    box.querySelector("[data-onb-skip]")?.addEventListener("click", () => close(true));
+    box.querySelector("[data-finish]")?.addEventListener("click", () => close(false));
+    box.querySelector("[data-onb-lang]")?.addEventListener("click", () => toggleLanguage());
+  }
+
+  // Fade the current screen out, then draw the next one (it fades in)
+  let busy = false;
+  function go(delta) {
+    if (busy) return;
+    busy = true;
+    box.querySelector(".onb-screen")?.classList.add("is-out");
+    setTimeout(() => { step = Math.max(0, step + delta); busy = false; draw(); }, 260);
+  }
+
+  function close(skipped) {
+    saveProfile(skipped ? (saved.done ? saved : { skipped: true }) : { ...p, done: true });
+    window.removeEventListener("languageChanged", draw);
+    document.removeEventListener("keydown", onKey);
+    box.classList.remove("is-in");
+    setTimeout(() => { box.remove(); document.body.classList.remove("onb-open"); }, 360);
+    renderForYou();
+    applyProfileToFilters();
+    document.getElementById("search-page-input")?.focus({ preventScroll: true });
+  }
+  const onKey = e => { if (e.key === "Escape") close(true); };
+
+  window.addEventListener("languageChanged", draw);
+  document.addEventListener("keydown", onKey);
+  draw();
+}
+
+// Short "what you told us" labels, for the last screen and the For you box
+function profileChips(p) {
+  const field = profileField(p.field), major = profileMajor(p.major);
+  const range = profileRanges().find(r => r.value === p.range);
+  return [
+    major ? (isArabic() ? major.ar : major.en) : field ? (isArabic() ? field.ar : field.en) : "",
+    p.hs ? `${p.hs}%` : p.gpa ? `GPA ${p.gpa}` : range ? range.label : "",
+    p.country ? profileCountryName(p.country) : "",
+    p.stage ? t({ early: 'onb_stage_early', grade12: 'onb_stage_g12', graduated: 'onb_stage_grad' }[p.stage]) : ""
+  ].filter(Boolean).map(escapeHtml);
+}
+
+// The "For you" box at the top of the home page: a few cards picked from the answers
+function renderForYou() {
+  const box = document.getElementById("for-you");
+  if (!box) return;
+  const p = loadProfile();
+  if (new URLSearchParams(location.search).get("q")) { box.innerHTML = ""; return; } // a search is showing
+
+  if (!p || !p.done) {
+    box.innerHTML = `
+      <button type="button" class="fy-start" data-onb-open>
+        <span class="block text-sm font-extrabold text-slate-900">${t('fy_reopen')}</span>
+        <span class="block text-xs text-slate-600 mt-0.5">${t('fy_reopen_sub')}</span>
+      </button>`;
+    box.querySelector("[data-onb-open]").addEventListener("click", openOnboarding);
+    return;
+  }
+
+  const major = profileMajor(p.major), field = profileField(p.field);
+  const range = profileRanges().find(r => r.value === p.range);
+  const abroad = p.country && p.country !== "Kuwait" ? p.country : "";
+  const cards = [];
+
+  if (p.country === "Kuwait") {
+    cards.push({ label: t('fy_kuwait'), title: t('onb_kuwait_sub'), body: t('fy_kuwait_desc'), url: "local-universities.html" });
+  } else {
+    const q = profileResultsParams(p);
+    const name = major ? (isArabic() ? major.ar : major.en) : field ? (isArabic() ? field.ar : field.en) : t('fy_programs_any');
+    let body = t('fy_programs_desc');
+    if (major && abroad && abroad in major.minPct) {
+      const low = major.minPct[abroad];
+      const mine = parseFloat(p.hs);
+      const verdict = Number.isFinite(mine) ? t(mine >= low ? 'fy_meets_you' : 'fy_below_you').replace("{pct}", mine)
+        : range ? t(range.min >= low ? 'fy_meets_range' : range.max < low ? 'fy_below_range' : 'fy_close_range') : "";
+      body = `${t('fy_lowest').replace("{pct}", low)}${major.unconfirmed.includes(abroad) ? ` ${flag('unconfirmed')}` : ""} ${verdict}`;
+      if (major.stream === "science" && p.stream === "arts") body += ` <strong>${t('fy_science_only')}</strong>`;
+    } else if (major) {
+      body = t('fy_offered_in').replace("{n}", Object.keys(major.minPct).length);
+    }
+    cards.push({ label: t('fy_programs'), title: `${escapeHtml(name)}${abroad ? ` · ${escapeHtml(profileCountryName(abroad))}` : ""}`, body, url: `results.html${q.toString() ? `?${q}` : ""}` });
+  }
+
+  const s = profileScoreParams(p);
+  cards.push({ label: t('fy_score'), title: p.hs ? `${escapeHtml(p.hs)}%` : t('fy_score_title'), body: p.hs ? t('fy_score_desc_has').replace("{pct}", escapeHtml(p.hs)) : t('fy_score_desc'), url: `score.html${s.toString() ? `?${s}` : ""}` });
+
+  // Qudrat: Kuwait's universities, and the Ministry's medicine, pharmacy and engineering scholarships
+  if ((p.country || p.field) && profileNeedsQudrat(p)) {
+    cards.push({ label: t('fy_qudrat'), title: t('fy_qudrat_title'), body: t('fy_qudrat_desc'), url: "qudrat.html#equivalent" });
+  }
+  if (p.stage === "early") cards.push({ label: t('fy_early'), title: t('fy_early_title'), body: t('fy_early_desc'), url: "suggestions.html" });
+  else cards.push({ label: t('fy_june'), title: t('fy_june_title'), body: t('fy_june_desc'), url: "apply-june.html" });
+
+  const chips = profileChips(p);
+  box.innerHTML = `
+    <section class="fy" aria-labelledby="fy-title">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 id="fy-title" class="text-lg font-extrabold text-slate-900">${t('fy_title')}</h2>
+        <div class="flex items-center gap-3 text-sm">
+          <button type="button" class="font-bold text-olive-900 underline" data-onb-open>${t('fy_change')}</button>
+          <button type="button" class="font-semibold text-slate-500 hover:text-slate-800 underline" data-fy-clear>${t('fy_clear')}</button>
+        </div>
+      </div>
+      ${chips.length ? `<ul class="fy-chips">${chips.map(c => `<li>${c}</li>`).join("")}</ul>` : ""}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+        ${cards.map(c => `
+          <a href="${c.url}" class="fy-card">
+            <span class="text-xs font-bold uppercase tracking-wider text-olive-800">${c.label}</span>
+            <span class="block text-base font-extrabold text-slate-900 mt-0.5">${c.title}</span>
+            <span class="block text-sm text-slate-600 mt-1 leading-relaxed">${c.body}</span>
+          </a>`).join("")}
+      </div>
+    </section>`;
+  box.querySelector("[data-onb-open]").addEventListener("click", openOnboarding);
+  box.querySelector("[data-fy-clear]").addEventListener("click", () => {
+    try { localStorage.removeItem(PROFILE_KEY); } catch (e) { /* nothing kept */ }
+    renderForYou();
+  });
+}
+
+// Fill the folded "Prefer filters?" choices from the answers
+function applyProfileToFilters() {
+  const p = loadProfile();
+  if (!p || !p.done) return;
+  const set = (id, value) => {
+    const sel = document.getElementById(id);
+    if (!sel || !value || ![...sel.options].some(o => o.value === value)) return;
+    sel.value = value;
+    sel.dispatchEvent(new Event("change"));
+  };
+  if (p.country !== "Kuwait") set("select-country", p.country);
+  set("select-percentage", p.range);
+  set("select-major", p.major);
+}
+
+// -------------------------------------------------------------------------
+// Tailored pages: Scholarships, Questions and Rules, money & visas use the answers to show
+// less. A bar under the page title says what was hidden, with "Show everything"
+// (remembered for this visit only). The Qudrat, June and score calculators start filled in.
+// -------------------------------------------------------------------------
+function tailoredProfile() {
+  const p = loadProfile();
+  return p && p.done ? p : null;
+}
+function showingAll(pageKey) {
+  try { return sessionStorage.getItem(`moustaqbili_all_${pageKey}`) === "1"; } catch (e) { return false; }
+}
+function setShowingAll(pageKey, on) {
+  try { if (on) sessionStorage.setItem(`moustaqbili_all_${pageKey}`, "1"); else sessionStorage.removeItem(`moustaqbili_all_${pageKey}`); } catch (e) { /* not kept */ }
+}
+// The answers this page should use, or null (no answers, or the student chose "Show everything")
+function activeProfile(pageKey) {
+  const p = tailoredProfile();
+  return p && !showingAll(pageKey) ? p : null;
+}
+
+// Qudrat counts for Kuwait's universities and the Ministry's medicine, dentistry, veterinary,
+// pharmacy and engineering scholarships. With nothing chosen yet, keep it.
+function profileNeedsQudrat(p) {
+  if (!p.country || p.country === "Kuwait") return true;
+  const m = profileMajor(p.major);
+  if (m) return ["medicine", "dentistry", "veterinary-medicine"].includes(m.id) || m.id.includes("pharm") || m.discipline === "engineering";
+  return !p.field || ["health", "engineering"].includes(p.field);
+}
+
+// The Scholarships page choices (results.html?major=...&country=...&percentage=...)
+function profileResultsParams(p) {
+  const q = new URLSearchParams();
+  const range = profileRanges().find(r => r.value === p.range);
+  if (profileMajor(p.major)) q.set("major", p.major);
+  if (p.country && p.country !== "Kuwait") q.set("country", p.country);
+  if (range && range.value !== "below80") q.set("percentage", range.value);
+  return q;
+}
+
+// The Check my score choices (score.html?hs=...&where=...)
+function profileScoreParams(p) {
+  const s = new URLSearchParams();
+  ["hs", "eng", "math", "arb"].forEach(k => { if (p[k]) s.set(k, p[k]); });
+  if (p.stream === "arts") s.set("stream", "arts");
+  if (p.country && p.country !== "Kuwait") { s.set("country", p.country); s.set("where", "abroad"); }
+  if (p.country === "Kuwait") s.set("where", "ku,aasu,puc");
+  return s;
+}
+
+// Which score calculator fits the answers: a Ministry scholarship abroad, or a Kuwait University college
+function profileFormula(p, data) {
+  const m = profileMajor(p.major);
+  const find = (list, re) => list.findIndex(f => re.test(f.collegeEn));
+  const id = m ? m.id : "";
+  const kind = /^(medicine|dentistry|veterinary-medicine)$/.test(id) ? "med" : id.includes("pharm") ? "pharm"
+    : (m ? m.discipline : p.field) === "engineering" ? "eng" : "";
+  if (p.country === "Kuwait") {
+    const re = { med: id === "dentistry" ? /^Dentistry/ : /^Medicine/, pharm: /^Pharmacy/, eng: /^Engineering/ }[kind];
+    const i = re ? find(data.formulas || [], re) : -1;
+    return i >= 0 ? `ku-${i}` : "";
+  }
+  const list = data.scholarshipFormulas || [];
+  const re = { med: /^Medicine/, pharm: /^Pharmacy/, eng: /^Engineering/ }[kind]
+    || (p.country === "Saudi Arabia" ? (p.stream === "arts" ? /Saudi.*arts/i : /Saudi.*science/i) : null);
+  const i = re ? find(list, re) : -1;
+  return i >= 0 ? `abroad-${i}` : "";
+}
+
+// The bar under the page title. detail: what the answers hid on this page.
+function renderTailorBar(pageKey, detail, onToggle) {
+  const p = tailoredProfile();
+  let bar = document.getElementById("tailor-bar");
+  if (!p || (!detail && !showingAll(pageKey))) { bar?.remove(); return; }
+  if (!bar) {
+    const head = document.querySelector("main .border-b.pb-5");
+    if (!head) return;
+    bar = document.createElement("div");
+    bar.id = "tailor-bar";
+    bar.className = "tailor-bar";
+    head.after(bar);
+  }
+  const all = showingAll(pageKey);
+  bar.innerHTML = `
+    <p class="text-sm text-slate-800 leading-relaxed">
+      <strong>${all ? t('tailor_all') : t('tailor_on')}</strong>
+      ${all ? "" : `${detail} <span class="text-slate-600">(${profileChips(p).join(" · ")})</span>`}
+    </p>
+    <button type="button" class="tailor-btn" data-tailor-toggle>${all ? t('tailor_fit_btn') : t('tailor_all_btn')}</button>`;
+  bar.querySelector("[data-tailor-toggle]").addEventListener("click", () => { setShowingAll(pageKey, !all); onToggle(); });
+}
+
+// Questions page: general questions, plus the student's own country, minus Qudrat when it
+// does not count for them. Not used while they search, so a search still finds everything.
+function faqFits(item, p) {
+  if (item.country && p.country && item.country !== p.country) return false;
+  if (/^qudrat/.test(item.topic) && !profileNeedsQudrat(p)) return false;
+  return true;
+}
+
+// =========================================================================
+// Site statistics (stats.html): the anonymous totals the backend keeps (backend/README.md).
+// For the Moustaqbili team: the backend only answers with the stats password (header
+// X-Stats-Key). The password is kept for this visit only (sessionStorage), never in the address.
+// =========================================================================
+const STATS_KEY_STORE = "moustaqbili_stats_key";
+let statsData = null;
+
+function initStatsPage() {
+  const form = document.getElementById("stats-form");
+  if (!form) return;
+  try {
+    const saved = sessionStorage.getItem(STATS_KEY_STORE);
+    if (saved) { form.elements.key.value = saved; loadStats(); }
+  } catch (e) { /* not kept: type it again */ }
+  form.addEventListener("submit", e => { e.preventDefault(); loadStats(); });
+  form.elements.days.addEventListener("change", () => { if (form.elements.key.value.trim()) loadStats(); });
+  window.addEventListener("languageChanged", () => { if (statsData) renderStats(statsData); });
+}
+
+async function loadStats() {
+  const form = document.getElementById("stats-form");
+  const box = document.getElementById("stats-root");
+  const key = form.elements.key.value.trim();
+  const note = text => `<p class="p-4 rounded-lg bg-amber-50 border border-amber-300 text-sm text-amber-950">${text}</p>`;
+  if (!key) { form.elements.key.focus(); return; }
+  box.innerHTML = `<p class="text-sm text-slate-600">${t('stats_loading')}</p>`;
+  let res = null;
+  try {
+    res = await fetch(`/api/stats?days=${encodeURIComponent(form.elements.days.value)}`, { headers: { "X-Stats-Key": key }, cache: "no-store" });
+  } catch (e) { /* no backend at this address */ }
+  if (res && res.status === 403) {
+    try { sessionStorage.removeItem(STATS_KEY_STORE); } catch (e) { /* nothing kept */ }
+    statsData = null;
+    box.innerHTML = note(t('stats_wrong_key'));
+    return;
+  }
+  if (!res || !res.ok || !(res.headers.get("Content-Type") || "").includes("json")) {
+    statsData = null;
+    box.innerHTML = note(t('stats_no_backend'));
+    return;
+  }
+  try { sessionStorage.setItem(STATS_KEY_STORE, key); } catch (e) { /* not kept */ }
+  statsData = await res.json();
+  renderStats(statsData);
+}
+
+// "results" -> the page's name in the menus ("Scholarships"), or the file name
+function statsPageName(key) {
+  const pages = [...(typeof SITE_NAV !== "undefined" ? SITE_NAV : []), ...(typeof SITE_PAGES !== "undefined" ? SITE_PAGES : [])];
+  const found = pages.find(p => p.href === `${key}.html`);
+  return found ? t(found.key) : `${key}.html`;
+}
+
+function renderStats(d) {
+  const box = document.getElementById("stats-root");
+  const days = [...(d.days || [])].reverse(); // oldest first, left to right
+  const sum = (obj) => Object.values(obj || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+  const visitors = days.reduce((n, day) => n + (day.visitors || 0), 0);
+  if (!visitors && !(d.feedback || []).length) {
+    box.innerHTML = `<p class="p-6 rounded-xl border border-dashed border-slate-300 bg-white text-center text-sm text-slate-600">${t('stats_empty')}</p>`;
+    return;
+  }
+  const views = days.reduce((n, day) => n + sum(day.views), 0);
+  const lang = { en: 0, ar: 0 };
+  days.forEach(day => Object.entries(day.lang || {}).forEach(([k, v]) => { lang[k] = (lang[k] || 0) + v; }));
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const yes = d.totals?.helpful_yes || 0, no = d.totals?.helpful_no || 0;
+
+  // Pages: visitors (once per visitor per day) and times opened, most visited first
+  const pages = {};
+  days.forEach(day => {
+    Object.entries(day.views || {}).forEach(([p, v]) => { (pages[p] ||= { views: 0, hits: 0 }).views += v; });
+    Object.entries(day.hits || {}).forEach(([p, v]) => { (pages[p] ||= { views: 0, hits: 0 }).hits += v; });
+  });
+  const pageRows = Object.entries(pages).sort((a, b) => b[1].views - a[1].views);
+  const topViews = Math.max(1, ...pageRows.map(([, v]) => v.views));
+
+  // "Was this helpful?" per page, and the latest comments
+  const feedback = d.feedback || [];
+  const byPage = {};
+  feedback.forEach(f => { const r = (byPage[f.page] ||= { yes: 0, no: 0 }); if (f.vote === "yes") r.yes++; if (f.vote === "no") r.no++; });
+  const comments = feedback.filter(f => f.comment).slice(0, 30);
+
+  const maxDay = Math.max(1, ...days.map(day => day.visitors || 0));
+  const tile = (label, value, sub) => `
+    <div class="stats-tile">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-600">${label}</span>
+      <span class="block text-3xl font-black text-slate-900 mt-1">${value}</span>
+      <span class="block text-xs text-slate-600 mt-1">${sub}</span>
+    </div>`;
+  const dateLabel = iso => formatDate(iso);
+
+  box.innerHTML = `
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      ${tile(t('stats_visitors'), formatNumber(visitors), t('stats_visitors_sub'))}
+      ${tile(t('stats_views'), formatNumber(views), t('stats_views_sub'))}
+      ${tile(t('stats_arabic'), `${pct(lang.ar, lang.en + lang.ar)}%`, t('stats_arabic_sub').replace("{ar}", formatNumber(lang.ar)).replace("{all}", formatNumber(lang.en + lang.ar)))}
+      ${tile(t('stats_helpful'), yes + no ? `${pct(yes, yes + no)}%` : "—", yes + no ? t('stats_helpful_sub').replace("{yes}", yes).replace("{no}", no) : t('stats_helpful_none'))}
+    </div>
+
+    <section class="stats-card mt-6" aria-labelledby="stats-days-title">
+      <div class="flex items-baseline justify-between gap-3 mb-3">
+        <h2 id="stats-days-title" class="text-lg font-extrabold text-slate-900">${t('stats_per_day')}</h2>
+        <span class="text-xs text-slate-600">${t('stats_max').replace("{n}", formatNumber(maxDay))}</span>
+      </div>
+      <div class="stats-chart" role="img" aria-label="${escapeHtml(t('stats_per_day'))}">
+        ${days.map(day => {
+          const n = day.visitors || 0;
+          const tip = t('stats_bar_tip').replace("{date}", dateLabel(day.date)).replace("{n}", formatNumber(n));
+          return `<span class="stats-bar-slot" data-tip="${escapeHtml(tip)}" title="${escapeHtml(tip)}"><span class="stats-bar" style="height:${n ? Math.max(3, (n / maxDay) * 100) : 0}%"></span></span>`;
+        }).join("")}
+      </div>
+      <div class="flex justify-between text-xs text-slate-600 mt-1.5">
+        <span>${dateLabel(days[0]?.date)}</span><span>${dateLabel(days[days.length - 1]?.date)}</span>
+      </div>
+      <details class="mt-3">
+        <summary class="text-sm font-bold text-olive-900 cursor-pointer">${t('stats_as_table')}</summary>
+        <div class="overflow-x-auto mt-2"><table class="stats-table">
+          <thead><tr><th>${t('stats_col_date')}</th><th>${t('stats_col_visitors')}</th></tr></thead>
+          <tbody>${[...days].reverse().map(day => `<tr><td>${dateLabel(day.date)}</td><td>${formatNumber(day.visitors || 0)}</td></tr>`).join("")}</tbody>
+        </table></div>
+      </details>
+    </section>
+
+    <section class="stats-card mt-6" aria-labelledby="stats-pages-title">
+      <h2 id="stats-pages-title" class="text-lg font-extrabold text-slate-900 mb-3">${t('stats_pages')}</h2>
+      <div class="overflow-x-auto"><table class="stats-table">
+        <thead><tr><th>${t('stats_col_page')}</th><th>${t('stats_col_visitors')}</th><th>${t('stats_col_opens')}</th><th class="w-2/5"><span class="sr-only">${t('stats_col_visitors')}</span></th></tr></thead>
+        <tbody>${pageRows.map(([p, v]) => `<tr>
+          <td class="font-semibold text-slate-900">${escapeHtml(statsPageName(p))}</td>
+          <td>${formatNumber(v.views)}</td>
+          <td>${formatNumber(v.hits)}</td>
+          <td><span class="stats-hbar" style="width:${Math.max(2, (v.views / topViews) * 100)}%" aria-hidden="true"></span></td>
+        </tr>`).join("")}</tbody>
+      </table></div>
+    </section>
+
+    <section class="stats-card mt-6" aria-labelledby="stats-fb-title">
+      <h2 id="stats-fb-title" class="text-lg font-extrabold text-slate-900 mb-3">${t('stats_feedback')}</h2>
+      ${Object.keys(byPage).length ? `<div class="overflow-x-auto"><table class="stats-table">
+        <thead><tr><th>${t('stats_col_page')}</th><th>${t('stats_col_yes')}</th><th>${t('stats_col_no')}</th></tr></thead>
+        <tbody>${Object.entries(byPage).map(([p, r]) => `<tr><td class="font-semibold text-slate-900">${escapeHtml(statsPageName(p))}</td><td>${r.yes}</td><td>${r.no}</td></tr>`).join("")}</tbody>
+      </table></div>` : `<p class="text-sm text-slate-600">${t('stats_helpful_none')}</p>`}
+      <h3 class="text-sm font-bold text-slate-900 mt-5 mb-2">${t('stats_comments')}</h3>
+      ${comments.length ? `<ul class="space-y-2">${comments.map(f => `
+        <li class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-sm">
+          <span class="block text-xs text-slate-600 mb-1">${escapeHtml(statsPageName(f.page))} · ${f.vote === "yes" ? t('stats_col_yes') : f.vote === "no" ? t('stats_col_no') : "—"} · ${escapeHtml(String(f.updated || "").slice(0, 10))}</span>
+          <span class="text-slate-800" dir="auto">${escapeHtml(f.comment)}</span>
+        </li>`).join("")}</ul>` : `<p class="text-sm text-slate-600">${t('stats_no_comments')}</p>`}
+    </section>`;
+}
+
+// =========================================================================
 // 4. Landing search
 // =========================================================================
 function getFilterConfig() {
@@ -691,6 +1300,14 @@ let rerenderResults = null;
 let openModal = null; // { kind: 'requirements' | 'salary', prog }
 
 function initResultsPage() {
+  // Opened with no choices: start from the student's answers (fit=1 marks that), unless "Show everything"
+  const fromProfile = !location.search && activeProfile("results") ? profileResultsParams(activeProfile("results")) : null;
+  if (fromProfile && fromProfile.toString()) { fromProfile.set("fit", "1"); history.replaceState(null, "", `results.html?${fromProfile}${location.hash}`); }
+  const tailored = new URLSearchParams(location.search).get("fit") === "1";
+  if (tailored || (!location.search && tailoredProfile())) {
+    renderTailorBar("results", tailored ? t('tailor_results') : "", () => { location.href = "results.html"; });
+    window.addEventListener("languageChanged", () => renderTailorBar("results", tailored ? t('tailor_results') : "", () => { location.href = "results.html"; }));
+  }
   const container = document.getElementById("results-container");
   const emptyState = document.getElementById("empty-state");
   const countBadge = document.getElementById("results-count-badge");
@@ -1962,6 +2579,12 @@ function initEquivalentCalculator(data) {
     return group === "abroad" ? data.scholarshipFormulas[i] : data.formulas[i];
   };
   const typed = {}; // scores typed so far, kept when switching, so one set of scores can be compared
+  const prof = tailoredProfile();
+  if (prof) {
+    ["hs", "eng", "math", "arb"].forEach(k => { if (prof[k]) typed[k] = prof[k]; });
+    const pick = profileFormula(prof, data);
+    if (pick && [...select.options].some(o => o.value === pick)) select.value = pick;
+  }
 
   const subjectName = (code) => {
     if (code === "hs") return t('equiv_hs');
@@ -2228,7 +2851,7 @@ function moreInfoBlock(block) {
 
     case "cards":
       // A card with a `url` becomes a link to that page
-      return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${block.items.map(c => {
+      return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${block.items.filter(c => !cardForOtherCountry(c)).map(c => {
         const tag = c.url ? `a href="${c.url}"` : "div";
         const end = c.url ? "a" : "div";
         return `
@@ -2269,7 +2892,9 @@ function moreInfoBlock(block) {
 
     case "allowances": {
       // One card per country: the monthly amount on the front, merit and a link to its majors behind
-      const cards = (window.MORE_INFO?.allowances || []).map(a => {
+      const allAllowances = window.MORE_INFO?.allowances || [];
+      const mine = allAllowances.filter(a => a.countryEn === moreInfoCountry);
+      const cards = (mine.length ? mine : allAllowances).map(a => {
         const both = (amount) => `<strong class="text-slate-900">${money(convertAmount(amount, a.currency, "KWD", FX.rates), "KWD")}</strong> (${formatNumber(amount)} ${a.currency})`;
         const merit = typeof a.merit === "number" ? both(a.merit) : (a.meritFlag ? flag(a.meritFlag) : t('allow_no_merit'));
         const country = L(a, 'country');
@@ -2291,8 +2916,25 @@ function moreInfoBlock(block) {
   }
 }
 
+let moreInfoCountry = ""; // tailored: the money and visa cards show this country only
+
 function renderMoreInfoPage() {
-  renderSectionPage(window.MORE_INFO, "more-root", "more-toc");
+  const p = activeProfile("more-info");
+  moreInfoCountry = p && p.country && p.country !== "Kuwait" ? p.country : "";
+  const kuwait = p && p.country === "Kuwait";
+  const data = kuwait ? { ...window.MORE_INFO, sections: window.MORE_INFO.sections.filter(s => s.id !== "visa") } : window.MORE_INFO;
+  renderSectionPage(data, "more-root", "more-toc");
+  const tp = tailoredProfile();
+  const detail = !tp || !tp.country ? "" : tp.country === "Kuwait" ? t('tailor_more_kuwait')
+    : t('tailor_more_country').replace("{country}", escapeHtml(profileCountryName(tp.country)));
+  renderTailorBar("more-info", detail, renderMoreInfoPage);
+}
+
+// A card about one plan country (its title starts with the country's name)
+function cardForOtherCountry(c) {
+  if (!moreInfoCountry || !c.titleEn) return false;
+  const names = Object.keys(window.PLAN_COUNTRIES || {});
+  return names.some(n => c.titleEn.startsWith(n)) && !c.titleEn.startsWith(moreInfoCountry);
 }
 
 // Navigate Moustaqbili page (navigate-data.js), same layout as More Info
@@ -2402,7 +3044,12 @@ function renderFaqList() {
   const empty = document.getElementById("faq-empty");
   if (!data || !list) return;
 
-  const items = faqSearch(data.items, faqQuery).filter(i => (faqTopic === "all" || i.topic === faqTopic) && (faqCountry === "all" || i.country === faqCountry));
+  // Tailored: hide other countries and tests the student does not need (not while searching)
+  const fit = faqQuery.trim() ? null : activeProfile("questions");
+  const items = faqSearch(data.items, faqQuery).filter(i => (faqTopic === "all" || i.topic === faqTopic) && (faqCountry === "all" || i.country === faqCountry) && (!fit || faqFits(i, fit)));
+  const tp = tailoredProfile();
+  const hidden = tp ? data.items.filter(i => !faqFits(i, tp)).length : 0;
+  renderTailorBar("questions", hidden ? t('tailor_faq').replace("{n}", hidden) : "", renderClarificationsPage);
   empty?.classList.toggle("hidden", items.length > 0);
 
   list.innerHTML = items.map(i => `
@@ -2432,7 +3079,8 @@ function initScorePage() {
   const form = document.getElementById("score-form");
   if (!form) return;
   // Choices live in the address (score.html?hs=92&stream=arts&where=abroad,ku), so a result can be shared
-  const p = new URLSearchParams(location.search);
+  const prof = tailoredProfile();
+  const p = new URLSearchParams(location.search || (prof ? profileScoreParams(prof) : ""));
   ["hs", "eng", "math", "arb"].forEach(n => { if (p.get(n)) form.elements[n].value = p.get(n); });
   if (p.get("stream") === "arts") form.querySelector('input[name="stream"][value="arts"]').checked = true;
   if (p.get("where")) {
@@ -2809,6 +3457,14 @@ const juneTyped = { ielts: "", formula: "0", hs: "", math: "" }; // kept when th
 
 function initJunePage() {
   if (!window.JUNE_GUIDE || !document.getElementById("june-root")) return;
+  const prof = tailoredProfile();
+  if (prof) {
+    if (prof.hs) juneTyped.hs = prof.hs;
+    if (prof.math) juneTyped.math = prof.math;
+    const formulas = (window.KUWAIT_QUDRAT?.scholarshipFormulas || []).filter(f => "eng" in f.weights && "math" in f.weights);
+    const pick = profileFormula({ ...prof, country: prof.country === "Kuwait" ? "" : prof.country }, { scholarshipFormulas: formulas });
+    if (pick) juneTyped.formula = pick.split("-")[1];
+  }
   renderJunePage();
   window.addEventListener("languageChanged", renderJunePage);
 }
@@ -3149,6 +3805,8 @@ function initFeedbackWidget() {
       existing.push(record);
       localStorage.setItem("moustaqbili_feedback", JSON.stringify(existing));
     } catch (e) { /* storage unavailable */ }
+    // Also send it to the backend (one answer per visitor; sending again replaces it)
+    window.sendStat?.("/api/feedback", { page: "results.html", vote: record.vote, comment: record.comment });
     ratingPrompt?.classList.add("hidden");
     commentSection?.classList.add("hidden");
     thankYouBox?.classList.remove("hidden");
@@ -3798,6 +4456,37 @@ function openSidebarAt(el, moveFocus) {
 // Kuwait University score calculator open their own pages. The tab sits under "More info".
 // -------------------------------------------------------------------------
 const toolsState = { open: false, item: -1, amount: "100", from: "GBP", to: "KWD", gpa: "" };
+
+// "Your Tailor" side tab: a top hat just above "More info" on every page. It opens the
+// tailor-the-site questions (in place on the home page; other pages go to index.html?tailor=1).
+function initTailorTab() {
+  if (currentPageFile() === "search.html") return; // it forwards to the home page
+  document.body.insertAdjacentHTML("beforeend", `
+    <a href="index.html?tailor=1" id="tailor-tab" class="tailor-tab" data-tailor-fab>
+      ${typeof TOP_HAT_ICON === "string" ? TOP_HAT_ICON : ""}
+      <span class="tailor-tab-text"></span>
+    </a>`);
+  const tab = document.getElementById("tailor-tab");
+  // Sit 0.3rem above the highest side tab showing ("More info"; "Calculators" where "More info" is hidden)
+  const place = () => {
+    const below = ["page-sidebar-tab", "tools-tab"].map(id => document.getElementById(id))
+      .filter(el => el && getComputedStyle(el).display !== "none")
+      .map(el => el.getBoundingClientRect().top);
+    const top = below.length ? Math.min(...below) : innerHeight / 2;
+    tab.style.top = `${Math.max(8, top - tab.offsetHeight - 5)}px`;
+  };
+  const label = () => {
+    tab.querySelector(".tailor-tab-text").textContent = t('tailor_fab');
+    tab.setAttribute("aria-label", t('tailor_fab'));
+    requestAnimationFrame(place);
+  };
+  label();
+  window.addEventListener("languageChanged", label);
+  window.addEventListener("resize", place);
+  document.fonts?.ready.then(place);
+  // "Show everything" hides the "More info" tab: move up or down with it
+  new MutationObserver(() => requestAnimationFrame(place)).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+}
 
 function initToolsSidebar() {
   if (currentPageFile() === "search.html") return; // it forwards to the home page
