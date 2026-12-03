@@ -39,6 +39,11 @@ STATS_KEY = os.environ.get("STATS_KEY", "local" if STORE_KIND == "local" else ""
 KUWAIT = timezone(timedelta(hours=3))  # Kuwait has no daylight saving time
 COOKIE = "mq_vid"
 COOKIE_DAYS = 365
+# Devices that open stats.html get this cookie too. They are the team, so their visits
+# to any page are not counted from then on. Browsers keep a cookie for 400 days at most;
+# it is renewed every time the stats page is opened.
+TEAM_COOKIE = "mq_team"
+TEAM_COOKIE_DAYS = 400
 
 # Only these kinds of file are sent to browsers. Everything else (Python code,
 # README, settings, the data file) stays private even if someone guesses its name.
@@ -82,13 +87,16 @@ def hashed(vid):
     return hmac.new(VISITOR_SALT.encode(), vid.encode(), hashlib.sha256).hexdigest()[:24]
 
 
+def is_https():
+    return request.headers.get("X-Forwarded-Proto", request.scheme) == "https"
+
+
 def reply(body, vid, is_new, status=200):
     resp = jsonify(body)
     resp.status_code = status
     resp.headers["Cache-Control"] = "no-store"
     if is_new:
-        https = request.headers.get("X-Forwarded-Proto", request.scheme) == "https"
-        resp.set_cookie(COOKIE, vid, max_age=COOKIE_DAYS * 86400, httponly=True, samesite="Lax", secure=https)
+        resp.set_cookie(COOKIE, vid, max_age=COOKIE_DAYS * 86400, httponly=True, samesite="Lax", secure=is_https())
     return resp
 
 
@@ -100,7 +108,8 @@ def api_visit():
     if not page:
         return jsonify(ok=False, error="unknown page"), 400
     vid, is_new = visitor_id()
-    if not BOT_WORDS.search(request.headers.get("User-Agent", "")):
+    is_team = request.cookies.get(TEAM_COOKIE) == "1"
+    if not is_team and not BOT_WORDS.search(request.headers.get("User-Agent", "")):
         store.record_visit(today(), hashed(vid), page, lang)
     return reply({"ok": True}, vid, is_new)
 
@@ -152,6 +161,10 @@ def site_file(path):
     resp = send_from_directory(SITE_ROOT, path)
     # Short cache, so a new upload shows up within minutes
     resp.headers["Cache-Control"] = "public, max-age=300"
+    if path == "stats.html":
+        # Opening the stats page marks this device as the team's: its visits stop counting
+        resp.headers["Cache-Control"] = "no-store"
+        resp.set_cookie(TEAM_COOKIE, "1", max_age=TEAM_COOKIE_DAYS * 86400, httponly=True, samesite="Lax", secure=is_https())
     return resp
 
 

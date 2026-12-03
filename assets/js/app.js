@@ -55,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initPageSidebar();
   initToolsSidebar();          // the "Calculators" tab under "More info"
   initTailorTab();             // the "Your Tailor" tab above "More info"
+  initTourTab();               // the "Tour" tab above "Your Tailor", once the tour has been taken
   revealHashTarget();
 });
 
@@ -500,11 +501,32 @@ function openOnboarding(welcome = false) {
       }).join("")}${notSure(!p.field && saved.field === "")}</div>` };
     }
     if (name === "major") {
-      const list = (window.PLAN_MAJORS || []).filter(m => m.discipline === p.field).sort(byName);
-      return { title: t('onb_q_major').replace("{field}", isArabic() ? field.ar : field.en), desc: t('onb_q_major_desc'), body: `<div class="onb-grid onb-grid-tight">${list.map(m => {
+      // Majors grouped under their first letter: one dropdown per letter (A, B, C... or ا، ب، ت...).
+      // Arabic names mostly start with "ال" (the), so they are grouped by the letter after it:
+      // "الطب" goes under ط. أ إ آ count as ا.
+      const ar = isArabic();
+      const key = m => ar ? m.ar.replace(/^ال/, "").replace(/^[أإآ]/, "ا") : m.en.toUpperCase();
+      const list = (window.PLAN_MAJORS || []).filter(m => m.discipline === p.field)
+        .sort((a, b) => ar ? key(a).localeCompare(key(b), "ar") : a.en.localeCompare(b.en));
+      const groups = new Map();
+      list.forEach(m => {
+        const letter = key(m)[0];
+        if (!groups.has(letter)) groups.set(letter, []);
+        groups.get(letter).push(m);
+      });
+      const majorOpt = m => {
         const n = Object.keys(m.minPct).length;
-        return opt(m.id, isArabic() ? m.ar : m.en, n === 1 ? t('onb_one_country') : t('onb_n_countries').replace("{n}", n), p.major === m.id);
-      }).join("")}${opt("", t('onb_any_major'), "", saved.done && !p.major, "onb-opt-muted")}</div>` };
+        return opt(m.id, ar ? m.ar : m.en, n === 1 ? t('onb_one_country') : t('onb_n_countries').replace("{n}", n), p.major === m.id);
+      };
+      // name="onb-letter": opening one letter closes the others. The chosen major's letter starts open.
+      const letters = [...groups].map(([letter, majors]) => `
+        <details class="onb-letter" name="onb-letter" ${majors.some(m => m.id === p.major) ? "open" : ""}>
+          <summary><span class="onb-letter-key">${escapeHtml(letter)}</span><span class="onb-letter-count">${majors.length === 1 ? t('onb_one_major') : t('onb_n_majors').replace("{n}", majors.length)}</span></summary>
+          <div class="onb-grid onb-grid-tight">${majors.map(majorOpt).join("")}</div>
+        </details>`).join("");
+      return { title: t('onb_q_major').replace("{field}", ar ? field.ar : field.en), desc: `${t('onb_q_major_desc')} ${t('onb_letters_hint')}`, body: `
+        <div class="onb-letters">${letters}</div>
+        <div class="onb-grid onb-grid-tight">${opt("", t('onb_any_major'), "", saved.done && !p.major, "onb-opt-muted")}</div>` };
     }
     if (name === "grade") {
       return { title: t('onb_q_grade'), desc: t('onb_q_grade_desc'), body: `
@@ -556,7 +578,9 @@ function openOnboarding(welcome = false) {
     const chips = profileChips(p);
     return { title: t('onb_done_title'), desc: t('onb_done_desc'), body: `
       ${chips.length ? `<ul class="onb-chips">${chips.map(c => `<li>${c}</li>`).join("")}</ul>` : ""}
-      <div class="onb-nav"><button type="button" class="onb-btn" data-finish>${t('onb_done_btn')}</button></div>
+      <div class="onb-nav">${window.tourSeen && !window.tourSeen()
+        ? `<button type="button" class="onb-btn" data-finish-tour>${t('onb_start_tour')}</button><button type="button" class="onb-link" data-finish>${t('onb_done_btn')}</button>`
+        : `<button type="button" class="onb-btn" data-finish>${t('onb_done_btn')}</button>`}</div>
       <p class="onb-small">${t('onb_saved_note')}</p>` };
   }
 
@@ -621,6 +645,7 @@ function openOnboarding(welcome = false) {
     box.querySelector("[data-onb-back]")?.addEventListener("click", () => go(-1));
     box.querySelector("[data-onb-skip]")?.addEventListener("click", () => close(true));
     box.querySelector("[data-finish]")?.addEventListener("click", () => close(false));
+    box.querySelector("[data-finish-tour]")?.addEventListener("click", () => close(false, true));
     box.querySelector("[data-onb-lang]")?.addEventListener("click", () => toggleLanguage());
   }
 
@@ -633,12 +658,18 @@ function openOnboarding(welcome = false) {
     setTimeout(() => { step = Math.max(0, step + delta); busy = false; draw(); }, 260);
   }
 
-  function close(skipped) {
+  // startTour: the "Start tour" button on the last screen (tour.js runs once the questions are gone)
+  function close(skipped, startTourAfter = false) {
     saveProfile(skipped ? (saved.done ? saved : { skipped: true }) : { ...p, done: true });
     window.removeEventListener("languageChanged", draw);
     document.removeEventListener("keydown", onKey);
     box.classList.remove("is-in");
-    setTimeout(() => { box.remove(); document.body.classList.remove("onb-open"); }, 360);
+    setTimeout(() => {
+      box.remove();
+      document.body.classList.remove("onb-open");
+      if (startTourAfter) window.startTour?.();
+      else window.offerSiteTour?.(); // "Go to the site" or "Skip": suggest the tour in a pop-up instead
+    }, 360);
     renderForYou();
     applyProfileToFilters();
     document.getElementById("search-page-input")?.focus({ preventScroll: true });
@@ -4456,6 +4487,54 @@ function openSidebarAt(el, moveFocus) {
 // Kuwait University score calculator open their own pages. The tab sits under "More info".
 // -------------------------------------------------------------------------
 const toolsState = { open: false, item: -1, amount: "100", from: "GBP", to: "KWD", gpa: "" };
+
+// "Tour" side tab: just above "Your Tailor" on every page. It starts this page's spotlight
+// tour (tour.js); pages without their own tour (About, statistics...) open the home page tour.
+function initTourTab() {
+  if (document.getElementById("tour-tab") || currentPageFile() === "search.html") return;
+  document.body.insertAdjacentHTML("beforeend", `
+    <a href="index.html?tour=1" id="tour-tab" class="tailor-tab tour-tab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+      <span class="tailor-tab-text"></span>
+      <span class="tour-badge" aria-hidden="true"></span>
+    </a>`);
+  const tab = document.getElementById("tour-tab");
+  tab.addEventListener("click", e => {
+    if (!window.hasPageTour?.()) return; // no tour for this page: follow the link to the home page tour
+    e.preventDefault();
+    window.startTour();
+  });
+  // Sit just above "Your Tailor" (the highest side tab). On short screens with no room up
+  // there, sit under the lowest side tab instead, so the tabs never overlap
+  const place = () => {
+    const tabs = ["tailor-tab", "page-sidebar-tab", "tools-tab"].map(id => document.getElementById(id))
+      .filter(el => el && getComputedStyle(el).display !== "none")
+      .map(el => el.getBoundingClientRect());
+    const h = tab.offsetHeight;
+    // Never over the header bar at the top (it stays on screen as you scroll)
+    const header = document.querySelector("header");
+    const minTop = Math.max(8, (header && getComputedStyle(header).position !== "static" ? header.getBoundingClientRect().bottom : 0) + 5);
+    if (!tabs.length) { tab.style.top = `${Math.max(minTop, innerHeight / 2 - h / 2)}px`; return; }
+    const above = Math.min(...tabs.map(r => r.top)) - h - 5;
+    const below = Math.max(...tabs.map(r => r.bottom)) + 5;
+    const fitsBelow = below + h <= innerHeight - 8;
+    tab.style.top = `${above >= minTop || !fitsBelow ? Math.max(minTop, above) : below}px`;
+  };
+  const label = () => {
+    tab.querySelector(".tailor-tab-text").textContent = t('tour_tab');
+    tab.querySelector(".tour-badge").textContent = t('tour_suggested');
+    tab.setAttribute("aria-label", t('tour_tab_label'));
+    requestAnimationFrame(place);
+  };
+  label();
+  window.addEventListener("languageChanged", label);
+  window.addEventListener("resize", place);
+  document.fonts?.ready.then(place);
+  // "Your Tailor" moves itself (language, "Show everything"): follow it
+  const tailor = document.getElementById("tailor-tab");
+  if (tailor) new MutationObserver(() => requestAnimationFrame(place)).observe(tailor, { attributes: true, attributeFilter: ["style"] });
+}
+window.initTourTab = initTourTab;
 
 // "Your Tailor" side tab: a top hat just above "More info" on every page. It opens the
 // tailor-the-site questions (in place on the home page; other pages go to index.html?tailor=1).

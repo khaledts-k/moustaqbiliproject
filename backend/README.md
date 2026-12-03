@@ -15,7 +15,7 @@ Online it saves to **Firestore** (Google Cloud's database). On your computer it 
 | A scrambled (hashed) form of a random cookie, so each visitor counts once per page per day | Scores, profile answers, searches |
 | Feedback: yes/no and the comment, one per visitor per page (sending again replaces it) | |
 
-The cookie is called `mq_vid`. It is a random number and lasts a year. Visitors whose browser sends "Do Not Track" are not counted. The About page explains this to visitors in English and Arabic.
+The cookie is called `mq_vid`. It is a random number and lasts a year. Devices that open `stats.html` also get an `mq_team` cookie: they belong to the team, so their visits to any page are not counted (until that browser's cookies are cleared; opening the stats page again renews it). Visitors whose browser sends "Do Not Track" are not counted. The About page explains this to visitors in English and Arabic.
 
 | File | What it does |
 | :--- | :--- |
@@ -52,6 +52,23 @@ Invoke-RestMethod http://localhost:8080/api/stats -Headers @{ "X-Stats-Key" = "l
 The site runs on **Cloud Run** (Google runs the program for you and gives it a web address) and saves to **Firestore**. Both have a free tier that a school site should stay inside, but Google still needs a billing account linked to the project.
 
 The project goes in the **students fall 2026** folder.
+
+### Our setup (done 2 December 2026)
+
+| | |
+| :--- | :--- |
+| Live site | https://moustaqbili-868464128056.me-central1.run.app |
+| Project ID | `moustaqbili-uas-2026` (folder Students Fall 2026) |
+| Region | `me-central1` (Doha), for both Cloud Run and Firestore |
+| Secrets | `stats-secrets.txt`, one folder **above** this project, so it is never in Git. `STATS_KEY` is the password for `stats.html` |
+
+**To upload a new version** after changing the site, from the `moustaqbiliproject` folder (the secrets are already saved in Cloud Run, so leave them out):
+
+```powershell
+gcloud run deploy moustaqbili --source . --project moustaqbili-uas-2026 --region me-central1
+```
+
+The steps below are how it was first set up.
 
 ### 1. Sign in (you)
 
