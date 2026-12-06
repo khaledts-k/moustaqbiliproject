@@ -14,9 +14,9 @@ const SITE_CONFIG = {
   askEmail: "meshoabul@gmail.com"
 };
 
-// The top menu: the search (home page) and the More info page
+// The top menu: the home page and the More info page
 const SITE_NAV = [
-  { href: "index.html", key: "nav_home", label: "Search" },
+  { href: "index.html", key: "nav_home", label: "Home" },
   { href: "navigate.html", key: "nav_navigate", label: "More info" }
 ];
 
@@ -51,8 +51,6 @@ function renderSiteHeader() {
   const slot = document.getElementById("site-header");
   if (!slot) return;
   const page = currentPageFile();
-  // On the search page the header box keeps what the student searched for
-  const query = (page === "index.html" || page === "search.html") ? (new URLSearchParams(window.location.search).get("q") || "") : "";
 
   const desktopLinks = SITE_NAV.map(item => {
     const active = item.href === page;
@@ -102,32 +100,13 @@ function renderSiteHeader() {
       ${mobileLinks}
     </div>
 
-    <div class="site-search-bar">
-      <form action="index.html" method="get" role="search" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2">
-        <label for="site-search-input" class="sr-only" data-i18n="site_search_label">Search the site</label>
-        <div class="relative flex-1 min-w-0">
-          <span class="site-search-icon" aria-hidden="true">${SEARCH_ICON}</span>
-          <input id="site-search-input" name="q" type="search" autocomplete="off" value="${escapeAttr(query)}"
-            placeholder="Search majors, countries, Qudrat, questions..." data-i18n-placeholder="site_search_placeholder"
-            class="site-search-input">
-        </div>
-        <button type="submit" class="site-search-btn" data-i18n="site_search_btn">Search</button>
-      </form>
-    </div>
+    <!-- The site search bar is hidden for now. To bring it back, restore the "site-search-bar"
+         block and its "/" keyboard shortcut from git history (the commit before "Tailor page"). -->
   </header>`;
 
   // Clicks are wired here, not with onclick="...", because the pages' security policy blocks inline code
   document.querySelector("[data-theme-toggle]")?.addEventListener("click", toggleTheme);
   document.querySelector("[data-lang-toggle]")?.addEventListener("click", () => toggleLanguage());
-
-  // "/" jumps to the search box from anywhere (unless already typing somewhere)
-  document.addEventListener("keydown", e => {
-    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
-    const tag = (document.activeElement?.tagName || "").toLowerCase();
-    if (["input", "textarea", "select"].includes(tag) || document.activeElement?.isContentEditable) return;
-    e.preventDefault();
-    document.getElementById("site-search-input")?.focus();
-  });
 }
 
 function escapeAttr(str) {
@@ -199,7 +178,7 @@ const TOP_HAT_ICON = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor"
 function renderHelpButton() {
   const page = currentPageFile();
   document.querySelectorAll("[data-potato]").forEach(el => { el.innerHTML = POTATO_ICON; });
-  if (page === "navigate.html") return; // already on the help page
+  if (page === "navigate.html" || page === "tailor.html") return; // already on the help page, or on the welcome screen
 
   const prompt = page === "index.html" ? `
     <a href="navigate.html" class="help-callout">
