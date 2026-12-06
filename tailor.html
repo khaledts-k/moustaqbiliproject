@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Security policy: only this site's own scripts may run, so injected code is blocked. Add a host here before loading anything new from another site. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Welcome | moustaqbili</title>
+  <!-- Site icon (browser tab, bookmarks, phone home screen): assets/img/favicon.svg -->
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Tailwind styles, built from tailwind.config.js (see README). Loaded last so it wins over styles.css, as before. -->
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+</head>
+<!-- The Tailor page: the required welcome screen, then "What do you want to see?".
+     Every first-time visitor is sent here (require-tailor.js). The feature list is in
+     assets/js/tailor-data.js; the screens are drawn by initTailorPage() in app.js. -->
+<body class="page-tailor">
+
+  <main id="tailor-root" class="tl gov-hero-gradient">
+    <noscript>
+      <div class="onb-screen">
+        <h1 class="onb-title">Welcome to Moustaqbili!</h1>
+        <p class="onb-desc">This page needs JavaScript. <a class="underline" href="index.html">Go to the site</a>.</p>
+      </div>
+    </noscript>
+  </main>
+
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/tailor-data.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

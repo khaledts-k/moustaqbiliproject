@@ -12,8 +12,9 @@
  *   - the "Tour" tab on the side of every page (initTourTab in app.js) starts that page's tour;
  *     pages without their own tour (About, statistics...) open the home page tour
  *   - home page: "Start tour" on the last welcome screen, and the button at the bottom
- *   - other pages: a pill at the top offers the page's tour on the first visit to that
- *     page, and hides itself after 15 seconds (initTourOffer below)
+ *   - every page: a pill at the top offers the page's tour on each visit, until that page's
+ *     tour has been taken, and hides itself after 15 seconds (initTourOffer below). Right
+ *     after the welcome / Tailor page it suggests the tour of the whole site instead.
  * Loaded on every page after i18n.js and app.js (it uses t(), isArabic(), currentPageFile()).
  *
  * To add or change a step: edit TOURS (a CSS selector for the feature) and put its title
@@ -23,16 +24,15 @@
 
 const TOUR_SEEN_KEY = "moustaqbili_tour_seen";
 
-const TOUR_OFFERED_KEY = "moustaqbili_tour_offered"; // pages whose pill has been shown
+const TOUR_TAKEN_KEY = "moustaqbili_tour_taken"; // pages whose tour has been taken: the pill stops there
 const TOUR_OFFER_SECONDS = 15;
 
 // One tour per page file. Each part has an id (its name is tour_part_<id> in i18n.js).
 const TOURS = {
   "index.html": [
-  { id: "search", steps: [
-    { id: "search", target: "#search-page-form" },
-    { id: "examples", target: "#home-examples-drop" },
-    { id: "foryou", target: "#for-you" }             // only after the welcome questions
+  { id: "picks", steps: [
+    { id: "picks", target: "#my-picks" },            // what was chosen on the Tailor page
+    { id: "foryou", target: "#for-you" }             // only after the major / grade questions
   ] },
   { id: "page", steps: [
     { id: "gpa", target: "#home-gpa" },
@@ -258,8 +258,9 @@ function endTour() {
   root.classList.remove("is-in");
   document.body.classList.remove("tour-open");
   setTimeout(() => root.remove(), 250);
-  // Taken once: the last welcome screen stops offering "Start tour"
+  // Taken once: the last welcome screen stops offering "Start tour", and this page's pill stops
   try { localStorage.setItem(TOUR_SEEN_KEY, "1"); } catch (e) { /* not kept: it is offered again */ }
+  tourMarkTaken(currentPageFile());
   lastFocus?.focus?.({ preventScroll: true });
 }
 
@@ -433,34 +434,45 @@ document.querySelectorAll("[data-tour-start]").forEach(btn => btn.addEventListen
 }));
 
 // -------------------------------------------------------------------------
-// The offer pill: "New to this page? Take a quick tour." at the top of the screen, on the
-// first visit to each page. On the home page it greets the visitor once the welcome
-// questions close (offerSiteTour). It hides itself after 15 seconds (the bar
-// shrinks to show the time left; pointing at it or tabbing into it pauses the timer).
-// The Tour tab on the side starts the same tour at any time.
+// The offer pill: "New to this page? Take a quick tour." at the top of the screen, on every
+// visit to a page with a tour, until that page's tour has been taken. Right after the welcome /
+// Tailor page it says "Welcome! Want a quick tour of the site?" instead. It hides itself after
+// 15 seconds (the bar shrinks to show the time left; pointing at it or tabbing into it pauses
+// the timer). The Tour tab on the side starts the same tour at any time.
 // -------------------------------------------------------------------------
 let tourOffer = null;
 
-// Note that this page's pill has been shown. False if it was shown before (or cannot be remembered)
-function tourMarkOffered(page) {
-  let offered = [];
-  try { offered = JSON.parse(localStorage.getItem(TOUR_OFFERED_KEY) || "[]"); } catch (e) { return false; /* cannot remember: do not offer every time */ }
-  if (offered.includes(page)) return false;
-  try { localStorage.setItem(TOUR_OFFERED_KEY, JSON.stringify([...offered, page])); } catch (e) { return false; }
-  return true;
+function tourTakenPages() {
+  try { return JSON.parse(localStorage.getItem(TOUR_TAKEN_KEY) || "[]"); } catch (e) { return []; }
+}
+function tourMarkTaken(page) {
+  const taken = tourTakenPages();
+  if (taken.includes(page)) return;
+  try { localStorage.setItem(TOUR_TAKEN_KEY, JSON.stringify([...taken, page])); } catch (e) { /* not kept: offered again */ }
+}
+
+// Set by the Tailor page when it sends the visitor on (read once): "welcome" after the first visit
+function takeWelcomeFlag() {
+  try {
+    const v = sessionStorage.getItem("moustaqbili_offer_tour");
+    sessionStorage.removeItem("moustaqbili_offer_tour");
+    return v;
+  } catch (e) { return null; }
 }
 
 function initTourOffer() {
+  if (new URLSearchParams(location.search).get("tour") === "1") return; // the tour is starting anyway
+  // Just left the welcome screen: suggest the tour of the whole site (even on a page without a tour of its own)
+  if (takeWelcomeFlag() === "welcome") { showTourOffer("tour_offer_home_text"); return; }
   const page = currentPageFile();
-  if (page === "index.html" || !pageTour() || new URLSearchParams(location.search).get("tour") === "1") return;
-  if (tourMarkOffered(page)) showTourOffer("tour_offer_text");
+  if (!pageTour() || tourTakenPages().includes(page)) return;
+  showTourOffer("tour_offer_text");
 }
 
-// Home page, once the welcome questions close without starting the tour: greet the visitor with
-// the same pill, suggesting the site tour. Only if they have never taken it, and only once
+// After the major / grade questions on the home page close without starting the tour
 function offerSiteTour() {
-  if (tourState || tourOffer || tourSeen() || !pageTour() || !tourMarkOffered(currentPageFile())) return;
-  setTimeout(() => showTourOffer("tour_offer_home_text"), 500); // after the welcome has faded away
+  if (tourState || tourOffer || !pageTour() || tourTakenPages().includes(currentPageFile())) return;
+  setTimeout(() => showTourOffer("tour_offer_home_text"), 500); // after the questions have faded away
 }
 
 function showTourOffer(textKey) {
@@ -505,7 +517,8 @@ function showTourOffer(textKey) {
   pill.addEventListener("mouseleave", resume);
   pill.addEventListener("focusin", pause);
   pill.addEventListener("focusout", () => setTimeout(resume, 0));
-  pill.querySelector("[data-offer-start]").addEventListener("click", startTour);
+  // A page without its own tour opens the home page tour
+  pill.querySelector("[data-offer-start]").addEventListener("click", () => pageTour() ? startTour() : (location.href = "index.html?tour=1"));
   pill.querySelector("[data-offer-close]").addEventListener("click", hideTourOffer);
   window.addEventListener("languageChanged", label);
   tourOffer = { pill, stop: () => { clearTimeout(timer); window.removeEventListener("languageChanged", label); } };

@@ -1856,6 +1856,32 @@ body.onb-open { overflow: hidden; }
 .onb-chips li { padding: 0.35rem 0.8rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25); font-weight: 700; font-size: 0.875rem; }
 @media (prefers-reduced-motion: reduce) { .onb, .onb-screen, .onb-bar > i { transition: none !important; } .onb-screen.is-out { transform: none; } }
 
+/* =========================================================================
+   Tailor page (tailor.html, initTailorPage in app.js): the required welcome screen, then
+   "What do you want to see?". Same dark olive and amber as the welcome questions above:
+   it reuses the .onb-* pieces and adds the feature dropdowns and the bar at the bottom.
+   ========================================================================= */
+.tl { min-height: 100vh; color: #fff; display: flex; flex-direction: column; }
+.tl .onb-welcome { min-height: calc(100vh - 4.5rem); }
+.tl-features { max-width: none; }
+.tl-feature summary { padding: 0.9rem 1.1rem; }
+.tl-feature-name { display: flex; flex-direction: column; font-size: 1.1rem; font-weight: 800; }
+.tl-feature-desc { font-size: 0.85rem; font-weight: 500; color: #cbd5e1; margin-top: 0.1rem; }
+.tl-feature .onb-letter-count { margin-inline-start: auto; white-space: nowrap; }
+.tl-feature summary::after { margin-inline-start: 0.5rem; flex-shrink: 0; }
+.tl-feature .onb-letter-count.tl-has { color: #fbbf24; font-weight: 700; }
+.tl-feature-body { padding: 0.75rem 0.25rem 0.5rem; }
+.tl-feature-body .onb-grid { margin-top: 0.6rem; }
+/* The bar with "Show my site": stays at the bottom of the screen while scrolling the list */
+.tl-bar { position: sticky; bottom: 0; margin: 2rem -1.25rem 0; padding: 0.9rem 1.25rem 1rem;
+  background: rgba(20, 28, 18, 0.94); border-top: 1px solid rgba(255, 255, 255, 0.15); backdrop-filter: blur(6px); }
+.tl-bar-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.tl-count { font-weight: 700; font-size: 0.95rem; margin-inline-end: auto; }
+.tl-note { margin-top: 0.4rem; }
+.tl .onb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.tl .onb-btn:disabled:hover { background: #fbbf24; }
+.tl a { color: inherit; }
+
 /* The "For you" box on the home page (renderForYou in app.js) */
 .fy { margin-bottom: 1.5rem; padding: 1.25rem; border-radius: 0.75rem; background: #fff; border: 1px solid #cbd5e1; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
 .fy-chips { margin-top: 0; }

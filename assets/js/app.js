@@ -14,25 +14,23 @@
 document.addEventListener("DOMContentLoaded", () => {
   // The search page moved to the home page: keep old links (search.html?q=...) working
   if (currentPageFile() === "search.html") { location.replace(`index.html${location.search}${location.hash}`); return; }
+  // The required welcome + "What do you want to see?" page: a page of its own, without the side tabs
+  if (currentPageFile() === "tailor.html") { initTailorPage(); return; }
   initCommonNav();
   loadLiveRates();
 
   const page = currentPageFile();
   if (page === "index.html") {
-    initSearchPage();          // the home page is the search engine
+    initSearchPage();          // answers for old links with a search (index.html?q=...); the search bar is hidden for now
     initLandingSearch();       // the folded-away filters
     initGpaCalculator();
-    initHeroLaunch();         // the rocket behind the search bar
+    initHeroLaunch();         // the rocket in the top box
+    renderMyPicks();          // "Your picks": shortcuts to what was chosen on the Tailor page
     renderForYou();           // the "For you" box, from the answers to the questions below
     applyProfileToFilters();
+    window.addEventListener("languageChanged", renderMyPicks);
     window.addEventListener("languageChanged", renderForYou);
-    initOnboarding();         // first visit: "Tailor the site to you" questions
-    // "Your Tailor" opens the questions right here
-    document.addEventListener("click", e => {
-      if (!e.target.closest("[data-tailor-fab]")) return;
-      e.preventDefault();
-      openOnboarding(!tailoredProfile());
-    });
+    initOnboarding();         // the major / grade questions, when opened with index.html?tailor=1
   }
   if (page === "navigate.html") initSearchGuideVideo(); // "Start here" lives on the More info page
   if (page === "results.html") initResultsPage();
@@ -459,8 +457,7 @@ function initOnboarding() {
     openOnboarding(!tailoredProfile());
     return;
   }
-  if (loadProfile() || params.get("q") || location.hash || !storageWorks()) return;
-  openOnboarding(true);
+  // The first-visit welcome now lives on the Tailor page (tailor.html), so nothing opens by itself here
 }
 
 // welcome: start with the "Welcome to Moustaqbili!" screen (first visit), not when changing answers
@@ -679,6 +676,177 @@ function openOnboarding(welcome = false) {
   window.addEventListener("languageChanged", draw);
   document.addEventListener("keydown", onKey);
   draw();
+}
+
+// =========================================================================
+// The Tailor page (tailor.html): the required welcome screen, then "What do you want to see?":
+// each feature (Qudrat, Scholarships...) opens into sub-features to pick. The list is in
+// tailor-data.js; the picks stay in this browser and become "Your picks" on the home page.
+// require-tailor.js sends every first-time visitor here. Styles: "Tailor page" in styles.css.
+// =========================================================================
+const TAILOR_KEY = "moustaqbili_tailor";
+
+function loadTailor() {
+  try { return JSON.parse(localStorage.getItem(TAILOR_KEY)) || null; } catch (e) { return null; }
+}
+
+// Where to go when done: only a page of this site (?next=qudrat.html#rules), never another website
+function tailorNext() {
+  const next = new URLSearchParams(location.search).get("next") || "";
+  return /^[a-z0-9-]+\.html([?#].*)?$/i.test(next) && !next.startsWith("tailor.html") ? next : "index.html";
+}
+
+function initTailorPage() {
+  const root = document.getElementById("tailor-root");
+  if (!root) return;
+  const features = window.TAILOR_FEATURES || [];
+  const saved = loadTailor();
+  const picks = new Set(saved && saved.picks ? saved.picks : []);
+  const open = new Set();
+  // First visit: the welcome screen first (required: no skip). Changing picks later: straight to the list
+  let screen = saved && saved.done ? "pick" : "welcome";
+
+  function welcomeHtml() {
+    return `
+      <div class="onb-screen onb-welcome tl-screen is-out" data-tl-start>
+        <p class="onb-badge">${t('onb_welcome_badge')}</p>
+        <h1 id="tl-title" class="onb-title" tabindex="-1">${t('onb_welcome_title')}</h1>
+        <p class="onb-desc">${t('tl_welcome_desc')}</p>
+        <div class="onb-nav"><button type="button" class="onb-btn onb-btn-big">${t('onb_welcome_btn')} <span aria-hidden="true">${isArabic() ? "←" : "→"}</span></button></div>
+        <p class="onb-small">${t('tl_welcome_note')}</p>
+      </div>`;
+  }
+
+  function featureHtml(f) {
+    const n = f.subs.filter(s => picks.has(s.id)).length;
+    const all = n === f.subs.length;
+    return `
+      <details class="onb-letter tl-feature" data-feature="${f.id}" ${open.has(f.id) ? "open" : ""}>
+        <summary>
+          <span class="tl-feature-name">${escapeHtml(L(f, 'title'))}<span class="tl-feature-desc">${escapeHtml(L(f, 'desc'))}</span></span>
+          <span class="onb-letter-count ${n ? "tl-has" : ""}">${t('tl_n_of_m').replace("{n}", n).replace("{m}", f.subs.length)}</span>
+        </summary>
+        <div class="tl-feature-body">
+          <button type="button" class="onb-link" data-tl-all="${f.id}">${all ? t('tl_clear_all') : t('tl_pick_all')}</button>
+          <div class="onb-grid onb-grid-tight">${f.subs.map(s => `
+            <button type="button" class="onb-opt ${picks.has(s.id) ? "is-on" : ""}" data-tl-sub="${s.id}" aria-pressed="${picks.has(s.id)}">
+              ${escapeHtml(L(s, 'title'))}<span class="onb-opt-sub">${escapeHtml(L(s, 'desc'))}</span>
+            </button>`).join("")}
+          </div>
+        </div>
+      </details>`;
+  }
+
+  function pickHtml() {
+    const total = features.reduce((n, f) => n + f.subs.length, 0);
+    return `
+      <div class="onb-screen tl-screen is-out">
+        <p class="onb-badge">${t('tl_badge')}</p>
+        <h1 id="tl-title" class="onb-title" tabindex="-1">${t('tl_title')}</h1>
+        <p class="onb-desc">${t('tl_desc')}</p>
+        <div class="onb-letters tl-features">${features.map(featureHtml).join("")}</div>
+        <div class="tl-bar">
+          <div class="tl-bar-inner">
+            <p class="tl-count" aria-live="polite">${picks.size ? t('tl_count').replace("{n}", picks.size) : t('tl_none')}</p>
+            <button type="button" class="onb-link" data-tl-everything>${picks.size === total ? t('tl_clear_all') : t('tl_everything')}</button>
+            <button type="button" class="onb-btn" data-tl-go ${picks.size ? "" : "disabled"}>${t('tl_go')}</button>
+          </div>
+          <p class="onb-small tl-note">${t('tl_saved_note')}</p>
+        </div>
+      </div>`;
+  }
+
+  function draw(fade = false) {
+    root.innerHTML = `
+      <div class="onb-top">
+        <span class="onb-brand">moustaqbili <span aria-hidden="true">|</span> مستقبلي</span>
+        <button type="button" class="onb-lang" data-tl-lang>${t('btn_lang_toggle')}</button>
+      </div>
+      ${screen === "welcome" ? welcomeHtml() : pickHtml()}`;
+    document.title = `${screen === "welcome" ? t('onb_welcome_title') : t('tl_title')} | moustaqbili`;
+    const s = root.querySelector(".tl-screen");
+    if (fade) requestAnimationFrame(() => requestAnimationFrame(() => s.classList.remove("is-out")));
+    else s.classList.remove("is-out");
+
+    root.querySelector("[data-tl-lang]").addEventListener("click", () => toggleLanguage());
+    // Welcome: the button, or a click anywhere on the screen, fades into the list
+    root.querySelector("[data-tl-start]")?.addEventListener("click", () => {
+      s.classList.add("is-out");
+      setTimeout(() => { screen = "pick"; draw(true); root.querySelector("#tl-title").focus({ preventScroll: true }); scrollTo(0, 0); }, 260);
+    });
+    root.querySelectorAll(".tl-feature").forEach(d => d.addEventListener("toggle", () => {
+      if (d.open) open.add(d.dataset.feature); else open.delete(d.dataset.feature);
+    }));
+    root.querySelectorAll("[data-tl-sub]").forEach(b => b.addEventListener("click", () => {
+      const id = b.dataset.tlSub;
+      if (picks.has(id)) picks.delete(id); else picks.add(id);
+      redraw(`[data-tl-sub="${id}"]`);
+    }));
+    root.querySelectorAll("[data-tl-all]").forEach(b => b.addEventListener("click", () => {
+      const f = features.find(x => x.id === b.dataset.tlAll);
+      const all = f.subs.every(s => picks.has(s.id));
+      f.subs.forEach(s => all ? picks.delete(s.id) : picks.add(s.id));
+      redraw(`[data-tl-all="${f.id}"]`);
+    }));
+    root.querySelector("[data-tl-everything]")?.addEventListener("click", () => {
+      const ids = features.flatMap(f => f.subs.map(s => s.id));
+      const all = ids.every(id => picks.has(id));
+      ids.forEach(id => all ? picks.delete(id) : picks.add(id));
+      redraw("[data-tl-everything]");
+    });
+    root.querySelector("[data-tl-go]")?.addEventListener("click", finish);
+  }
+
+  // Redraw in place after a pick, keeping the scroll position and the focused button
+  function redraw(focusSel) {
+    const y = scrollY;
+    draw();
+    scrollTo(0, y);
+    root.querySelector(focusSel)?.focus({ preventScroll: true });
+  }
+
+  function finish() {
+    if (!picks.size) return;
+    try {
+      localStorage.setItem(TAILOR_KEY, JSON.stringify({ picks: [...picks], done: true }));
+      // The next page suggests the spotlight tour (tour.js reads this once)
+      sessionStorage.setItem("moustaqbili_offer_tour", saved && saved.done ? "page" : "welcome");
+    } catch (e) { /* storage blocked: require-tailor.js lets them in anyway */ }
+    location.href = tailorNext();
+  }
+
+  window.addEventListener("languageChanged", () => draw());
+  draw(true);
+}
+
+// "Your picks" on the home page: the sub-features chosen on the Tailor page, under their feature
+function renderMyPicks() {
+  const box = document.getElementById("my-picks");
+  if (!box) return;
+  const picks = new Set((loadTailor() || {}).picks || []);
+  const groups = (window.TAILOR_FEATURES || []).map(f => ({ f, subs: f.subs.filter(s => picks.has(s.id)) })).filter(g => g.subs.length);
+  if (!groups.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `
+    <section class="fy mp" aria-labelledby="mp-title">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+        <div>
+          <h2 id="mp-title" class="text-lg font-extrabold text-slate-900">${t('mp_title')}</h2>
+          <p class="text-sm text-slate-600">${t('mp_desc')}</p>
+        </div>
+        <a href="tailor.html" class="tailor-btn">${t('mp_change')}</a>
+      </div>
+      <div class="space-y-5">${groups.map(g => `
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-800 mb-2">${escapeHtml(L(g.f, 'title'))}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${g.subs.map(s => `
+            <a href="${s.url}" class="fy-card">
+              <span class="block text-sm font-bold text-slate-900">${escapeHtml(L(s, 'title'))}</span>
+              <span class="block text-xs text-slate-600 mt-0.5">${escapeHtml(L(s, 'desc'))}</span>
+            </a>`).join("")}
+          </div>
+        </div>`).join("")}
+      </div>
+    </section>`;
 }
 
 // Short "what you told us" labels, for the last screen and the For you box
@@ -4537,11 +4705,12 @@ function initTourTab() {
 window.initTourTab = initTourTab;
 
 // "Your Tailor" side tab: a top hat just above "More info" on every page. It opens the
-// tailor-the-site questions (in place on the home page; other pages go to index.html?tailor=1).
+// Tailor page ("What do you want to see?"), which comes back to this page when done.
 function initTailorTab() {
   if (currentPageFile() === "search.html") return; // it forwards to the home page
+  const back = encodeURIComponent(currentPageFile() + location.search + location.hash);
   document.body.insertAdjacentHTML("beforeend", `
-    <a href="index.html?tailor=1" id="tailor-tab" class="tailor-tab" data-tailor-fab>
+    <a href="tailor.html?next=${back}" id="tailor-tab" class="tailor-tab" data-tailor-fab>
       ${typeof TOP_HAT_ICON === "string" ? TOP_HAT_ICON : ""}
       <span class="tailor-tab-text"></span>
     </a>`);
