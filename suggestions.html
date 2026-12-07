@@ -12,7 +12,8 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script src="assets/js/theme.js"></script>
-  <!-- Sends first-time visitors to the required welcome / Tailor page (tailor.html) -->
+  <!-- The Tailor page picks: first-time visitors go to tailor.html; what was not picked is hidden -->
+  <script src="assets/js/tailor-data.js"></script>
   <script src="assets/js/require-tailor.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,7 +50,7 @@
         </div>
       </section>
 
-      <div class="mb-6 border-t border-slate-200 pt-8" data-sidebar-hide>
+      <div class="mb-6 border-t border-slate-200 pt-8" data-sidebar-hide data-tailor="a-websites a-tests a-gov">
         <h2 class="text-xl font-extrabold text-slate-900" data-i18n="sug_university_title">Apply to the university</h2>
         <p class="helper-text mt-1" data-i18n="sug_university_desc">The websites for applying to universities abroad and booking your tests.</p>
       </div>

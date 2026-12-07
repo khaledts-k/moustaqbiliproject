@@ -17,6 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // The required welcome + "What do you want to see?" page: a page of its own, without the side tabs
   if (currentPageFile() === "tailor.html") { initTailorPage(); return; }
   initCommonNav();
+  if (document.documentElement.classList.contains("tl-off")) { initNotOnMySite(); initUpdateNote(); return; }
   loadLiveRates();
 
   const page = currentPageFile();
@@ -703,6 +704,11 @@ function initTailorPage() {
   const saved = loadTailor();
   const picks = new Set(saved && saved.picks ? saved.picks : []);
   const open = new Set();
+  // "Add it to my site" on a page that was not picked (tailor.html?add=qudrat.html): pick its parts and open its topic
+  const add = new URLSearchParams(location.search).get("add");
+  if (add) features.forEach(f => f.subs.forEach(s => {
+    if (s.url.split("#")[0] === add) { picks.add(s.id); open.add(f.id); }
+  }));
   // First visit: the welcome screen first (required: no skip). Changing picks later: straight to the list
   let screen = saved && saved.done ? "pick" : "welcome";
 
@@ -819,6 +825,27 @@ function initTailorPage() {
   draw(true);
 }
 
+// A page that was not picked on the Tailor page (require-tailor.js hid its content):
+// say so, and offer to add it, or to go home
+function initNotOnMySite() {
+  const page = currentPageFile();
+  const back = encodeURIComponent(page + location.search + location.hash);
+  const draw = () => {
+    document.getElementById("not-on-site")?.remove();
+    document.querySelector("main")?.insertAdjacentHTML("beforebegin", `
+      <section id="not-on-site" class="flex-grow max-w-2xl w-full mx-auto px-4 sm:px-6 py-16 text-center">
+        <h1 class="text-2xl font-extrabold text-slate-900">${t('tl_off_title')}</h1>
+        <p class="text-base text-slate-600 mt-2">${t('tl_off_desc')}</p>
+        <div class="flex flex-wrap justify-center gap-3 mt-6">
+          <a href="tailor.html?add=${encodeURIComponent(page)}&next=${back}" class="px-5 py-2.5 rounded-lg bg-olive-900 hover:bg-olive-800 text-white text-sm font-bold">${t('tl_off_add')}</a>
+          <a href="index.html" class="px-5 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-sm font-bold">${t('home_go_home')}</a>
+        </div>
+      </section>`);
+  };
+  draw();
+  window.addEventListener("languageChanged", draw);
+}
+
 // "Your picks" on the home page: the sub-features chosen on the Tailor page, under their feature
 function renderMyPicks() {
   const box = document.getElementById("my-picks");
@@ -868,6 +895,10 @@ function renderForYou() {
   const p = loadProfile();
   if (new URLSearchParams(location.search).get("q")) { box.innerHTML = ""; return; } // a search is showing
 
+  // The questions lead to programmes and scores: only offered if one of those pages was picked
+  const T = window.TAILOR;
+  if (T && !T.pageAllowed("results.html") && !T.pageAllowed("score.html")) { box.innerHTML = ""; return; }
+
   if (!p || !p.done) {
     box.innerHTML = `
       <button type="button" class="fy-start" data-onb-open>
@@ -912,6 +943,10 @@ function renderForYou() {
   if (p.stage === "early") cards.push({ label: t('fy_early'), title: t('fy_early_title'), body: t('fy_early_desc'), url: "suggestions.html" });
   else cards.push({ label: t('fy_june'), title: t('fy_june_title'), body: t('fy_june_desc'), url: "apply-june.html" });
 
+  // Only cards for parts of the site that were picked on the Tailor page
+  const shown = cards.filter(c => !T || T.allowed(c.url));
+  cards.length = 0;
+  cards.push(...shown);
   const chips = profileChips(p);
   box.innerHTML = `
     <section class="fy" aria-labelledby="fy-title">
@@ -1637,6 +1672,8 @@ function initResultsPage() {
   function renderResults() {
     renderFilterChips();
     updateMeritToggleBtnUI();
+    // "Find programmes" not picked on the Tailor page: only the majors list (in the cards view) is left
+    if (window.TAILOR && !window.TAILOR.picked("s-find")) view = "cards";
 
     document.getElementById("pathway-view")?.classList.toggle("hidden", view !== "pathway");
     document.getElementById("cards-view")?.classList.toggle("hidden", view !== "cards");
@@ -4570,12 +4607,14 @@ function sidebarShell() {
 }
 
 function buildPageSidebar() {
-  const found = (PAGE_SIDEBAR[currentPageFile()] || []).map(sel => document.querySelector(sel)).filter(Boolean);
+  // Sections that were not picked on the Tailor page stay out of the panel too
+  const found = (PAGE_SIDEBAR[currentPageFile()] || []).map(sel => document.querySelector(sel))
+    .filter(el => el && (!window.TAILOR || window.TAILOR.shown(el.id)));
   const panel = sidebarShell();
   // Pages: everything that is not in the top menu (SITE_PAGES in layout.js)
   const here = currentPageFile();
   panel.querySelector("#page-sidebar-pages-title").textContent = t('sidebar_pages');
-  panel.querySelector(".page-sidebar-page-links").innerHTML = (typeof SITE_PAGES !== "undefined" ? SITE_PAGES : []).map(p => `
+  panel.querySelector(".page-sidebar-page-links").innerHTML = (typeof SITE_PAGES !== "undefined" ? SITE_PAGES : []).filter(p => !window.TAILOR || window.TAILOR.pageAllowed(p.href)).map(p => `
     <li><a href="${p.href}" class="page-sidebar-link ${p.href === here ? "is-current" : ""}" ${p.href === here ? 'aria-current="page"' : ""}>${t(p.key)}</a></li>`).join("");
   panel.querySelector(".page-sidebar-onpage").textContent = t('sidebar_on_page');
   panel.querySelector(".page-sidebar-onpage").classList.toggle("hidden", !found.length);
@@ -4780,6 +4819,14 @@ function initToolsSidebar() {
   window.addEventListener("fxUpdated", renderToolsPanel);
 }
 
+// Which calculators were picked on the Tailor page, in the panel's order:
+// currency (with "What the Ministry pays"), GPA, scholarship score, Qudrat equivalent
+function toolPicked(i) {
+  const T = window.TAILOR;
+  if (!T) return true;
+  return [T.picked("m-money"), T.picked("c-gpa"), T.picked("s-score") || T.picked("c-score"), T.picked("q-calc") || T.picked("c-qudrat")][i];
+}
+
 function renderToolsPanel() {
   const panel = document.getElementById("tools-panel");
   if (!panel) return;
@@ -4824,7 +4871,9 @@ function renderToolsPanel() {
       <p class="text-xs text-slate-500 mt-2">${t('gpa_ref_note')}</p>` },
     { title: t('nav_score'), body: `<p class="text-xs text-slate-600 mb-3">${t('score_desc')}</p>${openLink("score.html", "score.html")}` },
     { title: t('equiv_title'), body: `<p class="text-xs text-slate-600 mb-3">${t('equiv_desc')}</p>${openLink("qudrat.html#equivalent", "qudrat.html")}` }
-  ];
+  ].filter((tool, i) => toolPicked(i));
+  // No calculator picked: no "Calculators" tab
+  document.getElementById("tools-tab").style.display = tools.length ? "" : "none";
 
   document.querySelector("#tools-tab .tools-tab-text").textContent = t('tools_tab');
   document.getElementById("tools-tab").setAttribute("aria-label", t('tools_title'));
@@ -4844,6 +4893,7 @@ function renderToolsPanel() {
   const amountEl = panel.querySelector("#tools-calc-amount");
   const fromEl = panel.querySelector("#tools-calc-from");
   const toEl = panel.querySelector("#tools-calc-to");
+  if (amountEl) {
   const updateMoney = () => {
     Object.assign(toolsState, { amount: amountEl.value, from: fromEl.value, to: toEl.value });
     const amount = parseFloat(amountEl.value);
@@ -4860,9 +4910,11 @@ function renderToolsPanel() {
     updateMoney();
   });
   updateMoney();
+  }
 
   // GPA to %
   const gpaEl = panel.querySelector("#tools-gpa");
+  if (gpaEl) {
   const updateGpa = () => {
     toolsState.gpa = gpaEl.value;
     const gpa = parseFloat(gpaEl.value);
@@ -4875,6 +4927,7 @@ function renderToolsPanel() {
   };
   gpaEl.addEventListener("input", updateGpa);
   updateGpa();
+  }
 
   setToolsItem(toolsState.item, false); // keep the open calculator open across a redraw
 }
