@@ -873,6 +873,7 @@ function initNotOnMySite() {
 }
 
 // "Your picks" on the home page: the sub-features chosen on the Tailor page, under their feature
+// "Your picks" on the home page: a Go button (straight to the first thing they picked) and a card per pick
 function renderMyPicks() {
   const box = document.getElementById("my-picks");
   if (!box) return;
@@ -883,7 +884,10 @@ function renderMyPicks() {
     <section class="fy mp" aria-labelledby="mp-title">
       <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
         <div>
-          <h2 id="mp-title" class="text-lg font-extrabold text-slate-900">${t('mp_title')}</h2>
+          <div class="flex items-center gap-3">
+            <h2 id="mp-title" class="text-lg font-extrabold text-slate-900">${t('mp_title')}</h2>
+            <a href="${groups[0].subs[0].url}" class="mp-go" title="${escapeHtml(t('mp_go_title').replace("{name}", L(groups[0].subs[0], 'title')))}">${t('mp_go')} <span aria-hidden="true">${isArabic() ? "←" : "→"}</span></a>
+          </div>
           <p class="text-sm text-slate-600">${t('mp_desc')}</p>
         </div>
         <a href="tailor.html" class="tailor-btn">${t('mp_change')}</a>

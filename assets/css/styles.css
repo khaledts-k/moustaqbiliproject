@@ -1899,6 +1899,10 @@ body.onb-open { overflow: hidden; }
   padding: 0.75rem 1rem; border-radius: 0.6rem; background: #f4f6f3; border: 1px solid #cbd7c7; }
 .tailor-btn { padding: 0.4rem 0.9rem; border-radius: 0.5rem; background: #fff; border: 1px solid #384f33; color: #222d1d; font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
 .tailor-btn:hover { background: #222d1d; color: #fff; }
+/* "Go" beside "Your picks" on the home page: opens the first thing the student picked */
+.mp-go { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.9rem; border-radius: 999px; background: #fbbf24; color: #222d1d; font-weight: 800; font-size: 0.85rem; white-space: nowrap; }
+.mp-go:hover { background: #f59e0b; }
+.mp-go:focus-visible { outline: 3px solid #384f33; outline-offset: 2px; }
 
 /* Site statistics page (renderStats in app.js): tiles, a one-colour bar chart, tables */
 .stats-tile { padding: 1rem 1.1rem; border-radius: 0.75rem; background: #fff; border: 1px solid #cbd5e1; }
