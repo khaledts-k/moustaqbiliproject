@@ -29,7 +29,13 @@
     saved = JSON.parse(localStorage.getItem("moustaqbili_tailor") || "null");
   } catch (e) { storage = false; }
   var active = storage && !!(saved && saved.done); // false: everything shows
-  var picks = active ? (saved.picks || []) : [];
+  var picks = active ? (saved.picks || []).slice() : [];
+  // A pick also brings what it needs to work (needs: [...] in tailor-data.js), even in picks saved before
+  for (var i = 0; i < picks.length; i++) {
+    subs.forEach(function (s) {
+      if (s.id === picks[i]) (s.needs || []).forEach(function (n) { if (picks.indexOf(n) < 0) picks.push(n); });
+    });
+  }
 
   var pageOf = function (url) { return (String(url).split("#")[0].split("?")[0]) || "index.html"; };
   var idsOf = function (sub) {
