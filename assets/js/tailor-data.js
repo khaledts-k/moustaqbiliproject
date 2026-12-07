@@ -14,6 +14,11 @@
  *   - in the HTML, data-tailor="id1 id2" on an element shows it only if one of those is picked
  * Pages no pick points to (About, Why no results?) are always there.
  *
+ * needs: [...]: other sub-features this one cannot work without (for example the home-page
+ * filters send you to the programme list). Picking it on the Tailor page picks those too;
+ * unpicking it unpicks them again (unless the student picked them on purpose), and
+ * unpicking a needed one unpicks everything that needs it. Old saved picks get them as well.
+ *
  * To add a sub-feature: give it a new id (never reuse or rename an old one: saved picks
  * use it), a title and a short line in both languages, and the page (and #section) it opens.
  * To add a whole feature: copy one block below and change it.
@@ -39,9 +44,9 @@ window.TAILOR_FEATURES = [
     descEn: "The Ministry of Higher Education's scholarship plan.", descAr: "خطة بعثات وزارة التعليم العالي.",
     subs: [
       { id: "s-find", url: "results.html", titleEn: "Find programmes", titleAr: "ابحث عن البرامج", descEn: "Every major and country in the plan.", descAr: "كل التخصصات والدول في الخطة." },
-      { id: "s-filters", url: "index.html#home-filters", titleEn: "Filter by country and grade", titleAr: "تصفية حسب الدولة والنسبة", descEn: "Pick a country, % and major on the home page.", descAr: "اختر الدولة والنسبة والتخصص من الصفحة الرئيسية." },
+      { id: "s-filters", url: "index.html#home-filters", needs: ["s-find"], titleEn: "Filter by country and grade", titleAr: "تصفية حسب الدولة والنسبة", descEn: "Pick a country, % and major on the home page.", descAr: "اختر الدولة والنسبة والتخصص من الصفحة الرئيسية." },
       { id: "s-majors", url: "results.html#plan-majors-section", titleEn: "Majors in the plan", titleAr: "تخصصات الخطة", descEn: "The lowest % each major takes.", descAr: "أقل نسبة يقبلها كل تخصص." },
-      { id: "s-score", url: "score.html", titleEn: "Check my score", titleAr: "افحص درجتي", descEn: "See which majors your grades reach.", descAr: "اعرف التخصصات التي تصلها درجاتك." },
+      { id: "s-score", url: "score.html", needs: ["s-find"], titleEn: "Check my score", titleAr: "افحص درجتي", descEn: "See which majors your grades reach.", descAr: "اعرف التخصصات التي تصلها درجاتك." },
       { id: "s-merit", url: "more-info.html#merit", titleEn: "Merit programme", titleAr: "برنامج التميز", descEn: "Top universities and their extra rules.", descAr: "أفضل الجامعات وشروطها الإضافية." }
     ]
   },
@@ -88,7 +93,7 @@ window.TAILOR_FEATURES = [
     descEn: "Quick tools for your grades.", descAr: "أدوات سريعة لدرجاتك.",
     subs: [
       { id: "c-gpa", url: "index.html#home-gpa", titleEn: "GPA to percentage", titleAr: "تحويل المعدل إلى نسبة", descEn: "Turn an American GPA into a Kuwaiti %.", descAr: "حوّل المعدل الأمريكي إلى نسبة كويتية." },
-      { id: "c-score", url: "score.html", titleEn: "Scholarship score", titleAr: "درجة البعثة", descEn: "Your score for each major.", descAr: "درجتك لكل تخصص." },
+      { id: "c-score", url: "score.html", needs: ["s-find"], titleEn: "Scholarship score", titleAr: "درجة البعثة", descEn: "Your score for each major.", descAr: "درجتك لكل تخصص." },
       { id: "c-qudrat", url: "qudrat.html#equivalent", titleEn: "Qudrat equivalent score", titleAr: "النسبة المكافئة للقدرات", descEn: "Kuwait University's admission formula.", descAr: "معادلة القبول في جامعة الكويت." }
     ]
   },

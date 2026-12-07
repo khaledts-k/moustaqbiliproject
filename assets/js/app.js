@@ -703,11 +703,33 @@ function initTailorPage() {
   const features = window.TAILOR_FEATURES || [];
   const saved = loadTailor();
   const picks = new Set(saved && saved.picks ? saved.picks : []);
+  const auto = new Set(saved && saved.auto ? saved.auto : []); // picked only because another pick needs them
   const open = new Set();
+  const allSubs = features.flatMap(f => f.subs);
+  const subOf = id => allSubs.find(s => s.id === id);
+  const needsOf = id => (subOf(id) || {}).needs || [];
+  // Picking something also picks what it needs to work (needs: [...] in tailor-data.js)
+  function pick(id, isAuto = false) {
+    if (picks.has(id)) { if (!isAuto) auto.delete(id); return; }
+    picks.add(id);
+    if (isAuto) auto.add(id); else auto.delete(id);
+    needsOf(id).forEach(n => pick(n, true));
+  }
+  // Unpicking: whatever needs it goes too, and what was only picked for it goes too
+  function unpick(id) {
+    if (!picks.has(id)) return;
+    picks.delete(id);
+    auto.delete(id);
+    [...picks].forEach(p => { if (needsOf(p).includes(id)) unpick(p); });
+    [...auto].forEach(a => { if (![...picks].some(p => needsOf(p).includes(a))) unpick(a); });
+  }
+  // Which picks need this one (shown on its button: "Needed for ...")
+  const neededFor = id => [...picks].filter(p => needsOf(p).includes(id)).map(p => L(subOf(p), 'title'));
+  [...picks].forEach(id => needsOf(id).forEach(n => pick(n, true))); // picks saved before a "needs" was added
   // "Add it to my site" on a page that was not picked (tailor.html?add=qudrat.html): pick its parts and open its topic
   const add = new URLSearchParams(location.search).get("add");
   if (add) features.forEach(f => f.subs.forEach(s => {
-    if (s.url.split("#")[0] === add) { picks.add(s.id); open.add(f.id); }
+    if (s.url.split("#")[0] === add) { pick(s.id); open.add(f.id); }
   }));
   // First visit: the welcome screen first (required: no skip). Changing picks later: straight to the list
   let screen = saved && saved.done ? "pick" : "welcome";
@@ -734,10 +756,14 @@ function initTailorPage() {
         </summary>
         <div class="tl-feature-body">
           <button type="button" class="onb-link" data-tl-all="${f.id}">${all ? t('tl_clear_all') : t('tl_pick_all')}</button>
-          <div class="onb-grid onb-grid-tight">${f.subs.map(s => `
+          <div class="onb-grid onb-grid-tight">${f.subs.map(s => {
+            const need = picks.has(s.id) ? neededFor(s.id) : [];
+            return `
             <button type="button" class="onb-opt ${picks.has(s.id) ? "is-on" : ""}" data-tl-sub="${s.id}" aria-pressed="${picks.has(s.id)}">
               ${escapeHtml(L(s, 'title'))}<span class="onb-opt-sub">${escapeHtml(L(s, 'desc'))}</span>
-            </button>`).join("")}
+              ${need.length ? `<span class="tl-needed">${escapeHtml(t('tl_needed_for').replace("{list}", need.join(isArabic() ? "، " : ", ")))}</span>` : ""}
+            </button>`;
+          }).join("")}
           </div>
         </div>
       </details>`;
@@ -785,19 +811,19 @@ function initTailorPage() {
     }));
     root.querySelectorAll("[data-tl-sub]").forEach(b => b.addEventListener("click", () => {
       const id = b.dataset.tlSub;
-      if (picks.has(id)) picks.delete(id); else picks.add(id);
+      if (picks.has(id)) unpick(id); else pick(id);
       redraw(`[data-tl-sub="${id}"]`);
     }));
     root.querySelectorAll("[data-tl-all]").forEach(b => b.addEventListener("click", () => {
       const f = features.find(x => x.id === b.dataset.tlAll);
       const all = f.subs.every(s => picks.has(s.id));
-      f.subs.forEach(s => all ? picks.delete(s.id) : picks.add(s.id));
+      f.subs.forEach(s => all ? unpick(s.id) : pick(s.id));
       redraw(`[data-tl-all="${f.id}"]`);
     }));
     root.querySelector("[data-tl-everything]")?.addEventListener("click", () => {
       const ids = features.flatMap(f => f.subs.map(s => s.id));
       const all = ids.every(id => picks.has(id));
-      ids.forEach(id => all ? picks.delete(id) : picks.add(id));
+      ids.forEach(id => all ? unpick(id) : pick(id));
       redraw("[data-tl-everything]");
     });
     root.querySelector("[data-tl-go]")?.addEventListener("click", finish);
@@ -814,7 +840,7 @@ function initTailorPage() {
   function finish() {
     if (!picks.size) return;
     try {
-      localStorage.setItem(TAILOR_KEY, JSON.stringify({ picks: [...picks], done: true }));
+      localStorage.setItem(TAILOR_KEY, JSON.stringify({ picks: [...picks], auto: [...auto], done: true }));
       // The next page suggests the spotlight tour (tour.js reads this once)
       sessionStorage.setItem("moustaqbili_offer_tour", saved && saved.done ? "page" : "welcome");
     } catch (e) { /* storage blocked: require-tailor.js lets them in anyway */ }
@@ -3393,6 +3419,7 @@ function scorePct(n) {
 }
 
 function scoreRow(name, url, meta, status) {
+  if (url && window.TAILOR && !window.TAILOR.allowed(url)) url = ""; // not on this student's site
   const title = url ? `<a href="${url}" class="font-bold text-slate-900 hover:underline">${name}</a>` : `<span class="font-bold text-slate-900">${name}</span>`;
   return `<li class="score-row"><div class="min-w-0">${title}<p class="text-xs text-slate-600 mt-0.5">${meta}</p></div><span class="score-chip score-chip-${status}">${t('score_st_' + status)}</span></li>`;
 }
