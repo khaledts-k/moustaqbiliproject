@@ -43,6 +43,9 @@ const MOON_ICON = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBo
 const SUN_ICON = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`;
 const SEARCH_ICON = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>`;
 
+// Only pages the student picked on the Tailor page (window.TAILOR, set by require-tailor.js)
+const onMySite = item => !window.TAILOR || window.TAILOR.pageAllowed(item.href);
+
 function currentPageFile() {
   return window.location.pathname.split("/").pop() || "index.html";
 }
@@ -52,12 +55,12 @@ function renderSiteHeader() {
   if (!slot) return;
   const page = currentPageFile();
 
-  const desktopLinks = SITE_NAV.map(item => {
+  const desktopLinks = SITE_NAV.filter(onMySite).map(item => {
     const active = item.href === page;
     return `<a href="${item.href}" class="py-2 transition ${active ? 'text-white font-bold border-b-2 border-amber-400' : 'text-slate-300 hover:text-white'}" ${active ? 'aria-current="page"' : ''} data-i18n="${item.key}">${item.label}</a>`;
   }).join("");
 
-  const mobileLinks = SITE_NAV.concat(SITE_PAGES).map(item => {
+  const mobileLinks = SITE_NAV.concat(SITE_PAGES).filter(onMySite).map(item => {
     const active = item.href === page;
     return `<a href="${item.href}" class="block px-3 py-2 rounded ${active ? 'text-white bg-olive-800' : 'text-slate-300 hover:text-white'}" data-i18n="${item.key}">${item.label}</a>`;
   }).join("");
@@ -124,7 +127,7 @@ function renderSiteFooter() {
   const slot = document.getElementById("site-footer");
   if (!slot) return;
 
-  const links = SITE_NAV.concat(SITE_PAGES)
+  const links = SITE_NAV.concat(SITE_PAGES).filter(onMySite)
     .map(item => `<a href="${item.href}" class="hover:text-white transition" data-i18n="${item.key}">${item.label}</a>`)
     .join("");
 
@@ -179,6 +182,7 @@ function renderHelpButton() {
   const page = currentPageFile();
   document.querySelectorAll("[data-potato]").forEach(el => { el.innerHTML = POTATO_ICON; });
   if (page === "navigate.html" || page === "tailor.html") return; // already on the help page, or on the welcome screen
+  if (!onMySite({ href: "navigate.html" })) return; // "How this site works" was not picked
 
   const prompt = page === "index.html" ? `
     <a href="navigate.html" class="help-callout">
@@ -197,6 +201,7 @@ function renderHelpButton() {
 }
 
 window.SITE_CONFIG = SITE_CONFIG;
+window.onMySite = onMySite;
 window.toggleTheme = toggleTheme;
 
 renderSiteHeader();

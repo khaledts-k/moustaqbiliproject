@@ -13,8 +13,8 @@
  *     pages without their own tour (About, statistics...) open the home page tour
  *   - home page: "Start tour" on the last welcome screen, and the button at the bottom
  *   - every page: a pill at the top offers the page's tour on each visit, until that page's
- *     tour has been taken, and hides itself after 15 seconds (initTourOffer below). Right
- *     after the welcome / Tailor page it suggests the tour of the whole site instead.
+ *     tour has been taken, and hides itself after 15 seconds (initTourOffer below)
+ *   - leaving the welcome / Tailor page: the tour starts straight away on the page it opens
  * Loaded on every page after i18n.js and app.js (it uses t(), isArabic(), currentPageFile()).
  *
  * To add or change a step: edit TOURS (a CSS selector for the feature) and put its title
@@ -462,8 +462,9 @@ function takeWelcomeFlag() {
 
 function initTourOffer() {
   if (new URLSearchParams(location.search).get("tour") === "1") return; // the tour is starting anyway
-  // Just left the welcome screen: suggest the tour of the whole site (even on a page without a tour of its own)
-  if (takeWelcomeFlag() === "welcome") { showTourOffer("tour_offer_home_text"); return; }
+  if (document.documentElement.classList.contains("tl-off")) return;  // a page that was not picked: nothing to show
+  // Just left the Tailor page: start the tour at once (a page without a tour of its own suggests the home tour)
+  if (takeWelcomeFlag()) { if (pageTour()) startTour(); else showTourOffer("tour_offer_home_text"); return; }
   const page = currentPageFile();
   if (!pageTour() || tourTakenPages().includes(page)) return;
   showTourOffer("tour_offer_text");
@@ -534,8 +535,12 @@ function hideTourOffer() {
   setTimeout(() => pill.remove(), 300);
 }
 
-// After the page has drawn itself, so the pill does not jump in while things move
-window.addEventListener("load", () => setTimeout(initTourOffer, 800));
+// After the page has drawn itself, so the pill does not jump in while things move.
+// Straight from the Tailor page the tour starts almost at once.
+window.addEventListener("load", () => setTimeout(initTourOffer, sessionStorageHas("moustaqbili_offer_tour") ? 150 : 800));
+function sessionStorageHas(key) {
+  try { return !!sessionStorage.getItem(key); } catch (e) { return false; }
+}
 
 // The "Tour" tab on pages without their own tour opens index.html?tour=1: start once the page has settled
 (function startFromLink() {

@@ -6,6 +6,14 @@
  * the picks are kept in this browser (localStorage "moustaqbili_tailor") and the home page
  * shows them as shortcuts (renderMyPicks in app.js).
  *
+ * ONLY the picked parts show up on the site (require-tailor.js does the hiding):
+ *   - a page appears (menus, footer, side panel) only if at least one pick points to it;
+ *     a page nobody picked shows "This isn't on your site yet" with an "Add it" button
+ *   - url "page.html#section": that section (and links to it) shows only if it is picked
+ *   - ids: [...]: more sections on the same page that this pick controls
+ *   - in the HTML, data-tailor="id1 id2" on an element shows it only if one of those is picked
+ * Pages no pick points to (About, Why no results?) are always there.
+ *
  * To add a sub-feature: give it a new id (never reuse or rename an old one: saved picks
  * use it), a title and a short line in both languages, and the page (and #section) it opens.
  * To add a whole feature: copy one block below and change it.
@@ -92,7 +100,7 @@ window.TAILOR_FEATURES = [
       { id: "h-faq", url: "clarifications.html", titleEn: "Common questions", titleAr: "الأسئلة الشائعة", descEn: "Answers to what students ask most.", descAr: "إجابات أكثر ما يسأل عنه الطلاب." },
       { id: "h-contact", url: "contact.html", titleEn: "Contact the Ministry", titleAr: "تواصل مع الوزارة", descEn: "Phone numbers and offices.", descAr: "أرقام الهواتف والمكاتب." },
       { id: "h-ask", url: "ask.html", titleEn: "Ask us", titleAr: "اسألنا", descEn: "Send the team a question.", descAr: "أرسل سؤالك إلى الفريق." },
-      { id: "h-links", url: "resources.html", titleEn: "Useful links", titleAr: "روابط مفيدة", descEn: "Official websites in one place.", descAr: "المواقع الرسمية في مكان واحد." },
+      { id: "h-links", url: "resources.html", ids: ["ministry", "qudrat", "kuwait", "nbaq", "abroad", "apps"], titleEn: "Useful links", titleAr: "روابط مفيدة", descEn: "Official websites in one place.", descAr: "المواقع الرسمية في مكان واحد." },
       { id: "h-guide", url: "navigate.html", titleEn: "How this site works", titleAr: "كيف يعمل هذا الموقع", descEn: "A short guide to Moustaqbili.", descAr: "دليل قصير لموقع مستقبلي." }
     ]
   }
