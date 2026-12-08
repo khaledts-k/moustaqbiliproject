@@ -3,6 +3,7 @@
  * 1. The welcome screen is required: until a visitor has chosen what they want to see on the
  *    Tailor page (tailor.html), every page sends them there first. Afterwards the Tailor page
  *    sends them back to the page they asked for (?next=...).
+ *    The two tutorials that follow the picks (app.js) are required too, once.
  * 2. ONLY the picked features show up: sections that were not picked (and links to them)
  *    are hidden, and a page nobody picked is hidden behind a short notice (app.js draws it).
  *    The rules are explained at the top of tailor-data.js, which loads just before this file.
@@ -72,6 +73,13 @@
     return;
   }
   if (!active) return;
+  // The two short tutorials after the picks (hold to explain, the red lasso) are required once.
+  // Picks saved before they existed: back to the Tailor page, which opens at the tutorials.
+  // Keep the 1 in step with TUT_VERSION in app.js.
+  if (!(saved.tut >= 1)) {
+    location.replace("tailor.html?next=" + encodeURIComponent(page + location.search + location.hash));
+    return;
+  }
 
   // Hide what was not picked, with a style sheet, so it works for sections the scripts draw later too
   var rules = [];

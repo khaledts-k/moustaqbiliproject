@@ -10,6 +10,10 @@ Addresses ("endpoints") it answers:
     POST /api/visit       the page sends {page, lang} once per page load
     POST /api/feedback    the "Was this helpful?" box sends {page, vote, comment}
     GET  /api/stats       the totals, only with the secret key (header X-Stats-Key)
+    GET  /api/fix         the Fix! page: every part of the site a student lassoed as confusing
+    POST /api/fix         the red lasso sends {page, selector, text, section, title, kind, note, lang}
+    POST /api/fix/<id>/vote   {vote: "up" | "down" | null}: agree / disagree it is confusing (one vote each)
+    DELETE /api/fix/<id>  the team removes a report (header X-Stats-Key), for example a rude note
 
 Settings (environment variables):
     STATS_STORE    "local" (default) saves to backend/local-data.json; "firestore" uses Google Cloud
@@ -127,6 +131,89 @@ def api_feedback():
               "updated": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     store.save_feedback(hashed(vid), page, record)
     return reply({"ok": True}, vid, is_new)
+
+
+# ---------------------------------------------------------------------------
+# The Fix! page (fix.html): parts of the site students found confusing.
+# Only short text is kept (what was lassoed, an optional note of up to 200 characters),
+# never names or emails. Each visitor can send FIX_PER_DAY reports a day.
+# ---------------------------------------------------------------------------
+FIX_PER_DAY = 20
+FIX_KINDS = {"flag", "phone", "email", "link", "button", "fold", "field", "heading", "picture", "bar", "panel", "text"}
+
+
+def clean(value, limit):
+    """Plain one-line text, cut to `limit` characters (the page escapes it again when it shows it)."""
+    return re.sub(r"\s+", " ", str(value or "")).strip()[:limit]
+
+
+def fix_public(item, me):
+    """What the browser may see: counts instead of who voted, and this visitor's own vote."""
+    votes = item.get("votes") or {}
+    return {"id": item["id"], "page": item["page"], "selector": item.get("selector", ""),
+            "text": item.get("text", ""), "section": item.get("section", ""), "title": item.get("title", ""),
+            "kind": item.get("kind", "text"), "note": item.get("note", ""), "lang": item.get("lang", "en"),
+            "created": item.get("created", ""),
+            "up": sum(1 for v in votes.values() if v == "up"),
+            "down": sum(1 for v in votes.values() if v == "down"),
+            "mine": votes.get(me)}
+
+
+@app.get("/api/fix")
+def api_fix_list():
+    vid, is_new = visitor_id()
+    me = hashed(vid)
+    items = [fix_public(it, me) for it in store.list_fix(300)]
+    return reply({"ok": True, "items": items}, vid, is_new)
+
+
+@app.post("/api/fix")
+def api_fix_add():
+    data = request.get_json(silent=True) or {}
+    page = page_key(data.get("page"))
+    text = clean(data.get("text"), 300)
+    if not page or not text:
+        return jsonify(ok=False, error="nothing to save"), 400
+    vid, is_new = visitor_id()
+    me = hashed(vid)
+    if BOT_WORDS.search(request.headers.get("User-Agent", "")):
+        return reply({"ok": False, "error": "not saved"}, vid, is_new, 400)
+    kind = data.get("kind") if data.get("kind") in FIX_KINDS else "text"
+    record = {"id": secrets.token_hex(8), "page": page, "selector": clean(data.get("selector"), 300),
+              "text": text, "section": clean(data.get("section"), 120), "title": clean(data.get("title"), 80),
+              "kind": kind, "note": clean(data.get("note"), 200),
+              "lang": data.get("lang") if data.get("lang") in ("en", "ar") else "en",
+              "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+              "votes": {me: "up"}}  # whoever sends it agrees it is confusing
+    if not store.add_fix(record, me, today(), FIX_PER_DAY):
+        return reply({"ok": False, "error": "too many today"}, vid, is_new, 429)
+    return reply({"ok": True, "id": record["id"]}, vid, is_new)
+
+
+@app.post("/api/fix/<fix_id>/vote")
+def api_fix_vote(fix_id):
+    if not re.fullmatch(r"[0-9a-f]{16}", fix_id):
+        return jsonify(ok=False, error="unknown report"), 404
+    data = request.get_json(silent=True) or {}
+    vote = data.get("vote") if data.get("vote") in ("up", "down") else None
+    vid, is_new = visitor_id()
+    me = hashed(vid)
+    item = store.vote_fix(fix_id, me, vote)
+    if not item:
+        return reply({"ok": False, "error": "unknown report"}, vid, is_new, 404)
+    out = fix_public(item, me)
+    return reply({"ok": True, "up": out["up"], "down": out["down"], "mine": out["mine"]}, vid, is_new)
+
+
+@app.delete("/api/fix/<fix_id>")
+def api_fix_delete(fix_id):
+    given = request.headers.get("X-Stats-Key", "")
+    if not STATS_KEY or not hmac.compare_digest(given, STATS_KEY):
+        abort(403)
+    if not re.fullmatch(r"[0-9a-f]{16}", fix_id):
+        abort(404)
+    store.delete_fix(fix_id)
+    return jsonify(ok=True)
 
 
 @app.get("/api/stats")

@@ -52,6 +52,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initWhyLinks();
   initUpdateNote();
   initPageSidebar();
+  renderPickedNote();          // "Showing only what you picked here: ..." under the page title
+  window.addEventListener("languageChanged", () => queueMicrotask(renderPickedNote));
   initToolsSidebar();          // the "Calculators" tab under "More info"
   initTailorTab();             // the "Your Tailor" tab above "More info"
   initTourTab();               // the "Tour" tab above "Your Tailor", once the tour has been taken
@@ -686,6 +688,7 @@ function openOnboarding(welcome = false) {
 // require-tailor.js sends every first-time visitor here. Styles: "Tailor page" in styles.css.
 // =========================================================================
 const TAILOR_KEY = "moustaqbili_tailor";
+const TUT_VERSION = 1; // raise this to show the tutorials again to everyone (require-tailor.js checks it too)
 
 function loadTailor() {
   try { return JSON.parse(localStorage.getItem(TAILOR_KEY)) || null; } catch (e) { return null; }
@@ -731,8 +734,15 @@ function initTailorPage() {
   if (add) features.forEach(f => f.subs.forEach(s => {
     if (s.url.split("#")[0] === add) { pick(s.id); open.add(f.id); }
   }));
-  // First visit: the welcome screen first (required: no skip). Changing picks later: straight to the list
-  let screen = saved && saved.done ? "pick" : "welcome";
+  // First visit: the welcome screen first (required: no skip). Changing picks later: straight to the list.
+  // After the picks come two short tutorials (required, once): hold to explain, then the red lasso.
+  // Visitors who picked before the tutorials existed are sent here once to watch them (require-tailor.js).
+  const firstTime = !(saved && saved.done);
+  let tutDone = !!(saved && saved.tut >= TUT_VERSION);
+  let screen = firstTime ? "welcome" : (!tutDone && !add ? "tut-hold" : "pick");
+  const watchUntil = {};  // tutorial screen -> when its demo has played through once
+  const tried = {};       // tutorial screen -> the student tried it in the practice box
+  let watchTimer = null;
 
   function welcomeHtml() {
     return `
@@ -788,14 +798,129 @@ function initTailorPage() {
       </div>`;
   }
 
+  // The tutorials: an animated demo (it must play through once before "Next" works),
+  // three short steps, and a practice box in the top corner (right in English, left in Arabic)
+  function tutHtml() {
+    const hold = screen === "tut-hold";
+    const k = hold ? "tut_hold" : "tut_lasso";
+    const done = tried[screen];
+    return `
+      <div class="onb-screen tl-screen tut is-out">
+        <p class="onb-badge">${t('tut_badge').replace("{n}", hold ? 1 : 2)}</p>
+        <h1 id="tl-title" class="onb-title" tabindex="-1">${t(`${k}_title`)}</h1>
+        <p class="onb-desc">${t(`${k}_desc`)}</p>
+        ${hold ? tutHoldDemo() : tutLassoDemo()}
+        <ol class="tut-steps">${[1, 2, 3].map(i => `<li>${t(`${k}_step${i}`)}</li>`).join("")}</ol>
+        <div class="tl-bar">
+          <div class="tl-bar-inner">
+            <p class="tl-count tut-wait" aria-live="polite"></p>
+            <button type="button" class="onb-btn" data-tut-next disabled>${hold ? t('tut_next') : t('tl_go')}</button>
+          </div>
+        </div>
+      </div>
+      <aside class="tut-corner ${done ? "is-done" : ""}" ${hold ? "data-hold-test" : ""} aria-labelledby="tut-corner-title">
+        <p class="tut-corner-badge">${t('tut_try_badge')}</p>
+        <h2 id="tut-corner-title" class="tut-corner-title">${t(hold ? 'tut_try_hold' : 'tut_try_lasso')}</h2>
+        <div class="tut-sample">
+          <p class="tut-sample-title" data-explain="tut_sample_title_explain">${t('tut_sample_title')}</p>
+          <p class="tut-sample-line">${t('tut_sample_line')} ${flag('unconfirmed')}</p>
+          <button type="button" class="tut-sample-btn" data-explain="tut_sample_btn_explain">${t('tut_sample_btn')}</button>
+        </div>
+        ${hold ? "" : `<button type="button" class="tut-corner-btn" data-tut-lasso>${t('tut_try_lasso_btn')}</button>`}
+        <p class="tut-corner-done" ${done ? "" : "hidden"}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          ${t(hold ? 'tut_done_hold' : 'tut_done_lasso')}
+        </p>
+      </aside>`;
+  }
+
+  function tutHoldDemo() {
+    return `
+      <div class="tut-demo" aria-hidden="true">
+        <div class="tut-mock tut-mock-hold" dir="ltr">
+          <div class="tut-mock-top"><i></i><i></i><i></i></div>
+          <div class="tut-mock-line" style="left:1rem;top:2.2rem;width:45%"></div>
+          <div class="tut-mock-card">
+            <div class="tut-mock-line is-dark" style="left:1rem;top:1rem;width:55%"></div>
+            <div class="tut-mock-line" style="left:1rem;top:2.2rem;width:75%"></div>
+          </div>
+          <div class="tut-mock-dim"></div>
+          <span class="tut-mock-flag">${t('flag_unconfirmed')}</span>
+          <div class="tut-mock-pop" dir="auto"><b>${t('hs_badge')}</b><span>${t('tut_demo_pop')}</span></div>
+          <div class="tut-mock-cursor">
+            <span class="tut-mock-ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" pathLength="100"/></svg></span>
+            <svg class="tut-mock-arrow" viewBox="0 0 24 24"><path d="M4 2.5l15 9.2-6.6 1.3 3.9 7.4-2.6 1.4-3.9-7.4-4.8 4.6z"/></svg>
+          </div>
+        </div>
+        <p class="tut-demo-label">${t('tut_demo_label')}</p>
+      </div>`;
+  }
+
+  function tutLassoDemo() {
+    return `
+      <div class="tut-demo" aria-hidden="true">
+        <div class="tut-mock tut-mock-lasso" dir="ltr">
+          <div class="tut-mock-top"><i></i><i></i><i></i></div>
+          <div class="tut-mock-line" style="left:1rem;top:2.2rem;width:45%"></div>
+          <div class="tut-mock-card tut-mock-target">
+            <div class="tut-mock-line is-dark" style="left:1rem;top:1rem;width:55%"></div>
+            <div class="tut-mock-line" style="left:1rem;top:2.2rem;width:75%"></div>
+          </div>
+          <div class="tut-mock-line" style="left:1rem;top:10.6rem;width:60%"></div>
+          <svg class="tut-mock-loop" viewBox="0 0 300 120" preserveAspectRatio="none"><path pathLength="100" d="M150 8 C 255 6, 296 30, 292 62 C 288 98, 220 114, 150 112 C 70 112, 6 98, 8 60 C 10 26, 60 9, 150 8 Z"/></svg>
+          <div class="tut-mock-pop tut-mock-sent" dir="auto"><b>${t('fix_title')}</b><span>${t('tut_demo_sent')}</span></div>
+        </div>
+        <p class="tut-demo-label">${t('tut_demo_label')}</p>
+      </div>`;
+  }
+
+  // "Next" waits until the demo has played through once (9 s, the lasso one 8 s)
+  function startWatch() {
+    clearInterval(watchTimer);
+    if (screen !== "tut-hold" && screen !== "tut-lasso") return;
+    if (!watchUntil[screen]) watchUntil[screen] = Date.now() + (screen === "tut-hold" ? 9000 : 8000);
+    const btn = root.querySelector("[data-tut-next]");
+    const label = root.querySelector(".tut-wait");
+    const tick = () => {
+      const left = Math.ceil((watchUntil[screen] - Date.now()) / 1000);
+      if (left > 0) { label.textContent = t('tut_watch').replace("{s}", left); btn.disabled = true; return; }
+      label.textContent = t(tried[screen] ? 'tut_ready_tried' : 'tut_ready');
+      btn.disabled = false;
+      clearInterval(watchTimer);
+    };
+    tick();
+    watchTimer = setInterval(tick, 250);
+  }
+
+  function markTried(which) {
+    tried[which] = true;
+    if (screen !== which) return;
+    root.querySelector(".tut-corner")?.classList.add("is-done");
+    const done = root.querySelector(".tut-corner-done");
+    if (done) done.hidden = false;
+    startWatch(); // refresh the line next to "Next"
+  }
+
+  function show(next) {
+    const s = root.querySelector(".tl-screen");
+    s?.classList.add("is-out");
+    setTimeout(() => { screen = next; draw(true); root.querySelector("#tl-title")?.focus({ preventScroll: true }); scrollTo(0, 0); }, 260);
+  }
+
+  // Holding something in the practice box counts as trying it
+  document.addEventListener("mq:spotlight", e => {
+    if (screen === "tut-hold" && e.detail.el.closest(".tut-corner")) markTried("tut-hold");
+  });
+
   function draw(fade = false) {
+    const tut = screen === "tut-hold" || screen === "tut-lasso";
     root.innerHTML = `
       <div class="onb-top">
         <span class="onb-brand">moustaqbili <span aria-hidden="true">|</span> مستقبلي</span>
         <button type="button" class="onb-lang" data-tl-lang>${t('btn_lang_toggle')}</button>
       </div>
-      ${screen === "welcome" ? welcomeHtml() : pickHtml()}`;
-    document.title = `${screen === "welcome" ? t('onb_welcome_title') : t('tl_title')} | moustaqbili`;
+      ${screen === "welcome" ? welcomeHtml() : tut ? tutHtml() : pickHtml()}`;
+    document.title = `${screen === "welcome" ? t('onb_welcome_title') : tut ? t(screen === "tut-hold" ? 'tut_hold_title' : 'tut_lasso_title') : t('tl_title')} | moustaqbili`;
     const s = root.querySelector(".tl-screen");
     if (fade) requestAnimationFrame(() => requestAnimationFrame(() => s.classList.remove("is-out")));
     else s.classList.remove("is-out");
@@ -827,6 +952,17 @@ function initTailorPage() {
       redraw("[data-tl-everything]");
     });
     root.querySelector("[data-tl-go]")?.addEventListener("click", finish);
+    // Tutorials
+    root.querySelector("[data-tut-next]")?.addEventListener("click", () => {
+      if (screen === "tut-hold") { show("tut-lasso"); return; }
+      tutDone = true;
+      save();
+      leave();
+    });
+    root.querySelector("[data-tut-lasso]")?.addEventListener("click", () => {
+      window.MQSpot?.startLasso({ practice: true, onDone: () => { markTried("tut-lasso"); window.MQSpot.toast(t('tut_done_lasso')); } });
+    });
+    startWatch();
   }
 
   // Redraw in place after a pick, keeping the scroll position and the focused button
@@ -837,13 +973,23 @@ function initTailorPage() {
     root.querySelector(focusSel)?.focus({ preventScroll: true });
   }
 
+  function save() {
+    try {
+      localStorage.setItem(TAILOR_KEY, JSON.stringify({ picks: [...picks], auto: [...auto], done: true, ...(tutDone ? { tut: TUT_VERSION } : {}) }));
+    } catch (e) { /* storage blocked: require-tailor.js lets them in anyway */ }
+  }
+
+  // "Show my site": save the picks, then the tutorials (first time only), then on to the site
   function finish() {
     if (!picks.size) return;
-    try {
-      localStorage.setItem(TAILOR_KEY, JSON.stringify({ picks: [...picks], auto: [...auto], done: true }));
-      // The next page suggests the spotlight tour (tour.js reads this once)
-      sessionStorage.setItem("moustaqbili_offer_tour", saved && saved.done ? "page" : "welcome");
-    } catch (e) { /* storage blocked: require-tailor.js lets them in anyway */ }
+    save();
+    if (!tutDone) { show("tut-hold"); return; }
+    leave();
+  }
+
+  function leave() {
+    // The next page starts the spotlight tour (tour.js reads this once)
+    try { sessionStorage.setItem("moustaqbili_offer_tour", firstTime ? "welcome" : "page"); } catch (e) { /* not kept: the pill offers it instead */ }
     location.href = tailorNext();
   }
 
@@ -872,22 +1018,20 @@ function initNotOnMySite() {
   window.addEventListener("languageChanged", draw);
 }
 
-// "Your picks" on the home page: the sub-features chosen on the Tailor page, under their feature
-// "Your picks" on the home page: a Go button (straight to the first thing they picked) and a card per pick
+// "Your picks" on the home page: the sub-features chosen on the Tailor page, under their feature.
+// Each pick is a card with a big Go button right beside it
 function renderMyPicks() {
   const box = document.getElementById("my-picks");
   if (!box) return;
   const picks = new Set((loadTailor() || {}).picks || []);
   const groups = (window.TAILOR_FEATURES || []).map(f => ({ f, subs: f.subs.filter(s => picks.has(s.id)) })).filter(g => g.subs.length);
   if (!groups.length) { box.innerHTML = ""; return; }
+  const arrow = `<span aria-hidden="true">${isArabic() ? "←" : "→"}</span>`;
   box.innerHTML = `
     <section class="fy mp" aria-labelledby="mp-title">
       <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
         <div>
-          <div class="flex items-center gap-3">
-            <h2 id="mp-title" class="text-lg font-extrabold text-slate-900">${t('mp_title')}</h2>
-            <a href="${groups[0].subs[0].url}" class="mp-go" title="${escapeHtml(t('mp_go_title').replace("{name}", L(groups[0].subs[0], 'title')))}">${t('mp_go')} <span aria-hidden="true">${isArabic() ? "←" : "→"}</span></a>
-          </div>
+          <h2 id="mp-title" class="text-lg font-extrabold text-slate-900">${t('mp_title')}</h2>
           <p class="text-sm text-slate-600">${t('mp_desc')}</p>
         </div>
         <a href="tailor.html" class="tailor-btn">${t('mp_change')}</a>
@@ -895,11 +1039,14 @@ function renderMyPicks() {
       <div class="space-y-5">${groups.map(g => `
         <div>
           <h3 class="text-sm font-extrabold text-slate-800 mb-2">${escapeHtml(L(g.f, 'title'))}</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${g.subs.map(s => `
-            <a href="${s.url}" class="fy-card">
-              <span class="block text-sm font-bold text-slate-900">${escapeHtml(L(s, 'title'))}</span>
-              <span class="block text-xs text-slate-600 mt-0.5">${escapeHtml(L(s, 'desc'))}</span>
-            </a>`).join("")}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">${g.subs.map(s => `
+            <div class="mp-row">
+              <a href="${s.url}" class="fy-card mp-card" tabindex="-1">
+                <span class="block text-sm font-bold text-slate-900">${escapeHtml(L(s, 'title'))}</span>
+                <span class="block text-xs text-slate-600 mt-0.5">${escapeHtml(L(s, 'desc'))}</span>
+              </a>
+              <a href="${s.url}" class="mp-go" aria-label="${escapeHtml(t('mp_go_title').replace("{name}", L(s, 'title')))}">${t('mp_go')} ${arrow}</a>
+            </div>`).join("")}
           </div>
         </div>`).join("")}
       </div>
@@ -2751,7 +2898,8 @@ function renderQudratPage() {
     <!-- CEM contact -->
     <section id="help" class="bg-white rounded-xl border border-slate-300 shadow-sm p-6 text-xs scroll-mt-24">
       <h2 class="text-lg font-extrabold text-slate-900 mb-1">${t('qudrat_help_title')}</h2>
-      <p class="text-slate-500 mb-3">${L(data.contact, 'hours')}</p>
+      <p class="text-sm text-slate-700 mb-1">${t('qudrat_help_who')}</p>
+      <p class="text-slate-500 mb-3">${t('qudrat_help_hours')} ${L(data.contact, 'hours')}</p>
       <div class="flex flex-wrap gap-2">
         ${data.contact.phones.map(p => `<a href="tel:${p}" class="px-3 py-2 rounded-lg border border-slate-300 font-bold text-slate-900 hover:bg-slate-50" dir="ltr">${p}</a>`).join("")}
         <a href="mailto:${data.contact.email}" class="px-3 py-2 rounded-lg border border-slate-300 font-semibold text-olive-900 hover:bg-slate-50" dir="ltr">${data.contact.email}</a>
@@ -4639,8 +4787,11 @@ function sidebarShell() {
 
 function buildPageSidebar() {
   // Sections that were not picked on the Tailor page stay out of the panel too
-  const found = (PAGE_SIDEBAR[currentPageFile()] || []).map(sel => document.querySelector(sel))
+  let found = (PAGE_SIDEBAR[currentPageFile()] || []).map(sel => document.querySelector(sel))
     .filter(el => el && (!window.TAILOR || window.TAILOR.shown(el.id)));
+  // Only side-panel parts were picked here (for example just Qudrat > Help and contacts):
+  // keep them on the page, or the page would look empty
+  if (found.length && !pageHasOtherPicks(found.map(el => el.id))) found = [];
   const panel = sidebarShell();
   // Pages: everything that is not in the top menu (SITE_PAGES in layout.js)
   const here = currentPageFile();
@@ -4684,6 +4835,40 @@ function buildPageSidebar() {
   // Keep what the student had open across a redraw
   setSidebarItem(sidebarState.item < items.length ? sidebarState.item : -1, false);
   applyShowAll();
+}
+
+// Is anything picked on this page that is not one of these side-panel sections?
+function pageHasOtherPicks(panelIds) {
+  if (!window.TAILOR || !window.TAILOR.active) return true;
+  const here = currentPageFile();
+  return (window.TAILOR_FEATURES || []).flatMap(f => f.subs).some(s => {
+    if ((s.url.split("#")[0] || "index.html") !== here || !window.TAILOR.picked(s.id)) return false;
+    const ids = [s.url.split("#")[1], ...(s.ids || [])].filter(Boolean);
+    if (!ids.length) return true; // the whole page was picked
+    return ids.some(id => !panelIds.includes(id) && document.getElementById(id));
+  });
+}
+
+// Under the page title, when only some parts of this page were picked: say which, so a lone
+// part (a phone number, a list) is not shown without its context
+function renderPickedNote() {
+  document.getElementById("picked-note")?.remove();
+  if (!window.TAILOR || !window.TAILOR.active) return;
+  const here = currentPageFile();
+  if (here === "index.html") return;
+  const subs = (window.TAILOR_FEATURES || []).flatMap(f => f.subs.map(s => ({ s, f })))
+    .filter(({ s }) => (s.url.split("#")[0] || "index.html") === here);
+  const mine = subs.filter(({ s }) => window.TAILOR.picked(s.id));
+  if (!mine.length || mine.length === subs.length) return;
+  const title = document.querySelector("main h1");
+  if (!title) return;
+  const list = mine.map(({ s, f }) => `${L(f, 'title')}: ${L(s, 'title')}`).join(isArabic() ? "، " : ", ");
+  const back = encodeURIComponent(here + location.search + location.hash);
+  title.parentElement.insertAdjacentHTML("afterend", `
+    <div id="picked-note" class="tailor-bar picked-note" data-explain="picked_note_explain">
+      <p class="text-sm text-slate-700">${escapeHtml(t('picked_note').replace("{list}", list))}</p>
+      <a href="tailor.html?next=${back}" class="tailor-btn">${t('mp_change')}</a>
+    </div>`);
 }
 
 function setSidebarOpen(open, moveFocus = true) {

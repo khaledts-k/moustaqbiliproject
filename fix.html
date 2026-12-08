@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Security policy: only this site's own scripts may run, so injected code is blocked. Add a host here before loading anything new from another site. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://open.er-api.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Fix! | moustaqbili</title>
+  <!-- Site icon (browser tab, bookmarks, phone home screen): assets/img/favicon.svg -->
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/theme.js"></script>
+  <!-- The Tailor page picks: first-time visitors go to tailor.html; what was not picked is hidden -->
+  <script src="assets/js/tailor-data.js"></script>
+  <script src="assets/js/require-tailor.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Tailwind styles, built from tailwind.config.js (see README). Loaded last so it wins over styles.css, as before. -->
+  <link rel="stylesheet" href="assets/css/tailwind.css">
+</head>
+<!-- The Fix! page: parts of the site students lassoed as confusing (the red lasso button in the
+     bottom corner of every page). Each report is a box; other students agree (thumbs up) or
+     disagree (thumbs down). Drawn by initFixPage() in assets/js/spotlight.js; saved by the
+     backend (/api/fix in backend/main.py). -->
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+  <div id="site-header"></div>
+
+  <main class="flex-grow py-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="mb-6 border-b border-slate-200 pb-5">
+        <p class="text-xs font-bold uppercase tracking-wide text-red-700" data-i18n="fix_kicker">Help us improve</p>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight" data-i18n="fix_title">Fix!</h1>
+        <p class="text-base text-slate-600 mt-1" data-i18n="fix_desc">Parts of the site that students found confusing. Confused by it too? Give it a thumbs up. Clear to you? Thumbs down. The team fixes the ones with the most thumbs up first.</p>
+        <p class="fix-how mt-3">
+          <span class="fix-how-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="9" rx="8.5" ry="5.5" stroke-dasharray="3 2.6"/><path d="M7.5 13.5c-1 1.6-.6 3.6 1.2 4.4 1.6.7 2.4 1.9 1.8 3.6"/></svg></span>
+          <span data-i18n="fix_how">To add something, press the red lasso button in the bottom corner of any page and draw a loop around it.</span>
+        </p>
+      </div>
+
+      <div id="fix-root" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/tour.js"></script>
+  <script src="assets/js/spotlight.js"></script>
+</body>
+</html>

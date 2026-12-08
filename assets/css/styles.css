@@ -1899,8 +1899,10 @@ body.onb-open { overflow: hidden; }
   padding: 0.75rem 1rem; border-radius: 0.6rem; background: #f4f6f3; border: 1px solid #cbd7c7; }
 .tailor-btn { padding: 0.4rem 0.9rem; border-radius: 0.5rem; background: #fff; border: 1px solid #384f33; color: #222d1d; font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
 .tailor-btn:hover { background: #222d1d; color: #fff; }
-/* "Go" beside "Your picks" on the home page: opens the first thing the student picked */
-.mp-go { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.9rem; border-radius: 999px; background: #fbbf24; color: #222d1d; font-weight: 800; font-size: 0.85rem; white-space: nowrap; }
+/* "Your picks" on the home page: a card per pick with a big "Go" right beside it */
+.mp-row { display: flex; align-items: stretch; gap: 0.6rem; }
+.mp-card { flex: 1 1 auto; min-width: 0; }
+.mp-go { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; flex-shrink: 0; min-width: 5.5rem; padding: 0 1.4rem; border-radius: 0.6rem; background: #fbbf24; color: #222d1d; font-weight: 800; font-size: 1.1rem; white-space: nowrap; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12); }
 .mp-go:hover { background: #f59e0b; }
 .mp-go:focus-visible { outline: 3px solid #384f33; outline-offset: 2px; }
 
@@ -2001,3 +2003,184 @@ html.dark .stats-chart { border-color: #3a4836; background: none; }
 @media (prefers-reduced-motion: reduce) {
   .tour-offer { transition: none; }
 }
+
+
+/* =========================================================================
+   Hold to explain, the phone cursor, the red lasso and the Fix! page (spotlight.js).
+   The spotlight card reuses the tour's look (.tour, .tour-spot, .tour-card above).
+   ========================================================================= */
+.hs-ring { position: fixed; z-index: 310; width: 3rem; height: 3rem; margin: -1.5rem 0 0 -1.5rem; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+.hs-ring.is-on { opacity: 1; }
+.hs-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.hs-ring circle { fill: none; stroke-width: 5; }
+.hs-ring-bg { stroke: rgba(20, 28, 18, 0.35); }
+.hs-ring-fill { stroke: #fbbf24; stroke-linecap: round; stroke-dasharray: 113.1; stroke-dashoffset: 113.1; }
+.hs-ring.is-on .hs-ring-fill { animation: hs-fill linear forwards; }
+@keyframes hs-fill { to { stroke-dashoffset: 0; } }
+.hs-target { position: fixed; z-index: 305; border: 2px dashed #f59e0b; border-radius: 8px; pointer-events: none; }
+.hs-where { margin-top: 0.3rem; font-size: 0.78rem; font-weight: 600; color: #a3b39d; }
+.hs-kind { font-size: 0.86rem; color: #cbd5e1; }
+.hs-pick { margin-top: 0.5rem; font-size: 0.78rem; color: #a3b39d; }
+.hs-fix-btn { font-size: 0.82rem; font-weight: 700; color: #fca5a5; text-decoration: underline; text-align: start; }
+.hs-fix-btn:hover { color: #fecaca; }
+.hs-fix-btn:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+
+/* The phone cursor: the arrow's tip is the point; the round handle under it is what you drag */
+.hs-cursor { position: fixed; top: 0; left: 0; z-index: 295; width: 0; height: 0; pointer-events: none; }
+.hs-cursor .hs-arrow { position: absolute; left: -5px; top: -3px; width: 30px; height: 30px; fill: #fbbf24; stroke: #141c12; stroke-width: 1.5; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+.hs-cursor-handle { position: absolute; left: 14px; top: 26px; width: 2.9rem; height: 2.9rem; border-radius: 9999px; background: rgba(251, 191, 36, 0.35);
+  border: 2px solid #fbbf24; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); pointer-events: auto; touch-action: none; cursor: grab; }
+
+/* The buttons in the bottom corner (opposite the help button): the lasso, and the arrow on touch screens */
+.mq-dock { position: fixed; bottom: 1.25rem; inset-inline-start: 1.25rem; z-index: 45; display: flex; flex-direction: column; gap: 0.6rem; }
+.mq-dock-btn { width: 3.2rem; height: 3.2rem; border-radius: 9999px; background: #fff; border: 1px solid #cbd5e1; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
+  display: flex; align-items: center; justify-content: center; color: #334155; transition: transform 0.15s ease, border-color 0.15s ease; }
+.mq-dock-btn:hover { transform: translateY(-2px); }
+.mq-dock-btn:focus-visible { outline: 3px solid #384f33; outline-offset: 3px; }
+.mq-dock-btn svg { width: 1.6rem; height: 1.6rem; }
+.mq-lasso-btn { color: #dc2626; border-color: #fca5a5; }
+.mq-lasso-btn:hover { border-color: #dc2626; }
+.mq-cursor-btn { display: none; }
+.mq-cursor-btn path { fill: currentColor; }
+.mq-cursor-btn[aria-pressed="true"] { background: #fbbf24; border-color: #b45309; color: #141c12; }
+@media (hover: none), (pointer: coarse) { .mq-cursor-btn { display: flex; } }
+
+/* The lasso: draw on a see-through sheet over the page */
+.lasso { position: fixed; inset: 0; z-index: 290; cursor: crosshair; touch-action: none; opacity: 0; transition: opacity 0.15s; }
+.lasso.is-in { opacity: 1; }
+.lasso-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+html.lasso-on body { user-select: none; -webkit-user-select: none; }
+.lasso-bar { position: fixed; top: 0.75rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 0.9rem; max-width: calc(100vw - 1.5rem);
+  padding: 0.55rem 0.6rem 0.55rem 1rem; border-radius: 9999px; background: #1b2617; color: #fff; border: 1px solid #dc2626; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-size: 0.9rem; font-weight: 700; cursor: default; }
+[dir="rtl"] .lasso-bar { padding: 0.55rem 1rem 0.55rem 0.6rem; }
+.lasso-bar-btn { flex-shrink: 0; padding: 0.3rem 0.8rem; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.4); font-size: 0.82rem; }
+.lasso-bar-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.lasso-spot { outline-color: #dc2626 !important; }
+.lasso-card { width: min(25rem, calc(100vw - 1.5rem)); border-color: rgba(248, 113, 113, 0.6); }
+.lasso-count { color: #fca5a5; }
+.lasso-quote { margin-top: 0.6rem; max-height: 6rem; overflow: auto; padding: 0.45rem 0.7rem; border-inline-start: 3px solid #dc2626; background: rgba(255, 255, 255, 0.06);
+  border-radius: 0.3rem; font-size: 0.88rem; line-height: 1.45; color: #f1f5f9; }
+.lasso-label { display: block; margin-top: 0.75rem; font-size: 0.8rem; font-weight: 700; color: #e2e8f0; }
+.lasso-note { display: block; width: 100%; margin-top: 0.3rem; padding: 0.45rem 0.6rem; border-radius: 0.5rem; background: #0f160d; color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25); font-size: 0.88rem; resize: vertical; }
+.lasso-note:focus { outline: 2px solid #fbbf24; outline-offset: 1px; }
+.lasso-send { background: #dc2626; color: #fff; }
+.lasso-send:hover { background: #b91c1c; }
+.lasso-flash { position: fixed; z-index: 280; border: 3px solid #dc2626; border-radius: 10px; pointer-events: none; animation: lasso-flash 1.2s ease-in-out infinite; }
+@keyframes lasso-flash { 50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.25); } }
+
+.hs-toast { position: fixed; bottom: 1.25rem; left: 50%; z-index: 320; max-width: calc(100vw - 2rem); transform: translate(-50%, 150%); opacity: 0;
+  padding: 0.65rem 1rem; border-radius: 0.7rem; background: #1b2617; color: #fff; border: 1px solid rgba(251, 191, 36, 0.5); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  font-size: 0.9rem; font-weight: 600; transition: transform 0.25s ease, opacity 0.25s ease; }
+.hs-toast.is-in { transform: translate(-50%, 0); opacity: 1; }
+.hs-toast a { color: #fbbf24; text-decoration: underline; font-weight: 800; margin-inline-start: 0.4rem; }
+
+/* The Fix! page */
+.fix-how { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; color: #475569; }
+.fix-how-icon { flex-shrink: 0; width: 2rem; height: 2rem; padding: 0.3rem; border-radius: 9999px; border: 1px solid #fca5a5; color: #dc2626; background: #fff; }
+.fix-how-icon svg { width: 100%; height: 100%; }
+.fix-note { margin-bottom: 1rem; padding: 0.7rem 0.9rem; border-radius: 0.6rem; background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; font-size: 0.875rem; }
+.fix-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.fix-control span { display: block; margin-bottom: 0.2rem; font-size: 0.75rem; font-weight: 700; color: #475569; }
+.fix-control select { padding: 0.4rem 0.6rem; border-radius: 0.5rem; border: 1px solid #cbd5e1; background: #fff; font-size: 0.875rem; color: #0f172a; }
+.fix-total { margin-inline-start: auto; font-size: 0.85rem; color: #64748b; }
+.fix-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 720px) { .fix-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .fix-grid { grid-template-columns: repeat(3, 1fr); } }
+.fix-box { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; border-radius: 0.75rem; background: #fff; border: 1px solid #cbd5e1;
+  border-top: 3px solid #f87171; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
+.fix-box-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
+.fix-chip { padding: 0.15rem 0.6rem; border-radius: 9999px; background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 0.75rem; font-weight: 700; color: #1e293b; }
+.fix-kind { font-size: 0.75rem; color: #64748b; }
+.fix-section { font-size: 0.8rem; font-weight: 700; color: #334155; }
+.fix-quote { padding-inline-start: 0.65rem; border-inline-start: 3px solid #dc2626; font-size: 0.92rem; line-height: 1.5; color: #0f172a; overflow-wrap: anywhere; }
+.fix-note-text { font-size: 0.85rem; color: #334155; overflow-wrap: anywhere; }
+.fix-note-text span { font-weight: 700; }
+.fix-box-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: auto; padding-top: 0.4rem; }
+.fix-votes { display: flex; gap: 0.4rem; }
+.fix-vote { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.65rem; border-radius: 9999px; border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+.fix-vote svg { width: 1.05rem; height: 1.05rem; }
+.fix-vote b { font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.fix-vote:hover { border-color: #334155; }
+.fix-vote:focus-visible { outline: 3px solid #384f33; outline-offset: 2px; }
+.fix-down svg { transform: rotate(180deg); }
+.fix-up[aria-pressed="true"] { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+.fix-down[aria-pressed="true"] { background: #dcfce7; border-color: #16a34a; color: #166534; }
+.fix-date { font-size: 0.75rem; color: #64748b; }
+.fix-see { margin-inline-start: auto; font-size: 0.8rem; font-weight: 700; color: #384f33; text-decoration: underline; }
+.fix-empty { padding: 2rem 1rem; border-radius: 0.75rem; border: 1px dashed #94a3b8; background: #fff; text-align: center; font-size: 0.9rem; color: #475569; }
+
+/* The Tailor page tutorials: a demo that plays itself, three steps, and a practice box in the top corner */
+.tl .tut { max-width: 42rem; order: 2; }
+.tut-demo { margin-top: 1.5rem; }
+.tut-demo-label { margin-top: 0.45rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #fbbf24; }
+.tut-mock { position: relative; width: min(100%, 26rem); height: 13rem; border-radius: 0.9rem; background: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.25);
+  overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
+.tut-mock-top { display: flex; gap: 0.3rem; height: 1.4rem; padding: 0.45rem 0.6rem; background: #222d1d; }
+.tut-mock-top i { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: #556b2f; }
+.tut-mock-line { position: absolute; height: 0.55rem; border-radius: 9999px; background: #cbd5e1; }
+.tut-mock-line.is-dark { background: #64748b; }
+.tut-mock-card { position: absolute; left: 1rem; top: 3.6rem; width: 70%; height: 6rem; border-radius: 0.6rem; background: #fff; border: 1px solid #cbd5e1; }
+.tut-mock-flag { position: absolute; z-index: 2; left: 2rem; top: 7.3rem; padding: 0.1rem 0.5rem; border-radius: 9999px; background: #fef3c7; border: 1px solid #f59e0b;
+  color: #78350f; font-size: 0.66rem; font-weight: 700; animation: tut-flag 9s infinite; }
+.tut-mock-dim { position: absolute; inset: 0; z-index: 1; background: rgba(10, 14, 9, 0.62); opacity: 0; animation: tut-dim 9s infinite; }
+.tut-mock-pop { position: absolute; z-index: 3; left: 1rem; top: 9.1rem; width: 78%; padding: 0.4rem 0.6rem; border-radius: 0.5rem; background: #1b2617; color: #fff;
+  border: 1px solid rgba(251, 191, 36, 0.6); font-size: 0.7rem; line-height: 1.35; opacity: 0; animation: tut-pop 9s infinite; }
+.tut-mock-pop b { display: block; font-size: 0.6rem; letter-spacing: 0.05em; text-transform: uppercase; color: #fbbf24; }
+.tut-mock-cursor { position: absolute; z-index: 4; width: 0; height: 0; animation: tut-cursor 9s infinite; }
+.tut-mock-arrow { position: absolute; left: -4px; top: -2px; width: 22px; height: 22px; fill: #fff; stroke: #111; stroke-width: 1.6; }
+.tut-mock-ring { position: absolute; left: -1.1rem; top: -1.1rem; width: 2.2rem; height: 2.2rem; }
+.tut-mock-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.tut-mock-ring circle { fill: none; stroke: #fbbf24; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: tut-ring 9s infinite; }
+@keyframes tut-cursor { 0% { left: 88%; top: 92%; opacity: 0; } 6% { opacity: 1; } 20%, 92% { left: 3.4rem; top: 7.75rem; opacity: 1; } 100% { left: 3.4rem; top: 7.75rem; opacity: 0; } }
+@keyframes tut-ring { 0%, 21% { stroke-dashoffset: 100; opacity: 0; } 22% { stroke-dashoffset: 100; opacity: 1; } 56% { stroke-dashoffset: 0; opacity: 1; } 59%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes tut-dim { 0%, 57% { opacity: 0; } 62%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes tut-pop { 0%, 59% { opacity: 0; transform: translateY(6px); } 65%, 92% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; } }
+@keyframes tut-flag { 0%, 57% { box-shadow: none; } 62%, 92% { box-shadow: 0 0 0 3px #fbbf24; } 97%, 100% { box-shadow: none; } }
+/* The lasso demo: a red loop draws itself around the card, then "sent" pops up */
+.tut-mock-loop { position: absolute; z-index: 2; left: 0.35rem; top: 3rem; width: calc(70% + 1.3rem); height: 7.2rem; overflow: visible; }
+.tut-mock-loop path { fill: none; stroke: #dc2626; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 100; stroke-dashoffset: 100; animation: tut-loop 8s infinite; }
+.tut-mock-target { animation: tut-target 8s infinite; }
+.tut-mock-sent { top: 9.9rem; border-color: rgba(248, 113, 113, 0.7); animation: tut-sent 8s infinite; }
+.tut-mock-sent b { color: #fca5a5; }
+@keyframes tut-loop { 0%, 8% { stroke-dashoffset: 100; opacity: 1; } 45%, 92% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes tut-target { 0%, 46% { box-shadow: none; } 50%, 92% { box-shadow: 0 0 0 2px #dc2626; } 100% { box-shadow: none; } }
+@keyframes tut-sent { 0%, 50% { opacity: 0; transform: translateY(6px); } 57%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tut-mock *, .tut-mock-target { animation: none !important; }
+  .tut-mock-cursor { left: 3.4rem; top: 7.75rem; }
+  .tut-mock-pop { opacity: 1; }
+  .tut-mock-loop path { stroke-dashoffset: 0; }
+}
+.tut-steps { margin-top: 1.25rem; padding-inline-start: 1.3rem; list-style: decimal; color: #e2e8f0; font-size: 0.98rem; line-height: 1.5; }
+.tut-steps li + li { margin-top: 0.35rem; }
+/* The practice box: top right in English, top left in Arabic. On narrower screens it sits above the tutorial */
+.tut-corner { order: 1; align-self: flex-end; width: min(17.5rem, calc(100% - 2.5rem)); margin: 0.25rem 1.25rem 0; padding: 0.9rem 1rem; border-radius: 0.9rem;
+  background: #fff; color: #0f172a; border: 2px dashed #fbbf24; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+@media (min-width: 1280px) { .tut-corner { position: fixed; top: 4.5rem; inset-inline-end: 1.5rem; margin: 0; z-index: 40; } }
+.tut-corner.is-done { border: 2px solid #16a34a; }
+.tut-corner-badge { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #b45309; }
+.tut-corner-title { margin-top: 0.15rem; font-size: 0.9rem; font-weight: 700; line-height: 1.35; }
+.tut-sample { margin-top: 0.6rem; padding: 0.65rem 0.75rem; border-radius: 0.6rem; background: #f8fafc; border: 1px solid #cbd5e1; touch-action: none; }
+.tut-sample-title { font-size: 0.92rem; font-weight: 800; }
+.tut-sample-line { margin-top: 0.2rem; font-size: 0.8rem; color: #475569; }
+.tut-sample-btn { margin-top: 0.45rem; padding: 0.2rem 0.7rem; border-radius: 9999px; border: 1px solid #94a3b8; background: #fff; font-size: 0.75rem; font-weight: 700; color: #1e293b; }
+.tut-corner-btn { margin-top: 0.6rem; padding: 0.45rem 0.9rem; border-radius: 0.5rem; background: #dc2626; color: #fff; font-size: 0.85rem; font-weight: 800; }
+.tut-corner-btn:hover { background: #b91c1c; }
+.tut-corner-btn:focus-visible, .tut-sample-btn:focus-visible { outline: 3px solid #384f33; outline-offset: 2px; }
+.tut-corner-done { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.6rem; font-size: 0.82rem; font-weight: 800; color: #166534; }
+.tut-corner-done[hidden] { display: none; }
+.tut-corner-done svg { width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
+
+html.dark .mq-dock-btn { background: #182016; border-color: #3a4836; color: #d7ded5; }
+html.dark .mq-lasso-btn { color: #f87171; border-color: #7f1d1d; }
+html.dark .mq-cursor-btn[aria-pressed="true"] { background: #fbbf24; color: #141c12; }
+html.dark .fix-box, html.dark .fix-empty, html.dark .fix-vote, html.dark .fix-control select, html.dark .fix-how-icon { background: #182016; border-color: #3a4836; color: #d7ded5; }
+html.dark .fix-box { border-top-color: #b91c1c; }
+html.dark .fix-quote { color: #f1f5f9; }
+html.dark .fix-chip { background: #222d1d; border-color: #3a4836; color: #e2e8f0; }
+html.dark .fix-up[aria-pressed="true"] { background: #450a0a; border-color: #f87171; color: #fecaca; }
+html.dark .fix-down[aria-pressed="true"] { background: #052e16; border-color: #4ade80; color: #bbf7d0; }
+html.dark .fix-see { color: #a3c293; }
+html.dark .fix-note { background: #2a2310; border-color: #6b5a1e; color: #fde68a; }

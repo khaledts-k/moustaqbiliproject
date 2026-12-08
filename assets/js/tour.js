@@ -46,7 +46,9 @@ const TOURS = {
   { id: "settings", steps: [
     { id: "lang", target: "[data-lang-toggle]" },
     { id: "theme", target: "[data-theme-toggle]" },
-    { id: "help", target: ".potato-fab" }
+    { id: "help", target: ".potato-fab" },
+    { id: "lasso", target: "#mq-lasso-btn" },        // the red lasso (spotlight.js)
+    { id: "cursor", target: "#mq-cursor-btn" }       // the phone cursor: touch screens only
   ] }
   ],
   "results.html": [
@@ -81,7 +83,8 @@ const TOURS = {
     ] },
     { id: "qud_ready", steps: [
       { id: "qud_subjects", target: "#subjects" },
-      { id: "qud_register", target: "#register" }
+      { id: "qud_register", target: "#register" },
+      { id: "qud_help", target: "#help" }              // on the page only when it is the lone pick
     ] }
   ],
   "local-universities.html": [
@@ -191,11 +194,30 @@ function tourTarget(step) {
   return el;
 }
 
+// When none of a page's tour features is on the student's site (they picked other parts of
+// the page), the tour shows what they did pick instead: one step per pick, with the words
+// from the Tailor page (tailor-data.js)
+function pickedTourSteps() {
+  if (!window.TAILOR || !window.TAILOR.active) return [];
+  const here = currentPageFile();
+  return (window.TAILOR_FEATURES || []).flatMap(f => f.subs)
+    .filter(s => (s.url.split("#")[0] || "index.html") === here && window.TAILOR.picked(s.id))
+    .map(s => {
+      const id = s.url.split("#")[1] || (s.ids || [])[0];
+      return { id: `picked_${s.id}`, target: id ? `#${id}` : "main h1", title: L(s, "title"), text: L(s, "desc") };
+    })
+    .filter(tourTarget);
+}
+
 // Every step that can be shown right now, in order: the intro card, the parts' steps
 // whose feature is visible (each knows its part), then the closing card
 function tourSteps() {
   const home = currentPageFile() === "index.html";
-  const parts = pageTour().map(part => ({ ...part, steps: part.steps.filter(tourTarget) })).filter(part => part.steps.length);
+  const parts = (pageTour() || []).map(part => ({ ...part, steps: part.steps.filter(tourTarget) })).filter(part => part.steps.length);
+  if (!parts.length) {
+    const picked = pickedTourSteps();
+    if (picked.length) parts.push({ id: "picked", steps: picked });
+  }
   // The home tour opens with a welcome card; page tours go straight to their first feature
   const list = home ? [{ id: "intro" }] : [];
   parts.forEach((part, p) => part.steps.forEach((step, i) =>
@@ -208,8 +230,13 @@ function tourSeen() {
   try { return localStorage.getItem(TOUR_SEEN_KEY) === "1"; } catch (e) { return false; }
 }
 
+// Is there anything to show on this page? (not just the closing card)
+function tourUsable() {
+  return !!pageTour() && tourSteps().some(step => step.part !== undefined);
+}
+
 function startTour() {
-  if (tourState || document.getElementById("onb") || !pageTour()) return;
+  if (tourState || document.getElementById("onb") || !tourUsable()) return;
   hideTourOffer();
 
   const root = document.createElement("div");
@@ -311,8 +338,8 @@ function tourDraw() {
     ? t('tour_part_count').replace("{p}", step.part + 1).replace("{parts}", step.partCount)
         .replace("{name}", t(`tour_part_${step.partId}`)).replace("{n}", step.inPart + 1).replace("{total}", step.partSize)
     : "";
-  root.querySelector("#tour-title").textContent = t(`tour_${step.id}_title`);
-  root.querySelector("#tour-text").textContent = t(`tour_${step.id}_text`);
+  root.querySelector("#tour-title").textContent = step.title || t(`tour_${step.id}_title`);
+  root.querySelector("#tour-text").textContent = step.text || t(`tour_${step.id}_text`);
   const skip = root.querySelector("[data-tour-skip]");
   skip.textContent = t('tour_skip_part');
   skip.hidden = !inPart;
@@ -464,9 +491,9 @@ function initTourOffer() {
   if (new URLSearchParams(location.search).get("tour") === "1") return; // the tour is starting anyway
   if (document.documentElement.classList.contains("tl-off")) return;  // a page that was not picked: nothing to show
   // Just left the Tailor page: start the tour at once (a page without a tour of its own suggests the home tour)
-  if (takeWelcomeFlag()) { if (pageTour()) startTour(); else showTourOffer("tour_offer_home_text"); return; }
+  if (takeWelcomeFlag()) { if (tourUsable()) startTour(); else showTourOffer("tour_offer_home_text"); return; }
   const page = currentPageFile();
-  if (!pageTour() || tourTakenPages().includes(page)) return;
+  if (!tourUsable() || tourTakenPages().includes(page)) return;
   showTourOffer("tour_offer_text");
 }
 
@@ -519,7 +546,7 @@ function showTourOffer(textKey) {
   pill.addEventListener("focusin", pause);
   pill.addEventListener("focusout", () => setTimeout(resume, 0));
   // A page without its own tour opens the home page tour
-  pill.querySelector("[data-offer-start]").addEventListener("click", () => pageTour() ? startTour() : (location.href = "index.html?tour=1"));
+  pill.querySelector("[data-offer-start]").addEventListener("click", () => tourUsable() ? startTour() : (location.href = "index.html?tour=1"));
   pill.querySelector("[data-offer-close]").addEventListener("click", hideTourOffer);
   window.addEventListener("languageChanged", label);
   tourOffer = { pill, stop: () => { clearTimeout(timer); window.removeEventListener("languageChanged", label); } };
@@ -552,7 +579,7 @@ function sessionStorageHas(key) {
 })();
 
 window.startTour = startTour;
-window.hasPageTour = () => !!pageTour();
+window.hasPageTour = () => tourUsable();
 window.offerSiteTour = offerSiteTour;
 window.pageTour = pageTour; // this page's tour plan (handy for checking a tour in the console)
 window.tourSeen = tourSeen;
