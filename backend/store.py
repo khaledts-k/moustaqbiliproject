@@ -16,6 +16,9 @@ What is saved (no names, emails or IP addresses):
 - seen/<date>_<visitor>: which pages one visitor already opened today, so they count once.
   Only needed for a day or two (Firestore deletes them after "expires", see README).
 - feedback/<visitor>_<page>: one answer per visitor per page. Sending again replaces it.
+- fix/<id>: one report from the red lasso (the Fix! page): page, what was lassoed, an optional
+  note, and votes {<visitor>: "up" | "down"}.
+- fixlimit/<date>_<visitor>: how many reports one visitor sent that day (the daily limit).
 
 <visitor> is a scrambled (hashed) form of the cookie, so the database never holds the cookie itself.
 """
@@ -35,7 +38,7 @@ class LocalStore:
                 self.data = json.load(f)
         except (FileNotFoundError, ValueError):
             self.data = {}
-        for key in ("days", "seen", "feedback"):
+        for key in ("days", "seen", "feedback", "fix", "fixlimit"):
             self.data.setdefault(key, {})
 
     def _save(self):
@@ -64,6 +67,40 @@ class LocalStore:
     def save_feedback(self, visitor, page, record):
         with self.lock:
             self.data["feedback"][f"{visitor}_{page}"] = record
+            self._save()
+
+    def add_fix(self, record, visitor, date, per_day):
+        with self.lock:
+            key = f"{date}_{visitor}"
+            sent = self.data["fixlimit"].get(key, 0)
+            if sent >= per_day:
+                return False
+            self.data["fixlimit"] = {k: v for k, v in self.data["fixlimit"].items() if k[:10] >= date}
+            self.data["fixlimit"][key] = sent + 1
+            self.data["fix"][record["id"]] = record
+            self._save()
+            return True
+
+    def list_fix(self, limit):
+        with self.lock:
+            return sorted(self.data["fix"].values(), key=lambda r: r["created"], reverse=True)[:limit]
+
+    def vote_fix(self, fix_id, visitor, vote):
+        with self.lock:
+            item = self.data["fix"].get(fix_id)
+            if not item:
+                return None
+            votes = item.setdefault("votes", {})
+            if vote:
+                votes[visitor] = vote
+            else:
+                votes.pop(visitor, None)
+            self._save()
+            return item
+
+    def delete_fix(self, fix_id):
+        with self.lock:
+            self.data["fix"].pop(fix_id, None)
             self._save()
 
     def get_stats(self, dates):
@@ -112,3 +149,38 @@ class FirestoreStore:
                  .limit(500))
         feedback = [snap.to_dict() for snap in query.stream()]
         return days, feedback
+
+    def add_fix(self, record, visitor, date, per_day):
+        fs = self.firestore
+        limit_ref = self.db.collection("fixlimit").document(f"{date}_{visitor}")
+        fix_ref = self.db.collection("fix").document(record["id"])
+
+        @fs.transactional
+        def run(tx):
+            snap = limit_ref.get(transaction=tx)
+            sent = (snap.to_dict() or {}).get("sent", 0) if snap.exists else 0
+            if sent >= per_day:
+                return False
+            tx.set(limit_ref, {"sent": sent + 1, "expires": datetime.now(timezone.utc) + timedelta(days=2)})
+            tx.set(fix_ref, record)
+            return True
+
+        return run(self.db.transaction())
+
+    def list_fix(self, limit):
+        query = (self.db.collection("fix")
+                 .order_by("created", direction=self.firestore.Query.DESCENDING)
+                 .limit(limit))
+        return [snap.to_dict() for snap in query.stream()]
+
+    def vote_fix(self, fix_id, visitor, vote):
+        ref = self.db.collection("fix").document(fix_id)
+        if not ref.get().exists:
+            return None
+        # One field per visitor (votes.<visitor>), so two people voting at once never clash
+        ref.update({f"votes.{visitor}": vote if vote else self.firestore.DELETE_FIELD})
+        snap = ref.get()
+        return snap.to_dict() if snap.exists else None
+
+    def delete_fix(self, fix_id):
+        self.db.collection("fix").document(fix_id).delete()

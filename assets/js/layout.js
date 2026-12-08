@@ -33,6 +33,7 @@ const SITE_PAGES = [
   { href: "resources.html", key: "nav_resources", label: "Resources" },
   { href: "contact.html", key: "nav_contact", label: "Contact" },
   { href: "ask.html", key: "nav_ask", label: "Ask Us" },
+  { href: "fix.html", key: "nav_fix", label: "Fix!" },
   { href: "about.html", key: "nav_about", label: "About" }
 ];
 const FOOTER_EXTRA = SITE_PAGES; // older name, still read by the site search
