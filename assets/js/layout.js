@@ -229,6 +229,6 @@ window.sendStat = sendStat;
 window.addEventListener("load", () => {
   if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
   const page = location.pathname.split("/").pop() || "index.html";
-  if (page === "stats.html") return; // the team's own stats page is not counted
+  if (page === "stats.html" || page === "Reimann.html") return; // the team's own pages are not counted
   sendStat("/api/visit", { page, lang: document.documentElement.lang === "ar" ? "ar" : "en" });
 });
