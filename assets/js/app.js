@@ -57,6 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initToolsSidebar();          // the "Calculators" tab under "More info"
   initTailorTab();             // the "Your Tailor" tab above "More info"
   initTourTab();               // the "Tour" tab above "Your Tailor", once the tour has been taken
+  initApplyWindowConfetti();   // confetti the first time here after the scholarship applications open
   revealHashTarget();
 });
 
@@ -856,6 +857,8 @@ function initTailorPage() {
       </div>`;
   }
 
+  // The lasso demo: the pointer presses on the label, a red loop wraps it, keeps growing
+  // to the whole card while held, then "sent" pops up
   function tutLassoDemo() {
     return `
       <div class="tut-demo" aria-hidden="true">
@@ -866,9 +869,13 @@ function initTailorPage() {
             <div class="tut-mock-line is-dark" style="left:1rem;top:1rem;width:55%"></div>
             <div class="tut-mock-line" style="left:1rem;top:2.2rem;width:75%"></div>
           </div>
+          <span class="tut-mock-flag tut-mock-flag-static">${t('flag_unconfirmed')}</span>
           <div class="tut-mock-line" style="left:1rem;top:10.6rem;width:60%"></div>
-          <svg class="tut-mock-loop" viewBox="0 0 300 120" preserveAspectRatio="none"><path pathLength="100" d="M150 8 C 255 6, 296 30, 292 62 C 288 98, 220 114, 150 112 C 70 112, 6 98, 8 60 C 10 26, 60 9, 150 8 Z"/></svg>
-          <div class="tut-mock-pop tut-mock-sent" dir="auto"><b>${t('fix_title')}</b><span>${t('tut_demo_sent')}</span></div>
+          <span class="tut-mock-loop2"></span>
+          <div class="tut-mock-pop tut-mock-sent" dir="auto"><b>${t('lasso_fix_name')}</b><span>${t('tut_demo_sent')}</span></div>
+          <div class="tut-mock-cursor tut-mock-cursor-lasso">
+            <svg class="tut-mock-arrow" viewBox="0 0 24 24"><path d="M4 2.5l15 9.2-6.6 1.3 3.9 7.4-2.6 1.4-3.9-7.4-4.8 4.6z"/></svg>
+          </div>
         </div>
         <p class="tut-demo-label">${t('tut_demo_label')}</p>
       </div>`;
@@ -6381,15 +6388,162 @@ function initHeroLaunch() {
   const btn = document.getElementById("hero-launch");
   const hero = btn ? btn.closest(".home-hero") : null;
   const rocket = hero ? hero.querySelector(".hero-rocket") : null;
-  if (!rocket) return;
+  if (!btn || !hero) return;
   btn.addEventListener("click", () => {
-    if (hero.classList.contains("is-launching")) return; // already on its way
-    hero.classList.add("is-launching");
-    btn.setAttribute("aria-disabled", "true");
+    if (document.getElementById("cd-tv")) return;
+    // The silver rod flashes (one soft flash, never flickering), then the TV turns on
+    hero.classList.add("is-flashing");
+    flashScreen();
+    setTimeout(() => { hero.classList.remove("is-flashing"); openCountdownTV(); }, 650);
+    if (rocket && !hero.classList.contains("is-launching")) {
+      hero.classList.add("is-launching");
+      btn.setAttribute("aria-busy", "true");
+    }
   });
-  rocket.addEventListener("animationend", (e) => {
+  rocket?.addEventListener("animationend", (e) => {
     if (e.animationName !== "hero-trip-x") return;
     hero.classList.remove("is-launching");             // back on the pad, ready for the next click
-    btn.removeAttribute("aria-disabled");
+    btn.removeAttribute("aria-busy");
   });
+}
+
+// -------------------------------------------------------------------------
+// The scholarship application window: the countdown TV (home page alien) and the confetti.
+// UPDATE EACH YEAR: when the Ministry announces the registration dates, put the opening
+// moment here (Kuwait time) and set confirmed: true. Until then it is last year's day, and
+// the TV says so with a "Not confirmed" label. Also update june-data.js.
+// -------------------------------------------------------------------------
+const APPLY_WINDOW = { opens: "2027-06-14T00:00:00+03:00", confirmed: false };
+const CONFETTI_KEY = "moustaqbili_confetti_"; // + the opening date: confetti once per visitor per year
+
+function applyOpensAt() { return new Date(APPLY_WINDOW.opens).getTime(); }
+
+// One soft white flash over the screen (no flicker; gentler still for "reduce motion")
+function flashScreen() {
+  const el = document.createElement("div");
+  el.className = "screen-flash";
+  el.setAttribute("aria-hidden", "true");
+  document.body.appendChild(el);
+  el.addEventListener("animationend", () => el.remove());
+  setTimeout(() => el.remove(), 1500);
+}
+
+function countdownParts(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return { days: Math.floor(s / 86400), hours: Math.floor(s / 3600) % 24, minutes: Math.floor(s / 60) % 60, seconds: s % 60 };
+}
+
+// An old TV: it turns on (a bright line that opens into the picture) and off the same way, backwards
+function openCountdownTV() {
+  if (document.getElementById("cd-tv")) return;
+  const last = document.activeElement;
+  document.body.insertAdjacentHTML("beforeend", `
+    <div id="cd-tv" class="cd-wrap" role="dialog" aria-modal="true" aria-labelledby="cd-title">
+      <div class="cd-backdrop" data-cd-close></div>
+      <div class="cd-tv">
+        <span class="cd-antenna" aria-hidden="true"><i></i><i></i></span>
+        <div class="cd-bezel">
+          <div class="cd-screen"><div class="cd-picture"></div></div>
+          <div class="cd-side" aria-hidden="true"><i class="cd-knob"></i><i class="cd-knob"></i><i class="cd-grille"></i></div>
+        </div>
+        <span class="cd-feet" aria-hidden="true"><i></i><i></i></span>
+        <button type="button" class="cd-off" data-cd-close></button>
+      </div>
+    </div>`);
+  const wrap = document.getElementById("cd-tv");
+  const picture = wrap.querySelector(".cd-picture");
+  let celebrated = false;
+  const draw = () => {
+    const left = applyOpensAt() - Date.now();
+    const back = isArabic() ? "←" : "→";
+    const showJune = !window.TAILOR || window.TAILOR.pageAllowed("apply-june.html");
+    wrap.querySelector(".cd-off").textContent = t('cd_close');
+    wrap.setAttribute("aria-label", t('cd_tv_label'));
+    if (left <= 0) {
+      if (!celebrated) { celebrated = true; celebrateWindow(); }
+      picture.innerHTML = `
+        <h2 id="cd-title" class="cd-title">${t('cd_open_title')}</h2>
+        <p class="cd-note">${t('cd_open_text')}</p>
+        ${showJune ? `<a class="cd-link" href="apply-june.html">${t('cd_more')} <span aria-hidden="true">${back}</span></a>` : ""}`;
+      return;
+    }
+    const p = countdownParts(left);
+    const opens = new Date(applyOpensAt()).toLocaleDateString(isArabic() ? "ar-KW" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuwait" });
+    picture.innerHTML = `
+      <h2 id="cd-title" class="cd-title">${t('cd_title')}</h2>
+      <div class="cd-digits" role="timer" aria-live="off">${["days", "hours", "minutes", "seconds"].map(k => `
+        <span class="cd-unit"><b>${k === "days" ? p[k] : String(p[k]).padStart(2, "0")}</b><small>${t(`cd_${k}`)}</small></span>`).join("")}
+      </div>
+      <p class="cd-date">${t('cd_date').replace("{date}", opens)} ${APPLY_WINDOW.confirmed ? "" : flag('unconfirmed')}</p>
+      ${APPLY_WINDOW.confirmed ? "" : `<p class="cd-note">${t('cd_note')}</p>`}
+      ${showJune ? `<a class="cd-link" href="apply-june.html">${t('cd_more')} <span aria-hidden="true">${back}</span></a>` : ""}`;
+  };
+  draw();
+  const timer = setInterval(draw, 1000);
+  const onLang = () => draw();
+  window.addEventListener("languageChanged", onLang);
+  const key = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", key);
+  const close = () => {
+    if (wrap.classList.contains("is-off")) return;
+    clearInterval(timer);
+    window.removeEventListener("languageChanged", onLang);
+    document.removeEventListener("keydown", key);
+    wrap.classList.add("is-off");
+    const done = () => { wrap.remove(); last?.focus?.({ preventScroll: true }); };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) done(); else setTimeout(done, 900);
+  };
+  wrap.querySelectorAll("[data-cd-close]").forEach(b => b.addEventListener("click", close));
+  requestAnimationFrame(() => wrap.classList.add("is-on"));
+  wrap.querySelector(".cd-off").focus({ preventScroll: true });
+}
+
+// Confetti, once per visitor, the first time they are on Moustaqbili after the window opens
+// (and at that very second if they are here when it opens)
+function celebrateWindow() {
+  const key = CONFETTI_KEY + APPLY_WINDOW.opens.slice(0, 10);
+  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch (e) { /* not kept: still celebrate once now */ }
+  launchConfetti();
+}
+
+function initApplyWindowConfetti() {
+  const left = applyOpensAt() - Date.now();
+  if (left <= 0) { setTimeout(celebrateWindow, 600); return; }
+  if (left < 2147483647) setTimeout(celebrateWindow, left); // timers longer than ~24 days cannot be set; a later visit catches it
+}
+
+function launchConfetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; // no flying pieces for "reduce motion"
+  const canvas = document.createElement("canvas");
+  canvas.className = "confetti";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  const dpr = devicePixelRatio || 1;
+  canvas.width = innerWidth * dpr;
+  canvas.height = innerHeight * dpr;
+  ctx.scale(dpr, dpr);
+  const colours = ["#fbbf24", "#f59e0b", "#a3d9a5", "#556b2f", "#dc2626", "#f8fafc"];
+  const bits = Array.from({ length: 160 }, (_, i) => ({
+    x: innerWidth / 2 + (Math.random() - 0.5) * innerWidth * 0.3, y: innerHeight * 0.35,
+    vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 13 - 4,
+    w: 6 + Math.random() * 6, h: 3 + Math.random() * 5, a: Math.random() * Math.PI, va: (Math.random() - 0.5) * 0.3,
+    c: colours[i % colours.length]
+  }));
+  const start = performance.now();
+  const frame = now => {
+    const tSec = (now - start) / 1000;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    bits.forEach(b => {
+      b.vy += 0.32; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.a += b.va;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - Math.max(0, tSec - 3) / 1.5);
+      ctx.translate(b.x, b.y); ctx.rotate(b.a);
+      ctx.fillStyle = b.c;
+      ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+      ctx.restore();
+    });
+    if (tSec < 4.5) requestAnimationFrame(frame); else canvas.remove();
+  };
+  requestAnimationFrame(frame);
 }

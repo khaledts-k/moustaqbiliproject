@@ -98,6 +98,15 @@ class LocalStore:
             self._save()
             return item
 
+    def edit_fix(self, fix_id, fields):
+        with self.lock:
+            item = self.data["fix"].get(fix_id)
+            if not item:
+                return None
+            item.update(fields)
+            self._save()
+            return item
+
     def delete_fix(self, fix_id):
         with self.lock:
             self.data["fix"].pop(fix_id, None)
@@ -177,8 +186,20 @@ class FirestoreStore:
         ref = self.db.collection("fix").document(fix_id)
         if not ref.get().exists:
             return None
-        # One field per visitor (votes.<visitor>), so two people voting at once never clash
-        ref.update({f"votes.{visitor}": vote if vote else self.firestore.DELETE_FIELD})
+        # One field per visitor (votes.<visitor>), so two people voting at once never clash.
+        # FieldPath quotes the visitor ID: Firestore refuses a bare name that starts with a digit,
+        # which broke voting for most visitors before.
+        from google.cloud.firestore_v1.field_path import FieldPath
+        path = FieldPath("votes", visitor).to_api_repr()
+        ref.update({path: vote if vote else self.firestore.DELETE_FIELD})
+        snap = ref.get()
+        return snap.to_dict() if snap.exists else None
+
+    def edit_fix(self, fix_id, fields):
+        ref = self.db.collection("fix").document(fix_id)
+        if not ref.get().exists:
+            return None
+        ref.update(fields)
         snap = ref.get()
         return snap.to_dict() if snap.exists else None
 

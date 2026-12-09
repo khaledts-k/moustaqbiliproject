@@ -13,12 +13,16 @@ Addresses ("endpoints") it answers:
     GET  /api/fix         the Fix! page: every part of the site a student lassoed as confusing
     POST /api/fix         the red lasso sends {page, selector, text, section, title, kind, note, lang}
     POST /api/fix/<id>/vote   {vote: "up" | "down" | null}: agree / disagree it is confusing (one vote each)
-    DELETE /api/fix/<id>  the team removes a report (header X-Stats-Key), for example a rude note
+    GET    /api/fix/check   is this the Fix! editor password? (header X-Fix-Key)
+    PATCH  /api/fix/<id>  the team edits a report's text, note, section or kind (header X-Fix-Key)
+    DELETE /api/fix/<id>  the team removes a report (header X-Fix-Key), for example a rude note
+    These three are used by the hidden team page Reimann.html.
 
 Settings (environment variables):
     STATS_STORE    "local" (default) saves to backend/local-data.json; "firestore" uses Google Cloud
     VISITOR_SALT   secret text mixed into visitor IDs before they are saved (set one online)
     STATS_KEY      password for /api/stats. Empty = /api/stats is switched off
+    FIX_KEY        password for editing / deleting Fix! reports (Reimann.html). Empty = switched off
     PORT           port to listen on (Cloud Run sets this itself)
 """
 
@@ -39,6 +43,8 @@ SITE_ROOT = os.path.dirname(BACKEND_DIR)  # the website files sit one folder up
 STORE_KIND = os.environ.get("STATS_STORE", "local")
 VISITOR_SALT = os.environ.get("VISITOR_SALT", "local-testing-only")
 STATS_KEY = os.environ.get("STATS_KEY", "local" if STORE_KIND == "local" else "")
+# Its own password, kept out of the code: set FIX_KEY on Cloud Run (and in the local launch settings)
+FIX_KEY = os.environ.get("FIX_KEY", "")
 
 KUWAIT = timezone(timedelta(hours=3))  # Kuwait has no daylight saving time
 COOKIE = "mq_vid"
@@ -153,7 +159,7 @@ def fix_public(item, me):
     return {"id": item["id"], "page": item["page"], "selector": item.get("selector", ""),
             "text": item.get("text", ""), "section": item.get("section", ""), "title": item.get("title", ""),
             "kind": item.get("kind", "text"), "note": item.get("note", ""), "lang": item.get("lang", "en"),
-            "created": item.get("created", ""),
+            "created": item.get("created", ""), "edited": item.get("edited", ""),
             "up": sum(1 for v in votes.values() if v == "up"),
             "down": sum(1 for v in votes.values() if v == "down"),
             "mine": votes.get(me)}
@@ -205,11 +211,51 @@ def api_fix_vote(fix_id):
     return reply({"ok": True, "up": out["up"], "down": out["down"], "mine": out["mine"]}, vid, is_new)
 
 
+def team_only():
+    """Stop here unless the request carries the Fix! editor password (FIX_KEY)."""
+    given = request.headers.get("X-Fix-Key", "")
+    if not FIX_KEY or not hmac.compare_digest(given, FIX_KEY):
+        abort(403)
+
+
+@app.get("/api/fix/check")
+def api_fix_check():
+    team_only()
+    resp = jsonify(ok=True)
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.patch("/api/fix/<fix_id>")
+def api_fix_edit(fix_id):
+    team_only()
+    if not re.fullmatch(r"[0-9a-f]{16}", fix_id):
+        abort(404)
+    data = request.get_json(silent=True) or {}
+    fields = {}
+    for name, limit in (("text", 300), ("note", 200), ("section", 120)):
+        if name in data:
+            fields[name] = clean(data[name], limit)
+    if "kind" in data and data["kind"] in FIX_KINDS:
+        fields["kind"] = data["kind"]
+    if "text" in fields and not fields["text"]:
+        return jsonify(ok=False, error="the text cannot be empty"), 400
+    if not fields:
+        return jsonify(ok=False, error="nothing to change"), 400
+    fields["edited"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    item = store.edit_fix(fix_id, fields)
+    if not item:
+        abort(404)
+    out = fix_public(item, "")
+    out["edited"] = item.get("edited", "")
+    resp = jsonify(ok=True, item=out)
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
 @app.delete("/api/fix/<fix_id>")
 def api_fix_delete(fix_id):
-    given = request.headers.get("X-Stats-Key", "")
-    if not STATS_KEY or not hmac.compare_digest(given, STATS_KEY):
-        abort(403)
+    team_only()
     if not re.fullmatch(r"[0-9a-f]{16}", fix_id):
         abort(404)
     store.delete_fix(fix_id)
@@ -248,8 +294,8 @@ def site_file(path):
     resp = send_from_directory(SITE_ROOT, path)
     # Short cache, so a new upload shows up within minutes
     resp.headers["Cache-Control"] = "public, max-age=300"
-    if path == "stats.html":
-        # Opening the stats page marks this device as the team's: its visits stop counting
+    if path in ("stats.html", "Reimann.html"):
+        # Opening a team page marks this device as the team's: its visits stop counting
         resp.headers["Cache-Control"] = "no-store"
         resp.set_cookie(TEAM_COOKIE, "1", max_age=TEAM_COOKIE_DAYS * 86400, httponly=True, samesite="Lax", secure=is_https())
     return resp
