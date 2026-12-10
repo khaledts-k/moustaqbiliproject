@@ -6382,57 +6382,116 @@ function renderHomeExamples() {
   }
 }
 
-// Home page: the alien in the bottom corner of the top box. A click makes its silver rod flash once,
-// then the holographic countdown banner turns on.
+// Home page: the alien in the bottom corner of the top box. A click brings in two herald horns that
+// call (a short fanfare), then the countdown scroll unrolls across the screen.
 function initHeroLaunch() {
   const btn = document.getElementById("hero-launch");
-  const hero = btn ? btn.closest(".home-hero") : null;
-  if (!btn || !hero) return;
+  if (!btn) return;
   btn.addEventListener("click", () => {
-    if (document.getElementById("cd-tv") || hero.classList.contains("is-flashing")) return;
-    hero.classList.add("is-flashing");
-    flashScreen();
-    setTimeout(() => { hero.classList.remove("is-flashing"); openCountdownTV(); }, 650);
+    if (document.getElementById("cd-tv") || document.getElementById("cd-horns")) return;
+    callHorns(openCountdownTV);
   });
 }
 
+// A herald's trumpet (pointing right), with a red banner hanging from it
+function hornSvg(id) {
+  return `<svg viewBox="0 0 240 92" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="0.5" stop-color="#d4a017"/><stop offset="1" stop-color="#8a6212"/></linearGradient></defs>
+    <path d="M70 47 L150 47 L150 84 L110 72 L70 84 Z" fill="#9b1c1c" stroke="#d4a017" stroke-width="2"/>
+    <circle cx="110" cy="61" r="7" fill="#d4a017"/>
+    <rect x="2" y="39" width="12" height="10" rx="3" fill="url(#${id})"/>
+    <rect x="10" y="40.5" width="184" height="7" rx="3.5" fill="url(#${id})"/>
+    <circle cx="62" cy="44" r="6.5" fill="url(#${id})"/><circle cx="158" cy="44" r="6.5" fill="url(#${id})"/>
+    <path d="M186 40 Q214 38 238 14 L238 74 Q214 50 186 48 Z" fill="url(#${id})" stroke="#8a6212" stroke-width="1"/>
+  </svg>`;
+}
+
+// Two horns slide in from the sides, raise and play, then step aside for the scroll (done)
+function callHorns(done) {
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const waves = `<span class="horn-waves" aria-hidden="true"><i></i><i></i><i></i></span>`;
+  document.body.insertAdjacentHTML("beforeend", `
+    <div id="cd-horns" class="horns" aria-hidden="true">
+      <div class="horn horn-left"><div class="horn-body">${hornSvg("horn-gold-l")}${waves}</div></div>
+      <div class="horn horn-right"><div class="horn-body">${hornSvg("horn-gold-r")}${waves}</div></div>
+    </div>`);
+  const horns = document.getElementById("cd-horns");
+  requestAnimationFrame(() => horns.classList.add("is-in"));
+  setTimeout(() => { horns.classList.add("is-blowing"); playFanfare(); }, quiet ? 100 : 550);
+  setTimeout(() => { horns.classList.add("is-out"); done(); }, quiet ? 1700 : 2150);
+  setTimeout(() => horns.remove(), quiet ? 1800 : 2700);
+}
+
+// The fanfare: "ta-ta-ta-taaa, ta-taaa" on two slightly different brass-like voices, kept quiet.
+// Made in the browser (no sound file); it only plays because the student just clicked.
+function playFanfare() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ac = new Ctx();
+    const tone = ac.createBiquadFilter();
+    tone.type = "lowpass";
+    tone.frequency.value = 2000;
+    const volume = ac.createGain();
+    volume.gain.value = 0.09;
+    tone.connect(volume);
+    volume.connect(ac.destination);
+    const notes = [[392, 0, 0.16], [392, 0.19, 0.11], [392, 0.33, 0.11], [523.25, 0.47, 0.42], [392, 0.95, 0.16], [659.25, 1.14, 0.62]];
+    const start = ac.currentTime + 0.02;
+    notes.forEach(([freq, at, len]) => [-7, 7].forEach(detune => {
+      const osc = ac.createOscillator();
+      const env = ac.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.value = freq;
+      osc.detune.value = detune;
+      env.gain.setValueAtTime(0, start + at);
+      env.gain.linearRampToValueAtTime(1, start + at + 0.03);
+      env.gain.setValueAtTime(0.85, start + at + len - 0.06);
+      env.gain.linearRampToValueAtTime(0, start + at + len);
+      osc.connect(env);
+      env.connect(tone);
+      osc.start(start + at);
+      osc.stop(start + at + len + 0.02);
+    }));
+    setTimeout(() => ac.close(), 2600);
+  } catch (e) { /* no sound: the horns still show */ }
+}
+
 // -------------------------------------------------------------------------
-// The scholarship application window: the countdown TV (home page alien) and the confetti.
+// The scholarship application window: the countdown scroll (home page alien) and the confetti.
 // UPDATE EACH YEAR: when the Ministry announces the registration dates, put the opening
 // moment here (Kuwait time) and set confirmed: true. Until then it is last year's day, and
-// the TV says so with a "Not confirmed" label. Also update june-data.js.
+// the scroll says so with a "Not confirmed" label. Also update june-data.js.
 // -------------------------------------------------------------------------
 const APPLY_WINDOW = { opens: "2027-06-14T00:00:00+03:00", confirmed: false };
 const CONFETTI_KEY = "moustaqbili_confetti_"; // + the opening date: confetti once per visitor per year
 
 function applyOpensAt() { return new Date(APPLY_WINDOW.opens).getTime(); }
 
-// One soft white flash over the screen (no flicker; gentler still for "reduce motion")
-function flashScreen() {
-  const el = document.createElement("div");
-  el.className = "screen-flash";
-  el.setAttribute("aria-hidden", "true");
-  document.body.appendChild(el);
-  el.addEventListener("animationend", () => el.remove());
-  setTimeout(() => el.remove(), 1500);
-}
-
 function countdownParts(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
   return { days: Math.floor(s / 86400), hours: Math.floor(s / 3600) % 24, minutes: Math.floor(s / 60) % 60, seconds: s % 60 };
 }
 
-// The holographic banner: it spans the whole width of the screen, with the top and bottom shaded.
-// It turns on like an old TV (a bright line that opens into the picture) and off the same way, backwards.
+// The countdown scroll: an old parchment scroll across the whole width of the screen, the top and bottom
+// of the page shaded. It unrolls from the middle (the two wooden rollers move apart) and rolls back up to close.
 function openCountdownTV() {
   if (document.getElementById("cd-tv")) return;
   const last = document.activeElement;
   document.body.insertAdjacentHTML("beforeend", `
     <div id="cd-tv" class="cd-wrap" role="dialog" aria-modal="true" aria-labelledby="cd-title">
       <div class="cd-shade cd-shade-top" data-cd-close></div>
-      <div class="cd-holo">
-        <div class="cd-picture"></div>
-        <button type="button" class="cd-off" data-cd-close></button>
+      <div class="cd-scroll">
+        <div class="cd-open">
+          <span class="cd-roller cd-roller-left" aria-hidden="true"></span>
+          <div class="cd-window">
+            <div class="cd-parch">
+              <div class="cd-picture"></div>
+              <button type="button" class="cd-off" data-cd-close></button>
+            </div>
+          </div>
+          <span class="cd-roller cd-roller-right" aria-hidden="true"></span>
+        </div>
       </div>
       <div class="cd-shade cd-shade-bottom" data-cd-close></div>
     </div>`);
