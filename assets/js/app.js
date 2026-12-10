@@ -6382,28 +6382,17 @@ function renderHomeExamples() {
   }
 }
 
-// Home page: the rocket waits on its launch pad until someone clicks it (or the alien's "Click me" sign).
-// A click adds .is-launching to the hero, which plays the trip once ("Home page rocket" in styles.css).
+// Home page: the alien in the bottom corner of the top box. A click makes its silver rod flash once,
+// then the holographic countdown banner turns on.
 function initHeroLaunch() {
   const btn = document.getElementById("hero-launch");
   const hero = btn ? btn.closest(".home-hero") : null;
-  const rocket = hero ? hero.querySelector(".hero-rocket") : null;
   if (!btn || !hero) return;
   btn.addEventListener("click", () => {
-    if (document.getElementById("cd-tv")) return;
-    // The silver rod flashes (one soft flash, never flickering), then the TV turns on
+    if (document.getElementById("cd-tv") || hero.classList.contains("is-flashing")) return;
     hero.classList.add("is-flashing");
     flashScreen();
     setTimeout(() => { hero.classList.remove("is-flashing"); openCountdownTV(); }, 650);
-    if (rocket && !hero.classList.contains("is-launching")) {
-      hero.classList.add("is-launching");
-      btn.setAttribute("aria-busy", "true");
-    }
-  });
-  rocket?.addEventListener("animationend", (e) => {
-    if (e.animationName !== "hero-trip-x") return;
-    hero.classList.remove("is-launching");             // back on the pad, ready for the next click
-    btn.removeAttribute("aria-busy");
   });
 }
 
@@ -6433,22 +6422,19 @@ function countdownParts(ms) {
   return { days: Math.floor(s / 86400), hours: Math.floor(s / 3600) % 24, minutes: Math.floor(s / 60) % 60, seconds: s % 60 };
 }
 
-// An old TV: it turns on (a bright line that opens into the picture) and off the same way, backwards
+// The holographic banner: it spans the whole width of the screen, with the top and bottom shaded.
+// It turns on like an old TV (a bright line that opens into the picture) and off the same way, backwards.
 function openCountdownTV() {
   if (document.getElementById("cd-tv")) return;
   const last = document.activeElement;
   document.body.insertAdjacentHTML("beforeend", `
     <div id="cd-tv" class="cd-wrap" role="dialog" aria-modal="true" aria-labelledby="cd-title">
-      <div class="cd-backdrop" data-cd-close></div>
-      <div class="cd-tv">
-        <span class="cd-antenna" aria-hidden="true"><i></i><i></i></span>
-        <div class="cd-bezel">
-          <div class="cd-screen"><div class="cd-picture"></div></div>
-          <div class="cd-side" aria-hidden="true"><i class="cd-knob"></i><i class="cd-knob"></i><i class="cd-grille"></i></div>
-        </div>
-        <span class="cd-feet" aria-hidden="true"><i></i><i></i></span>
+      <div class="cd-shade cd-shade-top" data-cd-close></div>
+      <div class="cd-holo">
+        <div class="cd-picture"></div>
         <button type="button" class="cd-off" data-cd-close></button>
       </div>
+      <div class="cd-shade cd-shade-bottom" data-cd-close></div>
     </div>`);
   const wrap = document.getElementById("cd-tv");
   const picture = wrap.querySelector(".cd-picture");

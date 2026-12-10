@@ -145,7 +145,7 @@ def api_feedback():
 # never names or emails. Each visitor can send FIX_PER_DAY reports a day.
 # ---------------------------------------------------------------------------
 FIX_PER_DAY = 20
-FIX_KINDS = {"flag", "phone", "email", "link", "button", "fold", "field", "heading", "picture", "bar", "panel", "text"}
+FIX_KINDS = {"flag", "phone", "email", "link", "button", "fold", "field", "heading", "picture", "bar", "panel", "box", "text"}
 
 
 def clean(value, limit):

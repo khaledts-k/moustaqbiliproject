@@ -90,68 +90,95 @@
     return null;
   }
 
-  // A spotlight-tour step (tour.js) whose feature holds this element: the smallest one wins
-  function tourStepOf(el) {
-    if (typeof TOURS === "undefined" || !TOURS[page()]) return null;
-    let best = null, bestArea = Infinity;
-    TOURS[page()].forEach(part => part.steps.forEach(step => {
-      let target = null;
-      try { target = step.target && el.closest(step.target); } catch (e) { target = null; }
-      if (!target) return;
-      const r = target.getBoundingClientRect();
-      if (r.width * r.height < bestArea) { best = step; bestArea = r.width * r.height; }
-    }));
-    return best;
-  }
-
-  // One short line about what kind of thing it is
+  // What kind of thing it is (also saved with a (Fix!) report)
   function kindOf(el) {
     const a = el.closest("a[href]");
-    if (el.closest(".flag-unconfirmed")) return { kind: "flag", line: tt("hs_kind_flag_unconfirmed") };
-    if (el.closest(".flag-unverified")) return { kind: "flag", line: tt("hs_kind_flag_unverified") };
+    if (el.closest(".flag")) return "flag";
     if (a) {
       const href = a.getAttribute("href") || "";
-      if (href.startsWith("tel:")) return { kind: "phone", line: tt("hs_kind_phone") };
-      if (href.startsWith("mailto:")) return { kind: "email", line: tt("hs_kind_email") };
-      let url = null;
-      try { url = new URL(href, location.href); } catch (e) { url = null; }
-      if (url && url.host && url.host !== location.host) return { kind: "link", line: fill(tt("hs_kind_link_out"), { host: url.host.replace(/^www\./, "") }) };
-      return { kind: "link", line: tt("hs_kind_link_in") };
+      if (href.startsWith("tel:")) return "phone";
+      if (href.startsWith("mailto:")) return "email";
+      return "link";
     }
-    if (el.closest("button, [role=button]")) return { kind: "button", line: tt("hs_kind_button") };
-    if (el.closest("summary")) return { kind: "fold", line: tt("hs_kind_fold") };
-    if (el.matches("input, select, textarea, label")) return { kind: "field", line: tt("hs_kind_field") };
-    if (el.matches("h1")) return { kind: "heading", line: tt("hs_kind_title") };
-    if (el.matches("h2, h3, h4, h5")) return { kind: "heading", line: tt("hs_kind_heading") };
-    if (el.matches("img, svg")) return { kind: "picture", line: tt("hs_kind_picture") };
-    if (el.closest("header")) return { kind: "bar", line: tt("hs_kind_header") };
-    if (el.closest("footer")) return { kind: "bar", line: tt("hs_kind_footer") };
-    if (el.closest("#page-sidebar")) return { kind: "panel", line: tt("hs_kind_panel") };
-    return { kind: "text", line: tt("hs_kind_text") };
+    if (el.closest("button, [role=button]")) return "button";
+    if (el.closest("summary")) return "fold";
+    if (el.matches("input, select, textarea, label")) return "field";
+    if (el.matches("h1, h2, h3, h4, h5")) return "heading";
+    if (el.matches("img, svg")) return "picture";
+    if (el.matches("header, #site-header") || el.closest("header") === el) return "bar";
+    if (el.matches("footer, #site-footer")) return "bar";
+    if (el.matches("#page-sidebar")) return "panel";
+    if (!el.matches("p, li, dt, dd, td, th, blockquote, figcaption") && el.querySelector("h1, h2, h3, h4, h5, summary, p, li, a, button")) return "box";
+    return "text";
+  }
+
+  // The thing's own short name: a box is named by its heading, anything else by its own words
+  function nameOf(el, kind) {
+    if (kind === "bar") return tt(el.matches("footer, #site-footer") ? "hs_n_footer" : "hs_n_header");
+    if (kind === "panel") return tt("hs_n_panel");
+    if (kind === "box") {
+      const head = el.querySelector("h1, h2, h3, h4, h5, summary, .font-bold, strong, b");
+      if (head && squash(head.textContent)) return cut(squash(head.textContent), 44);
+    }
+    if (kind === "phone" || kind === "email") return cut(squash(el.closest("a").textContent), 44);
+    return cut(labelOf(el), 44);
+  }
+
+  // The page a site link opens, by its menu name ("Qudrat Tests")
+  function linkedPage(a) {
+    let url = null;
+    try { url = new URL(a.getAttribute("href"), location.href); } catch (e) { return { out: false, name: "" }; }
+    if (url.host && url.host !== location.host) return { out: true, host: url.host.replace(/^www\./, "") };
+    const file = url.pathname.split("/").pop() || "index.html";
+    if (file === page()) return { here: true };
+    const entry = [...(typeof SITE_NAV !== "undefined" ? SITE_NAV : []), ...(typeof SITE_PAGES !== "undefined" ? SITE_PAGES : [])].find(p => p.href === file);
+    return { name: entry ? tt(entry.key) : "" };
+  }
+
+  // A tour step or Tailor pick that is exactly this element (not just somewhere around it)
+  function exactLine(el) {
+    if (el.id) { const pick = pickOf(el.id); if (pick) return L(pick.s, "desc"); }
+    if (typeof TOURS !== "undefined" && TOURS[page()]) {
+      for (const part of TOURS[page()]) for (const step of part.steps) {
+        let target = null;
+        try { target = step.target && document.querySelector(step.target); } catch (e) { target = null; }
+        if (target === el) return tt(`tour_${step.id}_text`);
+      }
+    }
+    return "";
   }
 
   // The first sentence only, and never long: the card is a quick answer, not a page
-  const firstSentence = str => cut(squash(str).split(/(?<=[.!?؟])\s/)[0], 110);
-  const SPECIFIC = ["flag", "phone", "email", "link", "field", "fold", "button"];
+  const firstSentence = str => cut(squash(str).split(/(?<=[.!?؟])\s/)[0], 90);
 
-  // Short by design: a title (the thing's own words), ONE line saying what it is, and where it sits
+  // Short and exact: the thing's name, and ONE line saying what exactly it is and where it belongs
   function explainInfo(el) {
-    const own = el.closest("[data-explain]");
-    const step = tourStepOf(el);
-    const section = sectionOf(el);
-    const pick = section && pickOf(section.id);
     const kind = kindOf(el);
-    const label = labelOf(el);
-    let title = cut(label, 48) || tt("hs_untitled");
-    let line;
+    const name = nameOf(el, kind) || tt("hs_untitled");
+    const section = sectionOf(el);
+    const where = cut(section && section.title !== name ? section.title : pageTitle(), 40);
+    const own = el.closest("[data-explain]");
+    let line = "";
     if (own) line = tt(own.dataset.explain);
-    else if (SPECIFIC.includes(kind.kind)) line = kind.line;          // a phone number, a label, a link...
-    else if (step) { line = tt(`tour_${step.id}_text`); if (!label) title = tt(`tour_${step.id}_title`); }
-    else if (pick) line = L(pick.s, "desc");
-    else line = kind.line;
-    const sectionTitle = section && section.title !== label ? cut(section.title, 44) : "";
-    const where = sectionTitle || pageTitle();
-    return { title, line: firstSentence(line), kind, where, section, text: cut(squash(el.innerText || el.textContent || label), 300) };
+    else if (kind === "flag") line = tt(el.closest(".flag-unverified") ? "hs_kind_flag_unverified" : "hs_kind_flag_unconfirmed");
+    else if (kind === "phone") line = fill(tt("hs_d_phone"), { where });
+    else if (kind === "email") line = fill(tt("hs_d_email"), { where });
+    else if (kind === "link") {
+      const to = linkedPage(el.closest("a"));
+      line = to.out ? fill(tt("hs_d_link_out"), { host: to.host }) : to.here ? tt("hs_d_link_here")
+        : to.name ? fill(tt("hs_d_link_page"), { page: to.name }) : tt("hs_kind_link_in");
+    }
+    else if (kind === "button") line = exactLine(el) || fill(tt("hs_d_button"), { where });
+    else if (kind === "fold") line = tt("hs_d_fold");
+    else if (kind === "field") line = tt("hs_d_field");
+    else if (kind === "heading") line = el.matches("h1") ? tt("hs_kind_title") : tt("hs_d_heading");
+    else if (kind === "picture") line = fill(tt("hs_d_picture"), { where });
+    else if (kind === "bar") line = tt(el.matches("footer, #site-footer") ? "hs_d_footer" : "hs_d_header");
+    else if (kind === "panel") line = tt("hs_d_panel");
+    else if (kind === "box") line = exactLine(el) || fill(tt("hs_d_box"), { where });
+    else line = exactLine(el) || fill(tt("hs_d_text"), { where });
+    const full = squash(el.innerText || el.textContent || name);
+    return { title: name, line: firstSentence(line), kind: { kind }, section, text: kind === "box" ? name : cut(full, 160) };
   }
 
   // =========================================================================
@@ -172,7 +199,6 @@
         <button type="button" class="tour-close" data-hs-close aria-label="${esc(tt("tour_close"))}"><span aria-hidden="true">&times;</span></button>
         <p class="tour-count">${esc(tt("hs_badge"))}</p>
         <h2 id="hs-title" class="tour-title">${esc(info.title)}</h2>
-        ${info.where ? `<p class="hs-where">${esc(info.where)}</p>` : ""}
         <p id="hs-body" class="tour-text">${esc(info.line)}</p>
         <div class="tour-nav">
           ${opts.practice || page() === "tailor.html" ? "" : `<button type="button" class="hs-fix-btn" data-hs-fix>${esc(tt("hs_confusing"))}</button>`}
@@ -414,13 +440,16 @@
   function closeCursorHint() { hintEl?.remove(); hintEl = null; }
 
   // =========================================================================
-  // The red lasso: press and hold on something; a red loop wraps it and keeps growing
-  // (to the box around it, then the box around that...) for as long as you hold.
-  // Let go and whatever is inside the loop is picked, ready to send to Fix!
+  // The red lasso, steered by the student: press and hold, and a red loop appears under the
+  // pointer and keeps growing while held; move the pointer and the loop moves with it.
+  // The loop is free: it never snaps to the page. Whatever sits mostly inside it is
+  // outlined (lightly, apart from the loop); let go and that is picked, ready for (Fix!).
   // =========================================================================
-  const LASSO_FIRST_MS = 250;  // the first loop appears once it is clearly a hold
-  const LASSO_GROW_MS = 900;   // then it grows one size every 0.9 s
-  const LASSO_ANIM_MS = 320;   // how long each growth takes
+  const LASSO_START_R = 16;    // px: the loop's size when it appears
+  const LASSO_MAX_R = 520;
+  // It grows slowly at first (to catch a small thing), then faster (for a whole section):
+  // about 66 px after 1 s, 136 px after 2 s, 226 px after 3 s
+  const lassoRadius = seconds => Math.min(LASSO_MAX_R, LASSO_START_R + 40 * seconds + 10 * seconds * seconds);
   let lasso = null;
   let report = null;
 
@@ -433,6 +462,7 @@
     root.className = "hs-ui lasso";
     root.innerHTML = `
       <canvas class="lasso-canvas"></canvas>
+      <div class="lasso-target" hidden></div>
       <p class="lasso-tip" hidden></p>
       <div class="lasso-bar" role="status">
         <span class="lasso-bar-text">${esc(tt(opts.practice ? "lasso_hint_practice" : "lasso_hint"))}</span>
@@ -456,19 +486,20 @@
     canvas.addEventListener("pointerdown", e => {
       if (e.button !== 0) return;
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* no real pointer (a test) */ }
-      pressAt(e.clientX, e.clientY);
+      const now = performance.now();
+      lasso.press = { x: e.clientX, y: e.clientY, start: now, r: LASSO_START_R, target: null, checked: 0 };
     });
     canvas.addEventListener("pointermove", e => {
-      const p = lasso?.press;
-      // Slid to something else: start again there
-      if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 14) pressAt(e.clientX, e.clientY);
+      if (!lasso?.press) return;
+      lasso.press.x = e.clientX;   // the loop follows the pointer
+      lasso.press.y = e.clientY;
     });
     const end = () => {
       const p = lasso?.press;
       if (!p) return;
       lasso.press = null;
-      if (p.level < 0) { drawLoop(null); setLassoText(tt("lasso_hold")); return; } // only a click
-      const el = p.chain[p.level];
+      const el = lassoTarget(p);
+      if (!el) { drawLoop(null); setLassoText(tt("lasso_nothing")); return; }
       const opts2 = lasso.opts;
       stopLasso();
       reportElement(el, opts2);
@@ -485,86 +516,80 @@
     requestAnimationFrame(() => root.classList.add("is-in"));
   }
 
-  function setLassoText(text) { lasso?.root.querySelector(".lasso-bar-text") && (lasso.root.querySelector(".lasso-bar-text").textContent = text); }
+  function setLassoText(text) { const el = lasso?.root.querySelector(".lasso-bar-text"); if (el) el.textContent = text; }
 
-  // The things the loop can grow to, from the smallest under the pointer outwards
-  function lassoChain(x, y) {
+  // The loop is a little wider than tall: page parts are mostly wide
+  const loopBox = p => ({ left: p.x - p.r * 1.45, right: p.x + p.r * 1.45, top: p.y - p.r, bottom: p.y + p.r });
+
+  // What the loop holds: start from the thing under its middle, then take the biggest box
+  // around it that still sits mostly (70%) inside the loop
+  function lassoTarget(p) {
+    const box = loopBox(p);
+    const inside = el => {
+      const r = el.getBoundingClientRect();
+      const w = Math.min(r.right, box.right) - Math.max(r.left, box.left);
+      const h = Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top);
+      return w > 0 && h > 0 && r.width * r.height ? (w * h) / (r.width * r.height) : 0;
+    };
     lasso.root.style.pointerEvents = "none"; // look through the sheet at the page
-    const under = document.elementFromPoint(x, y);
+    const first = meaningful(document.elementFromPoint(p.x, p.y));
     lasso.root.style.pointerEvents = "";
-    const first = meaningful(under);
-    if (!first) return [];
-    const chain = [first];
-    for (let cur = first.parentElement; cur && chain.length < 6; cur = cur.parentElement) {
+    if (!first) return null;
+    let best = first;
+    for (let cur = first.parentElement; cur; cur = cur.parentElement) {
       if (cur === document.body || cur === document.documentElement || cur.matches("main") || cur.closest(SKIP)) break;
-      const r = cur.getBoundingClientRect(), last = chain[chain.length - 1].getBoundingClientRect();
-      if (r.height > innerHeight * 0.8) break;                                      // stop before it is bigger than the screen
-      if (r.width > last.width + 24 || r.height > last.height + 24) chain.push(cur); // only boxes that are really bigger
+      if (inside(cur) < 0.7) break;
+      best = cur;
     }
-    return chain;
-  }
-
-  function pressAt(x, y) {
-    const now = performance.now();
-    lasso.press = { x, y, chain: lassoChain(x, y), level: -1, start: now, changed: now, from: null };
-    setLassoText(tt(lasso.opts.practice ? "lasso_hint_practice" : "lasso_hint"));
-  }
-
-  // The loop around a box: a rounded outline a little bigger than the box
-  function loopOf(r) {
-    return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, rx: r.width / 2 + 10, ry: r.height / 2 + 10 };
+    return best;
   }
 
   function lassoFrame(now) {
     const p = lasso.press;
-    if (!p || !p.chain.length) { if (!p) return; drawLoop(null); return; }
-    // Time for the next size?
-    const want = now - p.start < LASSO_FIRST_MS ? -1 : Math.min(p.chain.length - 1, Math.floor((now - p.start - LASSO_FIRST_MS) / LASSO_GROW_MS));
-    if (want !== p.level) {
-      p.from = p.level < 0 ? { cx: p.x, cy: p.y, rx: 6, ry: 6 } : p.shown;
-      p.level = want;
-      p.changed = now;
-    }
-    if (p.level < 0) return;
-    const target = loopOf(p.chain[p.level].getBoundingClientRect()); // read every frame: it stays on the box
-    const k = reduceMotion() ? 1 : Math.min(1, (now - p.changed) / LASSO_ANIM_MS);
-    const ease = 1 - Math.pow(1 - k, 3);
-    const mix = (a, b) => a + (b - a) * ease;
-    p.shown = p.from ? { cx: mix(p.from.cx, target.cx), cy: mix(p.from.cy, target.cy), rx: mix(p.from.rx, target.rx), ry: mix(p.from.ry, target.ry) } : target;
-    drawLoop(p.shown, now, p.level < p.chain.length - 1);
+    const outline = lasso.root.querySelector(".lasso-target");
+    if (!p) { drawLoop(null); outline.hidden = true; return; }
+    p.r = lassoRadius((now - p.start) / 1000);
+    if (now - p.checked > 90) { p.checked = now; p.target = lassoTarget(p); }
+    // The outline of what would be picked: separate from the loop, it never moves the loop
+    if (p.target) {
+      const r = p.target.getBoundingClientRect();
+      outline.hidden = false;
+      outline.style.cssText = `left:${r.left - 3}px;top:${r.top - 3}px;width:${r.width + 6}px;height:${r.height + 6}px`;
+    } else outline.hidden = true;
+    drawLoop(p, now);
   }
 
-  // Draw the red loop (marching dashes, a light red fill and a short rope tail) and the tip above it
-  function drawLoop(o, now = 0, canGrow = false) {
+  // The red loop: marching dashes, a light red fill, a short rope, and the tip above it
+  function drawLoop(p, now = 0) {
     const { ctx, root } = lasso;
     const tip = root.querySelector(".lasso-tip");
     ctx.clearRect(0, 0, innerWidth, innerHeight);
-    if (!o) { tip.hidden = true; return; }
-    const rx = Math.max(4, o.rx), ry = Math.max(4, o.ry);
+    if (!p) { tip.hidden = true; return; }
+    const rx = p.r * 1.45, ry = p.r;
     ctx.beginPath();
-    ctx.roundRect(o.cx - rx, o.cy - ry, rx * 2, ry * 2, Math.min(26, rx, ry));
-    ctx.fillStyle = "rgba(220, 38, 38, 0.09)";
+    ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(220, 38, 38, 0.08)";
     ctx.fill();
     ctx.lineWidth = 3.5;
     ctx.strokeStyle = "#dc2626";
     ctx.setLineDash([11, 7]);
     ctx.lineDashOffset = reduceMotion() ? 0 : -now / 35;
     ctx.stroke();
-    // The rope: from the bottom corner of the loop, curling away
-    const sx = o.cx + rx - Math.min(26, rx, ry) * 0.3, sy = o.cy + ry - Math.min(26, rx, ry) * 0.3;
+    const a = Math.PI / 3.4;
+    const sx = p.x + rx * Math.cos(a), sy = p.y + ry * Math.sin(a);
     ctx.setLineDash([]);
     ctx.lineWidth = 3;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(sx, sy);
-    ctx.quadraticCurveTo(sx + 26, sy + 6, sx + 30, sy + 30);
+    ctx.quadraticCurveTo(sx + 24, sy + 6, sx + 28, sy + 28);
     ctx.stroke();
     tip.hidden = false;
-    tip.textContent = tt(canGrow ? "lasso_tip_grow" : "lasso_tip_let_go");
+    tip.textContent = tt("lasso_tip");
     const tw = tip.offsetWidth;
-    const top = o.cy - o.ry - tip.offsetHeight - 8;
-    tip.style.left = `${Math.max(8, Math.min(innerWidth - tw - 8, o.cx - tw / 2))}px`;
-    tip.style.top = `${top < 60 ? o.cy + o.ry + 10 : top}px`;
+    const top = p.y - ry - tip.offsetHeight - 8;
+    tip.style.left = `${Math.max(8, Math.min(innerWidth - tw - 8, p.x - tw / 2))}px`;
+    tip.style.top = `${top < 60 ? Math.min(innerHeight - 40, p.y + ry + 10) : top}px`;
   }
 
   function lassoKey(e) { if (e.key === "Escape" && lasso) { e.preventDefault(); stopLasso(); } }
@@ -605,8 +630,8 @@
         <button type="button" class="tour-close" data-lr-cancel aria-label="${esc(tt("lasso_cancel"))}"><span aria-hidden="true">&times;</span></button>
         <p class="tour-count lasso-count">${esc(tt(opts.practice ? "lasso_practice_badge" : "lasso_badge"))}</p>
         <h2 id="lasso-title" class="tour-title">${esc(tt(opts.practice ? "lasso_title_practice" : "lasso_title"))}</h2>
-        <blockquote class="lasso-quote">${esc(cut(info.text || info.title, 90))}</blockquote>
-        ${info.where ? `<p class="hs-where">${esc(info.where)}</p>` : ""}
+        <blockquote class="lasso-quote">${esc(info.title)}</blockquote>
+        <p class="hs-where">${esc(info.line)}</p>
         <label class="lasso-label" for="lasso-note">${esc(tt("lasso_note_label"))}</label>
         <textarea id="lasso-note" class="lasso-note" maxlength="200" rows="2" placeholder="${esc(tt("lasso_note_placeholder"))}"></textarea>
         <div class="tour-nav">
@@ -708,12 +733,11 @@
     document.body.insertAdjacentHTML("beforeend", `
       <div id="mq-dock" class="hs-ui mq-dock">
         <button type="button" id="mq-cursor-btn" class="mq-dock-btn mq-cursor-btn" aria-pressed="false">${ARROW_SVG}</button>
-        <button type="button" id="mq-lasso-btn" class="mq-dock-btn mq-lasso-btn">${LASSO_ICON}<span class="mq-lasso-label" aria-hidden="true"></span></button>
+        <button type="button" id="mq-lasso-btn" class="mq-dock-btn mq-lasso-btn">${LASSO_ICON}</button>
       </div>`);
     const label = () => {
       const l = document.getElementById("mq-lasso-btn");
       l.title = tt("lasso_btn");
-      l.querySelector(".mq-lasso-label").textContent = tt("lasso_btn_short");
       l.setAttribute("aria-label", tt("lasso_btn"));
       const c = document.getElementById("mq-cursor-btn");
       c.title = tt("hs_cursor_btn");
