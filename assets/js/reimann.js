@@ -12,7 +12,7 @@
  */
 (function () {
   const KEY_STORE = "moustaqbili_fix_key";
-  const KINDS = ["text", "phone", "email", "link", "button", "fold", "field", "heading", "picture", "flag", "bar", "panel"];
+  const KINDS = ["text", "box", "phone", "email", "link", "button", "fold", "field", "heading", "picture", "flag", "bar", "panel"];
   const state = { key: "", items: [], query: "" };
 
   const form = document.getElementById("rm-form");
