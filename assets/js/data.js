@@ -10,6 +10,7 @@
  * 4. Merit university lists (NBAQ): UK Decree 16/2025, US Decree 15/2025, Ireland Decree 22/2025, Australia Decision 60/2025
  * 5. University and government pages (UCAS, UCAT, GOV.UK, Irish Immigration, US State Dept / ICE,
  *    Monash, Western Sydney, Curtin, RCSI Dublin and Bahrain, AGU, University of Malta), checked 2026-10-13; plan, allowances, visa fees and rates re-checked 2026-11-08 and again 2026-11-17
+ *    (2026-12-13: still no 2027/2028 plan; allowances unchanged; the 24 Feb 2027 merit deadline is press-only (Al-Jarida 14 Jun 2026), so it is labelled Not confirmed.)
  *    (2026-11-17: no 2027/2028 plan yet; allowance tables, UK visa £558 / IHS £776, SEVIS $350, Irish €10,000 funds,
  *    UCAS/CAO dates, UCAT 2026 mean 1,918 and RCSI Casper date all unchanged)
  *
@@ -695,8 +696,8 @@ const MOHE_PLAN_2026 = {
   allowancesUrl: "https://www.mohe.edu.kw/site/AR/eServices/ServiceDetails/1?PageID=3",
   meritAllowancesUrl: "https://www.mohe.edu.kw/site/AR/eServices/ServiceDetails/6?PageID=3",
   registrationUrl: "https://reg2.mohe.edu.kw/Account/Login",
-  statusEn: "General registration for 2026/2027 ran 14 June - 7 July 2026 and is closed. 2,704 high-school graduates were accepted, and 33 more with English secondary or IB certificates in August. Merit programme applications stay open until 24 February 2027.",
-  statusAr: "أُقيم التسجيل العام للعام 2026/2027 من 14 يونيو إلى 7 يوليو 2026 وقد أُغلق، وقُبل 2,704 من خريجي الثانوية، ثم 33 آخرون من حملة الشهادة الإنجليزية أو IB في أغسطس. يبقى التقديم لبرنامج التميز مفتوحاً حتى 24 فبراير 2027.",
+  statusEn: "General registration for 2026/2027 ran 14 June - 7 July 2026 and is closed. 2,704 high-school graduates were accepted, and 33 more with English secondary or IB certificates in August. Merit programme applications stay open until 24 February 2027 {{unconfirmed}}.",
+  statusAr: "أُقيم التسجيل العام للعام 2026/2027 من 14 يونيو إلى 7 يوليو 2026 وقد أُغلق، وقُبل 2,704 من خريجي الثانوية، ثم 33 آخرون من حملة الشهادة الإنجليزية أو IB في أغسطس. يبقى التقديم لبرنامج التميز مفتوحاً حتى 24 فبراير 2027 {{unconfirmed}}.",
   countriesEn: "United States, United Kingdom, Ireland, Australia, New Zealand, Malta, Bahrain, Saudi Arabia, United Arab Emirates",
   countriesAr: "الولايات المتحدة، المملكة المتحدة، أيرلندا، أستراليا، نيوزيلندا، مالطا، البحرين، السعودية، الإمارات",
   // Names for rulesEn / rulesAr, in the same order (the results-page pathway picks rules by name)

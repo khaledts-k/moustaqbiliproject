@@ -105,6 +105,7 @@
     if (el.matches("input, select, textarea, label")) return "field";
     if (el.matches("h1, h2, h3, h4, h5")) return "heading";
     if (el.matches("img, svg")) return "picture";
+    if (el.closest("td, th")) return "cell";
     if (el.matches("header, #site-header") || el.closest("header") === el) return "bar";
     if (el.matches("footer, #site-footer")) return "bar";
     if (el.matches("#page-sidebar")) return "panel";
@@ -112,7 +113,7 @@
     return "text";
   }
 
-  // The thing's own short name: a box is named by its heading, anything else by its own words
+  // The thing's own short name: a box by its heading, a card or button by its first line, text by its words
   function nameOf(el, kind) {
     if (kind === "bar") return tt(el.matches("footer, #site-footer") ? "hs_n_footer" : "hs_n_header");
     if (kind === "panel") return tt("hs_n_panel");
@@ -121,13 +122,24 @@
       if (head && squash(head.textContent)) return cut(squash(head.textContent), 44);
     }
     if (kind === "phone" || kind === "email") return cut(squash(el.closest("a").textContent), 44);
-    return cut(labelOf(el), 44);
+    const named = el.closest("a, button") || el;
+    if (named.getAttribute("aria-label")) return cut(squash(named.getAttribute("aria-label")), 44);
+    const lines = String(el.innerText || "").split("\n").map(squash).filter(Boolean);
+    if (lines.length > 1 && !el.matches("p, li, td, dd") && lines[0].replace(/[^\p{L}\p{N}]/gu, "").length >= 4) return cut(lines[0], 44);
+    const own = labelOf(el);
+    if (el.matches("a, button") && own.replace(/[^\p{L}\p{N}]/gu, "").length < 4) {   // "Go →": say what it is for
+      for (let up = el.parentElement, i = 0; up && i < 4; up = up.parentElement, i++) {
+        const head = up.querySelector("h2, h3, h4, .font-bold, strong, b");
+        if (head && !el.contains(head) && squash(head.textContent)) return cut(`${squash(own.replace(/[→←]/g, ""))} – ${squash(head.textContent)}`, 44);
+      }
+    }
+    return cut(own, 44);
   }
 
   // The page a site link opens, by its menu name ("Qudrat Tests")
   function linkedPage(a) {
     let url = null;
-    try { url = new URL(a.getAttribute("href"), location.href); } catch (e) { return { out: false, name: "" }; }
+    try { url = new URL(a.getAttribute("href"), location.href); } catch (e) { return { name: "" }; }
     if (url.host && url.host !== location.host) return { out: true, host: url.host.replace(/^www\./, "") };
     const file = url.pathname.split("/").pop() || "index.html";
     if (file === page()) return { here: true };
@@ -148,16 +160,96 @@
     return "";
   }
 
+  // What kind of value a short piece of text is: a date, dates, a price, a percentage or a time
+  const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر";
+  const VALUES = [
+    ["dates", new RegExp(`\\d{1,2}\\s+(${MONTHS})(\\s+\\d{4})?\\s*[-–—]\\s*\\d{1,2}`, "i")],
+    ["date", new RegExp(`\\d{1,2}\\s+(${MONTHS})|(${MONTHS})\\s+\\d{1,2}|\\b\\d{1,2}/\\d{1,2}/\\d{2,4}\\b`, "i")],
+    ["money", /\d[\d,.]*\s*(KWD|KD|د\.ك|دينار)|(KWD|KD)\s*\d/i],
+    ["percent", /\d+(\.\d+)?\s*%/],
+    ["time", /\b\d{1,2}:\d{2}\s*(AM|PM|ص|م)?/i],
+    ["count", /^\D{0,12}\d+\s*(of|out of|من)\s*\d+\b\D{0,12}$/i]
+  ];
+  function valueOf(text) {
+    for (const [type, re] of VALUES) { const m = text.match(re); if (m) return { type, at: m.index }; }
+    return null;
+  }
+
+  // The words that say what a value is for: the text before it ("1. Registration 6 October" -> "Registration")
+  function valueLabel(text, at) {
+    const before = squash(text.slice(0, at)).replace(/^\d+[.)]?\s*/, "").replace(/[:\-–—,(]+$/, "").trim();
+    const afterColon = before.split(/[:：]/).pop().trim();         // "Also needed: High school" -> "High school"
+    const label = afterColon.length >= 2 ? afterColon : before;
+    return label.length >= 2 && label.length <= 44 ? label : "";
+  }
+
+  // A table cell: "<column heading> for <row heading>", e.g. "Qudrat English for IELTS 6.5"
+  function cellLine(cell) {
+    const row = cell.closest("tr"), table = cell.closest("table");
+    if (!row || !table) return "";
+    const cells = [...row.children], col = cells.indexOf(cell);
+    const headRow = table.querySelector("thead tr") || (table.rows[0] !== row ? table.rows[0] : null);
+    const heads = headRow ? [...headRow.children].map(c => squash(c.textContent)) : [];
+    if (cell.matches("th") && row === headRow) return fill(tt("hs_d_col_head"), { what: cut(squash(cell.textContent), 30) });
+    const rowText = squash(cells[0].textContent);
+    const numeric = /^[\d.,%\s\-–]+$/.test(rowText);
+    const rowName = cut(numeric && heads[0] ? `${heads[0]} ${rowText}` : rowText, 36);
+    const colName = cut(heads[col] || "", 36);
+    if (col === 0) return fill(tt("hs_d_row_head"), { what: rowName });
+    if (colName && rowName) return fill(tt("hs_d_cell"), { col: colName, row: rowName });
+    return colName ? fill(tt("hs_d_cell_col"), { col: colName }) : "";
+  }
+
+  // Buttons: say what pressing it does
+  function buttonLine(btn, name, where) {
+    if (btn.matches("[data-major]")) return tt("hs_d_major");
+    if (btn.matches("[data-country]")) return tt("hs_d_country");
+    if (btn.matches("[data-step]")) return fill(tt("hs_d_search_step"), { n: btn.dataset.step });
+    if (btn.matches("[data-copy]")) return tt("hs_d_copy");
+    if (btn.matches(".reveal-close") || (btn.closest(".reveal-card") && !btn.hasAttribute("aria-expanded"))) return tt("hs_d_back");
+    if (btn.hasAttribute("aria-expanded") && btn.closest(".reveal, [class*=reveal]")) return tt(btn.getAttribute("aria-expanded") === "true" ? "hs_d_reveal_open" : "hs_d_reveal");
+    if (btn.hasAttribute("aria-expanded")) return fill(tt("hs_d_expand"), { name });
+    if (btn.hasAttribute("aria-pressed")) return fill(tt(btn.getAttribute("aria-pressed") === "true" ? "hs_d_toggle_on" : "hs_d_toggle_off"), { name });
+    return exactLine(btn) || fill(tt("hs_d_button"), { where });
+  }
+
+  // Text: what this sentence or point is (a step, a point, an introduction, a tip, an explanation)
+  // Remembers which kind of text it was, so the longer explanation can match it
+  let lastTextKey = "";
+  const textKey = key => { lastTextKey = key; return tt(key); };
+
+  function textLine(el, where, section) {
+    const li = el.closest("li");
+    if (li && li.querySelector("input[type=checkbox]")) return textKey("hs_d_check");
+    if (li && li.parentElement.matches("ol")) {
+      const n = [...li.parentElement.children].indexOf(li) + 1;
+      return fill(textKey("hs_d_step"), { n, where });
+    }
+    if (li) return fill(textKey("hs_d_point"), { where });
+    if (el.matches("dd")) { const dt = el.previousElementSibling; if (dt && dt.matches("dt")) return fill(textKey("hs_d_answer"), { q: cut(squash(dt.textContent), 40) }); }
+    if (el.matches("dt")) return textKey("hs_d_term");
+    const text = squash(el.textContent);
+    if (/^(tip|note|remember|important|careful|warning)\b|^(نصيحة|ملاحظة|تذكير|مهم|انتبه|تنبيه)/i.test(text)) return fill(textKey("hs_d_tip"), { where });
+    if (/\b(must|required|you cannot|only if|is needed|are needed)\b|يجب|لا يمكن|مطلوب|شرط/i.test(text)) return fill(textKey("hs_d_rule"), { where });
+    const sectionEl = section && document.getElementById(section.id);
+    const firstP = sectionEl && [...sectionEl.querySelectorAll("p")].find(p => squash(p.textContent));
+    if (firstP === el || (!section && el === document.querySelector("main p"))) return fill(textKey("hs_d_intro"), { where });
+    return fill(textKey("hs_d_para"), { where });
+  }
+
   // The first sentence only, and never long: the card is a quick answer, not a page
   const firstSentence = str => cut(squash(str).split(/(?<=[.!?؟])\s/)[0], 90);
 
-  // Short and exact: the thing's name, and ONE line saying what exactly it is and where it belongs
+  // Short and exact: the thing's name, and ONE line saying what it is
   function explainInfo(el) {
+    lastTextKey = "";
     const kind = kindOf(el);
     const name = nameOf(el, kind) || tt("hs_untitled");
     const section = sectionOf(el);
     const where = cut(section && section.title !== name ? section.title : pageTitle(), 40);
     const own = el.closest("[data-explain]");
+    const text = squash(el.innerText || el.textContent || "");
+    const value = (kind === "text" || kind === "cell") && text.length <= 90 ? valueOf(text) : null;
     let line = "";
     if (own) line = tt(own.dataset.explain);
     else if (kind === "flag") line = tt(el.closest(".flag-unverified") ? "hs_kind_flag_unverified" : "hs_kind_flag_unconfirmed");
@@ -168,17 +260,86 @@
       line = to.out ? fill(tt("hs_d_link_out"), { host: to.host }) : to.here ? tt("hs_d_link_here")
         : to.name ? fill(tt("hs_d_link_page"), { page: to.name }) : tt("hs_kind_link_in");
     }
-    else if (kind === "button") line = exactLine(el) || fill(tt("hs_d_button"), { where });
-    else if (kind === "fold") line = tt("hs_d_fold");
+    else if (kind === "button") line = buttonLine(el.closest("button, [role=button]"), name, where);
+    else if (kind === "fold") line = fill(tt("hs_d_fold"), { name: cut(name, 30) });
     else if (kind === "field") line = tt("hs_d_field");
-    else if (kind === "heading") line = el.matches("h1") ? tt("hs_kind_title") : tt("hs_d_heading");
+    else if (kind === "cell") line = cellLine(el.closest("td, th")) || fill(tt("hs_d_para"), { where });
+    else if (kind === "heading") line = el.matches("h1") ? tt("hs_kind_title") : headingLine(el, section);
     else if (kind === "picture") line = fill(tt("hs_d_picture"), { where });
     else if (kind === "bar") line = tt(el.matches("footer, #site-footer") ? "hs_d_footer" : "hs_d_header");
     else if (kind === "panel") line = tt("hs_d_panel");
-    else if (kind === "box") line = exactLine(el) || fill(tt("hs_d_box"), { where });
-    else line = exactLine(el) || fill(tt("hs_d_text"), { where });
-    const full = squash(el.innerText || el.textContent || name);
-    return { title: name, line: firstSentence(line), kind: { kind }, section, text: kind === "box" ? name : cut(full, 160) };
+    else if (kind === "box") line = exactLine(el) || boxLine(el, where);
+    else if (value) line = fill(tt(`hs_v_${value.type}`), { what: valueLabel(text, value.at) || where });
+    else line = exactLine(el) || textLine(el, where, section);
+    const short = firstSentence(line);
+    // Below the bold line: the longer explanation (what this kind of thing is, and what its part of the page is for)
+    const rest = squash(line).split(/(?<=[.!?؟])\s/).slice(1).join(" ");   // what the first sentence left out
+    const parts = [rest || defineOf(el, kind, value)];
+    if (!["bar", "panel", "heading"].includes(kind) && section) {
+      const about = aboutOf(section, el);
+      if (about) parts.push(fill(tt("hs_about"), { where: cut(section.title, 50), what: about }));
+    }
+    const more = cut(parts.filter(Boolean).join(" "), 260);
+    return { title: name, line: short, more, kind: { kind }, section, text: kind === "box" ? name : cut(text || name, 160) };
+  }
+
+  // A longer definition of what this kind of thing is and how to use it
+  function defineOf(el, kind, value) {
+    if (kind === "flag") return tt(el.closest(".flag-unverified") ? "footer_flag_unverified" : "footer_flag_unconfirmed");
+    if (kind === "link") {
+      const to = linkedPage(el.closest("a"));
+      return tt(to.out ? "hs_def_link_out" : to.here ? "hs_def_link_here" : "hs_def_link_page");
+    }
+    if (kind === "button") {
+      const b = el.closest("button, [role=button]");
+      if (b.matches("[data-major]")) return tt("hs_def_major");
+      if (b.matches("[data-country]")) return tt("hs_def_country");
+      if (b.matches("[data-step]")) return tt("hs_def_step_btn");
+      if (b.matches(".reveal-close") || b.closest(".reveal-card")) return tt("hs_def_reveal");
+      if (b.hasAttribute("aria-pressed")) return tt("hs_def_toggle");
+      return tt("hs_def_button");
+    }
+    if (kind === "cell") return tt("hs_def_cell");          // a table explains itself by its row and column, not as a "requirement"
+    if (value) return tt(`hs_def_v_${value.type}`);
+    const li = el.closest("li");
+    if (li && li.querySelector("input[type=checkbox]")) return tt("hs_def_check");
+    if (li && li.parentElement.matches("ol")) return tt("hs_def_step");
+    if (lastTextKey) return tt(lastTextKey.replace("hs_d_", "hs_def_"));   // a step, a point, a tip, a rule...
+    const key = { phone: "hs_def_phone", email: "hs_def_email", fold: "hs_def_fold", field: "hs_def_field", cell: "hs_def_cell",
+      heading: "hs_def_heading", picture: "hs_def_picture", box: "hs_def_box", bar: el.matches("footer, #site-footer") ? "hs_def_footer" : "hs_def_header", panel: "hs_def_panel" }[kind];
+    return key ? tt(key) : "";
+  }
+
+  // What a part of the page is for: its Tailor description, or the first sentence of its introduction
+  function aboutOf(section, el) {
+    const box = document.getElementById(section.id);
+    if (!box) return "";
+    const exact = exactLine(box);
+    if (exact) return firstSentence(exact);
+    const p = [...box.querySelectorAll("p")].find(n => squash(n.textContent).length > 25 && !n.contains(el) && !el.contains(n));
+    return p ? firstSentence(p.textContent) : "";
+  }
+
+  // A section title: what that section is about (its Tailor description, or its first sentence)
+  function headingLine(el, section) {
+    const box = section && document.getElementById(section.id);
+    const exact = box && exactLine(box);
+    if (exact) return exact;
+    const holder = el.closest("section, [id], article, details") || el.parentElement;
+    const p = holder && [...holder.querySelectorAll("p")].find(n => squash(n.textContent).length > 15 && !n.contains(el));
+    return p ? fill(tt("hs_d_heading_about"), { what: cut(squash(p.textContent).split(/(?<=[.!?؟])\s/)[0], 70) }) : tt("hs_d_heading");
+  }
+
+  // A card or group: its own short subtitle says what it is ("Work out your equivalent score...")
+  function boxLine(el, where) {
+    const head = el.querySelector("h1, h2, h3, h4, h5, summary, .font-bold, strong, b");
+    // Only the box's own subtitle: not text that belongs to a card or link inside it
+    const inner = n => { const c = n.closest("a, button, li, article, details, [class*=card], [class*=rounded]"); return c && c !== el && el.contains(c); };
+    const sub = [...el.querySelectorAll("p, span, div")].find(n => n.children.length === 0 && n !== head && !head?.contains(n) && !inner(n) && squash(n.textContent).length > 12);
+    if (sub) return squash(sub.textContent);
+    const items = el.querySelectorAll("a[href], button").length;
+    const name = head ? cut(squash(head.textContent), 40) : where;
+    return items >= 2 ? fill(tt("hs_d_group"), { n: items, name }) : fill(tt("hs_d_box"), { where });
   }
 
   // =========================================================================
@@ -198,8 +359,8 @@
       <div class="tour-card hs-card" role="dialog" aria-modal="true" aria-labelledby="hs-title" aria-describedby="hs-body">
         <button type="button" class="tour-close" data-hs-close aria-label="${esc(tt("tour_close"))}"><span aria-hidden="true">&times;</span></button>
         <p class="tour-count">${esc(tt("hs_badge"))}</p>
-        <h2 id="hs-title" class="tour-title">${esc(info.title)}</h2>
-        <p id="hs-body" class="tour-text">${esc(info.line)}</p>
+        <h2 id="hs-title" class="tour-title">${esc(info.line)}</h2>
+        ${info.more ? `<p id="hs-body" class="tour-text hs-more">${esc(info.more)}</p>` : ""}
         <div class="tour-nav">
           ${opts.practice || page() === "tailor.html" ? "" : `<button type="button" class="hs-fix-btn" data-hs-fix>${esc(tt("hs_confusing"))}</button>`}
           <span class="tour-nav-gap"></span>
@@ -630,8 +791,8 @@
         <button type="button" class="tour-close" data-lr-cancel aria-label="${esc(tt("lasso_cancel"))}"><span aria-hidden="true">&times;</span></button>
         <p class="tour-count lasso-count">${esc(tt(opts.practice ? "lasso_practice_badge" : "lasso_badge"))}</p>
         <h2 id="lasso-title" class="tour-title">${esc(tt(opts.practice ? "lasso_title_practice" : "lasso_title"))}</h2>
+        <p class="hs-short">${esc(info.line)}</p>
         <blockquote class="lasso-quote">${esc(info.title)}</blockquote>
-        <p class="hs-where">${esc(info.line)}</p>
         <label class="lasso-label" for="lasso-note">${esc(tt("lasso_note_label"))}</label>
         <textarea id="lasso-note" class="lasso-note" maxlength="200" rows="2" placeholder="${esc(tt("lasso_note_placeholder"))}"></textarea>
         <div class="tour-nav">

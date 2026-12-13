@@ -127,14 +127,14 @@ const MORE_INFO = {
           en: [
             "Who can apply: 95% in high school for medicine, dentistry and pharmacy. For other majors the Ministry's merit registration guide says 90%, while the Ministry's merit page says \"the plan minimum\". {{unconfirmed}}",
             "What you get: 50% more monthly allowance after the preparatory stage.",
-            "Deadline for 2026/2027: 24 February 2027.",
+            "Deadline for 2026/2027: 24 February 2027 {{unconfirmed}}.",
             "The list of merit universities is kept by the National Bureau for Academic Accreditation. It was last changed in November 2025, when New Zealand and Australia lists were added.",
             "For the UK, the list comes from Ministerial Decree 16/2025. We found no newer decree."
           ],
           ar: [
             "من يحق له التقديم: 95% في الثانوية للطب وطب الأسنان والصيدلة. ولبقية التخصصات يذكر دليل التسجيل في برنامج التميز 90%، بينما تذكر صفحة التميز \"الحد الأدنى للخطة\". {{unconfirmed}}",
             "ما تحصل عليه: زيادة 50% في المخصص الشهري بعد المرحلة التمهيدية.",
-            "آخر موعد للعام 2026/2027: 24 فبراير 2027.",
+            "آخر موعد للعام 2026/2027: 24 فبراير 2027 {{unconfirmed}}.",
             "يحتفظ الجهاز الوطني للاعتماد الأكاديمي بقائمة جامعات التميز، وآخر تعديل عليها كان في نوفمبر 2025 بإضافة قوائم نيوزيلندا وأستراليا.",
             "قائمة بريطانيا صادرة بالقرار الوزاري 16/2025، ولم نجد قراراً أحدث."
           ]

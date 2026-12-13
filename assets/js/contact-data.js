@@ -6,6 +6,9 @@
  * Support and Departments pages), puc.edu.kw, ku.edu.kw and aasu.edu.kw.
  * Re-checked 2026-11-17 (MoHE contact, visit and cultural office pages; plan guide p. 39 for
  * reg_support; office websites).
+ * Re-checked 2026-12-13: all cultural office numbers and emails still match. MoHE news 2 Dec 2026
+ * (mohe.edu.kw/site/AR/News/NewsDetails/193?PageID=14): offices are being restructured, some merged
+ * "temporarily", their work moved to the Ministry. No office was named as closed.
  * MoHE does not publish a public phone number or street address on its site
  * (it is moving to a new building in Kaifan), so none is listed here.
  *
@@ -148,8 +151,8 @@ const MOHE_CONTACTS = {
       id: "offices",
       titleEn: "Kuwait cultural offices abroad",
       titleAr: "المكاتب الثقافية الكويتية في الخارج",
-      descEn: "For students already on a scholarship: allowances, financial guarantee letters and university issues are handled by the office for your country.",
-      descAr: "للطلبة المبتعثين: تتولى المكاتب الثقافية في بلد الدراسة المخصصات والكتب المالية وشؤون الجامعة.",
+      descEn: "For students already on a scholarship: allowances, financial guarantee letters and university issues are handled by the office for your country. Since December 2026 the Ministry has been merging some offices for now and moving their work to Kuwait, so check the Ministry's cultural offices page before you contact one.",
+      descAr: "للطلبة المبتعثين: تتولى المكاتب الثقافية في بلد الدراسة المخصصات والكتب المالية وشؤون الجامعة. ومنذ ديسمبر 2026 تدمج الوزارة بعض المكاتب مؤقتاً وتنقل أعمالها إلى الكويت، فراجع صفحة المكاتب الثقافية في موقع الوزارة قبل التواصل مع أي مكتب.",
       entries: [
         { nameEn: "United States - Washington D.C.", nameAr: "الولايات المتحدة - واشنطن", descEn: "2111 Wilson Blvd, Suite 500, Arlington, VA 22201", descAr: "2111 Wilson Blvd, Suite 500, Arlington, VA 22201", items: [
           { type: "phone", labelEn: "Phone", labelAr: "الهاتف", value: "+1 202 364 2100" },

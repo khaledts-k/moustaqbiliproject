@@ -847,7 +847,7 @@ function initTailorPage() {
           </div>
           <div class="tut-mock-dim"></div>
           <span class="tut-mock-flag">${t('flag_unconfirmed')}</span>
-          <div class="tut-mock-pop" dir="auto"><b>${t('hs_badge')}</b><span>${t('tut_demo_pop')}</span></div>
+          <div class="tut-mock-pop" dir="auto"><b>${t('hs_badge')}</b><strong>${t('tut_demo_short')}</strong><span>${t('tut_demo_pop')}</span></div>
           <div class="tut-mock-cursor">
             <span class="tut-mock-ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" pathLength="100"/></svg></span>
             <svg class="tut-mock-arrow" viewBox="0 0 24 24"><path d="M4 2.5l15 9.2-6.6 1.3 3.9 7.4-2.6 1.4-3.9-7.4-4.8 4.6z"/></svg>
@@ -3192,7 +3192,7 @@ function planHtml() {
   const rules = (isArabic() ? plan.rulesAr : plan.rulesEn) || [];
 
   return `
-    <div class="p-5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950 leading-relaxed mb-8">${L(plan, 'status')}</div>
+    <div class="p-5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950 leading-relaxed mb-8">${withFlags(L(plan, 'status'))}</div>
 
     <h3 class="text-base font-bold text-slate-900 mb-3">${t('plan_rules_title')}</h3>
     <ul class="space-y-3 text-sm text-slate-700 leading-relaxed mb-10">

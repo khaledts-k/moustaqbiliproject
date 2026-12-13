@@ -4,13 +4,13 @@
  * Current cycle: First Opportunity, academic year 2026/2027.
  *
  * Collected 2026-10-11 from Kuwait University's official pages and PDFs
- * (ku.edu.kw, cem.ku.edu.kw). Re-checked 2026-11-17 (no Second Opportunity
+ * (ku.edu.kw, cem.ku.edu.kw). Re-checked 2026-11-17 and 2026-12-13 (no Second Opportunity
  * announcement yet). See `sources` below. Update this file when KU
  * announces the next cycle (expected in January for the Second Opportunity).
  */
 
 const KUWAIT_QUDRAT = {
-  lastVerified: "2026-11-17",
+  lastVerified: "2026-12-13",
 
   currentCycle: {
     nameEn: "Academic Aptitude Tests - First Opportunity 2026/2027",
@@ -22,8 +22,8 @@ const KUWAIT_QUDRAT = {
     registration: { start: "2026-10-06", end: "2026-11-25" },
     tests: { start: "2026-11-07", end: "2026-12-05" },
     results: null,
-    resultsNoteEn: "About 2 weeks after each test, in the Sahel app (KU's results page, cemapp.ku.edu.kw/results, now asks you to sign in)",
-    resultsNoteAr: "خلال أسبوعين تقريباً من كل اختبار، في تطبيق سهل (صفحة النتائج في الجامعة cemapp.ku.edu.kw/results تطلب الآن تسجيل الدخول)",
+    resultsNoteEn: "About 2 weeks after each test, in the Sahel app or on KU's results portal (portal.ku.edu.kw), after you sign in",
+    resultsNoteAr: "خلال أسبوعين تقريباً من كل اختبار، في تطبيق سهل أو في بوابة نتائج الجامعة (portal.ku.edu.kw) بعد تسجيل الدخول",
 
     // Each test date has its own registration deadline
     sessions: [
