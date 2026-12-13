@@ -100,8 +100,8 @@ const CLARIFICATIONS = {
       id: "apply-when", topic: "scholarships",
       questionEn: "When can I apply for the scholarship?",
       questionAr: "متى يمكنني التقديم على البعثة؟",
-      answerEn: "Registration for 2026/2027 ran 14 June to 7 July 2026 and is closed. Merit applications are open until 24 February 2027.",
-      answerAr: "سجّل الطلبة في خطة 2026/2027 من 14 يونيو إلى 7 يوليو 2026 وقد أُغلق التسجيل. والتقديم على برنامج التميز مفتوح حتى 24 فبراير 2027.",
+      answerEn: "Registration for 2026/2027 ran 14 June to 7 July 2026 and is closed. Merit applications are open until 24 February 2027 {{unconfirmed}}.",
+      answerAr: "سجّل الطلبة في خطة 2026/2027 من 14 يونيو إلى 7 يوليو 2026 وقد أُغلق التسجيل. والتقديم على برنامج التميز مفتوح حتى 24 فبراير 2027 {{unconfirmed}}.",
       detailsEn: "Registration opens after the school year ends, for graduates of public and private schools. Holders of British (IGCSE/A-Level) and IB certificates had a separate window, 11 to 18 August 2026. The Ministry has not announced the 2027/2028 plan or dates yet.",
       detailsAr: "يبدأ التسجيل بعد انتهاء العام الدراسي لخريجي التعليم العام والخاص، وكان لحملة الشهادة البريطانية والبكالوريا الدولية تسجيل منفصل من 11 إلى 18 أغسطس 2026. ولم تعلن الوزارة خطة 2027/2028 ولا مواعيدها بعد.",
       status: "confirmed", sourceLabel: "Ministry: Plan 2026/2027 conditions; Al-Rai, 11 August 2026 (British/IB registration)", sourceUrl: PLAN_PAGE.url,
@@ -175,8 +175,8 @@ const CLARIFICATIONS = {
       questionAr: "ما هو برنامج البعثات المتميزة؟",
       answerEn: "A scholarship for students accepted at a university on the merit list, with 50% more monthly allowance after the preparatory stage.",
       answerAr: "بعثة للطلبة المقبولين في جامعة من قائمة التميز، مع زيادة 50% في المخصص الشهري بعد المرحلة التمهيدية.",
-      detailsEn: "You need 95% for medicine, dentistry and pharmacy; for other majors the Ministry's merit guide says 90% {{unconfirmed}}. Applications for 2026/2027 are open until 24 February 2027. The merit lists are on NBAQ's website.",
-      detailsAr: "تحتاج إلى 95% للطب وطب الأسنان والصيدلة، ولبقية التخصصات يذكر دليل التميز 90% {{unconfirmed}}. والتقديم لعام 2026/2027 مفتوح حتى 24 فبراير 2027، وقوائم التميز في موقع الجهاز الوطني للاعتماد.",
+      detailsEn: "You need 95% for medicine, dentistry and pharmacy; for other majors the Ministry's merit guide says 90% {{unconfirmed}}. Applications for 2026/2027 are open until 24 February 2027 {{unconfirmed}}. The merit lists are on NBAQ's website.",
+      detailsAr: "تحتاج إلى 95% للطب وطب الأسنان والصيدلة، ولبقية التخصصات يذكر دليل التميز 90% {{unconfirmed}}. والتقديم لعام 2026/2027 مفتوح حتى 24 فبراير 2027 {{unconfirmed}}، وقوائم التميز في موقع الجهاز الوطني للاعتماد.",
       status: "confirmed", sourceLabel: "Ministry: merit programme 2026/2027", sourceUrl: "https://www.mohe.edu.kw/site/AR/eServices/ServiceDetails/6?PageID=3"
     },
     {
@@ -224,8 +224,8 @@ const CLARIFICATIONS = {
       id: "not-accepted", topic: "scholarships",
       questionEn: "What can I do if I am not accepted for a scholarship?",
       questionAr: "ماذا أفعل إذا لم أُقبل في البعثة؟",
-      answerEn: "You can still apply to the merit programme (until 24 February 2027) or study in Kuwait: Kuwait University, AASU or a PUC internal scholarship.",
-      answerAr: "يمكنك التقديم على برنامج التميز (حتى 24 فبراير 2027) أو الدراسة في الكويت: جامعة الكويت أو جامعة عبدالله السالم أو بعثة داخلية من مجلس الجامعات الخاصة.",
+      answerEn: "You can still apply to the merit programme (until 24 February 2027 {{unconfirmed}}) or study in Kuwait: Kuwait University, AASU or a PUC internal scholarship.",
+      answerAr: "يمكنك التقديم على برنامج التميز (حتى 24 فبراير 2027 {{unconfirmed}}) أو الدراسة في الكويت: جامعة الكويت أو جامعة عبدالله السالم أو بعثة داخلية من مجلس الجامعات الخاصة.",
       detailsEn: "In 2025 the Ministry opened a one-week appeals window by email right after the results (7 to 12 July 2025). We found no such announcement for 2026/2027.",
       detailsAr: "وفي 2025 فتحت الوزارة باب التظلم عبر البريد الإلكتروني لمدة أسبوع بعد النتائج مباشرة (من 7 إلى 12 يوليو 2025)، ولم نجد إعلاناً مماثلاً لخطة 2026/2027.",
       status: "confirmed", sourceLabel: "Al-Jarida: appeals for the 2025-2026 plan", sourceUrl: "https://www.aljarida.com/article/102705"
@@ -566,8 +566,8 @@ const CLARIFICATIONS = {
       id: "merit-deadline-separate", topic: "merit",
       questionEn: "Registration closed in July. Did I miss the merit programme?",
       questionAr: "أُغلق التسجيل في يوليو، هل فاتني برنامج التميز؟",
-      answerEn: "No. Merit registration for 2026/2027 stays open until 24 February 2027. You need an offer from a university or programme on the merit list, and 95% for medicine, dentistry and pharmacy. For other majors the Ministry's merit registration guide says 90%, but the Ministry's merit page only says \"the plan minimum\" {{unconfirmed}}.",
-      answerAr: "لا. التسجيل في برنامج التميز للعام 2026/2027 مفتوح حتى 24 فبراير 2027. تحتاج إلى قبول في جامعة أو برنامج من قائمة التميز، و95% للطب وطب الأسنان والصيدلة. ولبقية التخصصات يذكر دليل التسجيل في برنامج التميز 90%، بينما تذكر صفحة التميز \"الحد الأدنى للخطة\" فقط {{unconfirmed}}.",
+      answerEn: "No. Merit registration for 2026/2027 stays open until 24 February 2027 {{unconfirmed}}. You need an offer from a university or programme on the merit list, and 95% for medicine, dentistry and pharmacy. For other majors the Ministry's merit registration guide says 90%, but the Ministry's merit page only says \"the plan minimum\" {{unconfirmed}}.",
+      answerAr: "لا. التسجيل في برنامج التميز للعام 2026/2027 مفتوح حتى 24 فبراير 2027 {{unconfirmed}}. تحتاج إلى قبول في جامعة أو برنامج من قائمة التميز، و95% للطب وطب الأسنان والصيدلة. ولبقية التخصصات يذكر دليل التسجيل في برنامج التميز 90%، بينما تذكر صفحة التميز \"الحد الأدنى للخطة\" فقط {{unconfirmed}}.",
       status: "confirmed", sourceLabel: "Ministry announcement reported by Al-Rai", sourceUrl: "https://www.alraimedia.com/article/1769447",
       sourceQuote: "وقال العدواني لوكالة الأنباء الكويتية إن الوزارة فتحت كذلك باب التسجيل في"
     },

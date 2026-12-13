@@ -3,7 +3,8 @@
  * "Applying in June" page (apply-june.html): what to do before and during the Ministry's
  * scholarship registration month, the IELTS to Qudrat English converter, and what comes after.
  *
- * Sources (checked 2026-11-29):
+ * Sources (checked 2026-11-29; re-checked 2026-12-13: no 2027/2028 plan yet, reg2 still shows 2026/2027;
+ * MoHE news 29 Nov 2026 (NewsDetails/192): a new Higher Education platform rolls out Dec 2026 - May 2027):
  * - Ministry of Higher Education: Plan 2026/2027 conditions page and registration guide (pages 35-39).
  * - Kuwait University: IELTS to English aptitude test table (english-ielts.pdf) and the CEM FAQ.
  * - Ministry statements reported by Al-Jarida (14 June and 11 July 2026), Al-Rai (11 and 20 August 2026)
@@ -16,7 +17,7 @@
  */
 
 const JUNE_GUIDE = {
-  lastVerified: "2026-11-29",
+  lastVerified: "2026-12-13",
 
   statusEn: "The Ministry has not announced the 2027/2028 plan or its dates yet. Last year, registration ran from 14 June to 7 July 2026. This page follows last year's rules until the new plan is out.",
   statusAr: "لم تعلن الوزارة بعد خطة 2027/2028 ولا مواعيدها. في العام الماضي كان التسجيل من 14 يونيو إلى 7 يوليو 2026. تتبع هذه الصفحة شروط العام الماضي حتى تصدر الخطة الجديدة.",
@@ -179,6 +180,7 @@ const JUNE_GUIDE = {
           summaryAr: "ادخل بالرقم المدني وأكّد عبر هويتي، ثم أدخل بياناتك ورغباتك وارفع مستنداتك.",
           points: [
             { en: "Check every detail before you send. Applications with wrong details or missing documents are excluded.", ar: "راجع كل البيانات قبل الإرسال، فالطلبات ذات البيانات الخاطئة أو المستندات الناقصة تُستبعد." },
+            { en: "From December 2026 the Ministry is moving its services to a new Higher Education platform, in stages until May 2027. The June 2027 registration may use it instead of this portal.", ar: "منذ ديسمبر 2026 تنقل الوزارة خدماتها إلى منصة التعليم العالي الجديدة على مراحل حتى مايو 2027، وقد يتم تسجيل يونيو 2027 من خلالها بدلاً من هذه البوابة.", flag: "unconfirmed" },
             { en: "Registering on the first day gives no advantage, but do not leave it to the last day either.", ar: "التسجيل في أول يوم لا يعطيك أفضلية، لكن لا تؤجله إلى آخر يوم." },
             { en: "Need help? Email reg_support@mohe.edu.kw, or contact the Ministry's information centre through the Skiplino app on its website.", ar: "تحتاج مساعدة؟ راسل reg_support@mohe.edu.kw، أو تواصل مع مركز نظم المعلومات عبر تطبيق Skiplino من موقع الوزارة." }
           ],
@@ -210,7 +212,7 @@ const JUNE_GUIDE = {
     { en: "Within 60 days of the results, take your original high school certificate to the Ministry to be matched, or the scholarship is cancelled.", ar: "خلال 60 يوماً من إعلان النتائج راجع الوزارة لمطابقة شهادة الثانوية الأصلية، وإلا تُلغى البعثة." },
     { en: "Your guardian approves the financial and academic pledge and your medical form in the Sahel app. No visit is needed for these.", ar: "يصادق ولي أمرك على التعهد المالي والأكاديمي ونموذج الفحص الطبي عبر تطبيق سهل، دون الحاجة لمراجعة الوزارة." },
     { en: "You then have one full calendar year from your acceptance to reach the IELTS or TOEFL score your university asks for, before you travel.", ar: "بعدها لديك عام ميلادي كامل من تاريخ قبولك لتحقيق درجة الآيلتس أو التوفل التي تطلبها جامعتك قبل السفر." },
-    { en: "Not accepted? You still have options, including the merit programme, which stayed open until 24 February 2027 for students with an offer from a merit-list university.", ar: "لم تُقبل؟ ما زالت أمامك خيارات، منها برنامج التميز الذي بقي مفتوحاً حتى 24 فبراير 2027 لمن لديه قبول من جامعة في قائمة التميز." }
+    { en: "Not accepted? You still have options, including the merit programme, which stayed open until 24 February 2027 {{unconfirmed}} for students with an offer from a merit-list university.", ar: "لم تُقبل؟ ما زالت أمامك خيارات، منها برنامج التميز الذي بقي مفتوحاً حتى 24 فبراير 2027 {{unconfirmed}} لمن لديه قبول من جامعة في قائمة التميز." }
   ],
   afterLinks: [
     { labelEn: "If I am not accepted", labelAr: "إذا لم أُقبل", url: "clarifications.html#not-accepted" },
